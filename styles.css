@@ -1,14 +1,14 @@
 /* ============================================================
-   Dhvani Patel — Portfolio (Phase 2: faithful static reference)
+   Dhvani Patel - Portfolio (Phase 2: faithful static reference)
    Recreated from the live Framer site. Values marked EXISTING are
    pulled directly from the live site's computed styles. Nothing
-   here is a new design decision — that's Phase 3.
+   here is a new design decision - that's Phase 3.
    ============================================================ */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 :root{
-  /* Phase 3 — approved color system (locked: --color-bg-primary, --color-text-primary) */
+  /* Phase 3 - approved color system (locked: --color-bg-primary, --color-text-primary) */
   --color-bg-primary: #3B0000;
   --color-text-primary: #F0EEE7;
   --color-bg-deep: #4A0101;
@@ -22,7 +22,7 @@
   /* EXISTING type */
   --font-serif: Arial, Helvetica, var(--font-sans);
   --font-sans: 'Inter', 'Inter Placeholder', sans-serif;
-  /* Forma DJR is a commercial typeface — no font files were supplied, so it
+  /* Forma DJR is a commercial typeface - no font files were supplied, so it
      isn't self-hosted here. This stack will only render as actual Forma DJR
      on a device that has it installed locally; everyone else falls back to
      Inter. See note near .approach below. */
@@ -34,7 +34,7 @@
 }
 
 *{ box-sizing: border-box; }
-/* Deliberately no scroll-behavior:smooth here — the About link jumps
+/* Deliberately no scroll-behavior:smooth here - the About link jumps
    straight to the flip-card section instead of animating the scroll
    through everything in between. */
 body{
@@ -81,8 +81,8 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
   width: auto;
   display: block;
 }
-/* Just the link group reads as its own clickable surface — a translucent,
-   blurred pill — separate from the logo, which stays plain. */
+/* Just the link group reads as its own clickable surface - a translucent,
+   blurred pill - separate from the logo, which stays plain. */
 .nav-links{
   display: flex;
   gap: 40px;
@@ -119,7 +119,7 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
   object-fit: cover;
   z-index: 0;
   /* The video's baked-in background (#420000) is a shade off the site's
-     --color-bg-primary (#3B0000) — visible where it doesn't fully cover
+     --color-bg-primary (#3B0000) - visible where it doesn't fully cover
      (tablet/phone letterboxing) and at the seam with sections below.
      Scaling brightness down brings the two into line. */
   filter: brightness(0.82);
@@ -210,7 +210,7 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
 /* ---------- Project stage: scroll-scrubbed scattered → grid composition ----------
    Motion reference: user-supplied recording (scattered cards resolving into a
    grid as the page scrolls). Visual design, colors, typography and all cover
-   images below are this site's own — only the motion idea is borrowed.
+   images below are this site's own - only the motion idea is borrowed.
    Pinning uses native `position: sticky`, not manual scroll-jacking: the
    section is tall (see height below), the inner stage sticks to the viewport
    while that extra height scrolls past, and normal scrolling resumes the
@@ -291,7 +291,7 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
   display: block;
   transition: transform 0.5s ease, filter 0.4s ease;
 }
-/* Centered, not a bottom caption — legible at a glance instead of needing
+/* Centered, not a bottom caption - legible at a glance instead of needing
    a close look. The card's own dimming/blur (below) does the contrast
    work, so this only needs a light scrim on top for extra insurance. */
 .stage-card-title{
@@ -329,7 +329,7 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
    appears together with the settled composition instead of after a
    separate stretch of scrolling. Opacity/pointer-events are driven
    continuously from script.js as the cards resolve (see the `g` /
-   resolve-progress value in initProjectStage) — the 0 here is just the
+   resolve-progress value in initProjectStage) - the 0 here is just the
    pre-JS default so it doesn't flash visible before the first frame. */
 .stage-all-projects{
   position: absolute;
@@ -415,12 +415,12 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
 }
 .project-card:hover img{ transform: scale(1.03); filter: blur(5px) brightness(0.6); }
 /* Same hover-revealed name + one-line gist as the homepage's scroll-stage
-   cards (see .stage-card-title/.stage-card-name/.stage-card-desc) —
+   cards (see .stage-card-title/.stage-card-name/.stage-card-desc) -
    reused as-is here rather than duplicated under a project-card-* name. */
 .project-card:hover .stage-card-title{ opacity: 1; }
 /* project-card is roughly double a homepage stage-card's size (grid cell
    vs. a fixed 345px stack card), so the shared .stage-card-name/-desc
-   sizing reads too small here — scale both up to match. */
+   sizing reads too small here - scale both up to match. */
 .project-card .stage-card-name{ font-size: 32px; }
 .project-card .stage-card-desc{ font-size: 17px; max-width: 380px; }
 .project-card::before{
@@ -444,7 +444,7 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
 .project-card:hover::before{ opacity: 0.9; }
 
 /* ---------- Approach ---------- */
-/* This section now also serves as the "About" anchor — the flip-card
+/* This section now also serves as the "About" anchor - the flip-card
    About section was removed and replaced with this section. Reverted back
    to the original Instrument Serif treatment per feedback. */
 .approach{
@@ -467,7 +467,7 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
 
 /* ---------- About / flip ----------
    Sized as a normal content block (not a full-viewport section) so it
-   sits at the same visual weight as the rest of the page — a moderate
+   sits at the same visual weight as the rest of the page - a moderate
    card, not a hero moment. Click-to-flip (whole card, not a small link),
    toggling on every click; the same 3D flip mechanic used earlier in the
    site, just relocated and resized. */
@@ -499,7 +499,7 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
   transition: transform 0.9s cubic-bezier(.4,.1,.2,1);
   /* Without this, some browsers only promote this element to its own
      GPU layer once the rotateY transition actually starts, instead of
-     ahead of time — that late promotion can show up as a garbled/
+     ahead of time - that late promotion can show up as a garbled/
      corrupted frame (jumbled boxes, broken text) partway through the
      flip. will-change asks for the layer up front so the whole 0.9s
      rotation composites from a stable layer instead. */
@@ -523,7 +523,7 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
 .flip-tilt.is-hovering .flip-face{
   box-shadow: 0 32px 64px rgba(0,0,0,0.5);
 }
-/* Front face is the uploaded reference image exactly as provided — its own
+/* Front face is the uploaded reference image exactly as provided - its own
    baked-in dotted border, background and heading are the design here, not
    a template we re-typeset. Card is sized to the image's own aspect ratio
    so it fills edge-to-edge with no cropping and no added framing. The
@@ -574,7 +574,7 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
 /* Idle-animation video window. The box is deliberately bigger than her
    hair's tightest bounds (819,116)-(1484,786) of the 1556x980 source,
    expressed as % of the front face) and filled with the backdrop's own
-   flat background colour (#FEF9F9, sampled from the source) — the video's
+   flat background colour (#FEF9F9, sampled from the source) - the video's
    pose/head-tilt differs from the one baked into the static backdrop
    underneath, so a box sized exactly to the silhouette would let slivers
    of the ORIGINAL baked-in face peek out around it. The opaque patch fully
@@ -622,7 +622,7 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
      top-aligning) the row keeps the photo visually balanced against it
      instead of stranded near the top. */
   /* Copy on this face runs longer than the front, so it gets tighter
-     padding than .flip-face's default 56px — reclaims room for the extra
+     padding than .flip-face's default 56px - reclaims room for the extra
      lines without touching the card's own fixed size (see .flip-card). */
   padding: 44px 44px 70px;
 }
@@ -816,14 +816,14 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
 /* Desktop only (1200px+): adds breathing room between the Approach quote
    and the "Projects / Scroll to explore" header that follows it.
    .stage-header sits inside .stage-sticky at a fixed `top`, which applies
-   both before AND after the section pins — bumping that top (as an
+   both before AND after the section pins - bumping that top (as an
    earlier pass here did) pulls the header away from the quote above but
    pulls it just as close to the settled card grid below, since both gaps
    share that one property. Padding on .approach instead adds pure
    document-flow space before .project-stage even starts, so it only
-   affects the gap above the header — the header's own `top: 48px` (see
+   affects the gap above the header - the header's own `top: 48px` (see
    base .stage-header rule) stays untouched, preserving its gap to the
-   cards below. Left untouched below 1200px — tablet/phone keep the
+   cards below. Left untouched below 1200px - tablet/phone keep the
    original 48px bottom padding. */
 @media (min-width: 1200px){
   .approach{ padding-bottom: 120px; }
@@ -835,7 +835,7 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
   .project-stage{ height: 400vh; }
   .stage-card{ width: 200px; height: 200px; }
   /* cover crops hard on a taller/narrower viewport than the video's own
-     landscape frame — the monitor+keyboard composition loses its edges.
+     landscape frame - the monitor+keyboard composition loses its edges.
      contain keeps the whole frame visible, same as the desktop crop,
      just letterboxed; the video's own background matches the hero's, so
      the letterbox bars are invisible. */
@@ -875,26 +875,26 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
   .approach blockquote{ font-size: 20px; }
   .about-flip{ padding: 80px 0; }
   /* Keep the exact same card: the real 3D rotateY flip and the photo +
-     copy side-by-side grid, unchanged from desktop — just shrunk to fit.
+     copy side-by-side grid, unchanged from desktop - just shrunk to fit.
      (An earlier version reflowed this to a stacked layout on mobile to
      avoid clipping, but that changed the whole pattern; scaling every
      dimension down instead keeps it visually identical to the laptop
-     view, just smaller and denser, per explicit request — legibility of
+     view, just smaller and denser, per explicit request - legibility of
      the tiny text is a deliberate trade-off here, not an oversight.) */
   .flip-face{ padding: 32px; }
   .flip-front{ padding: 0; }
   /* The baked-in heading shrinks with the card since it's part of the image, but
-     this button is real text/padding and won't — scale it down to match so it
+     this button is real text/padding and won't - scale it down to match so it
      stays a secondary accent under the heading instead of overpowering it. */
   .flip-cta{ padding: 10px 18px; font-size: 14px; gap: 8px; }
   /* Every value below is the desktop value (see .flip-back and its
      children, base rules above) scaled by the same ratio the card itself
-     shrinks by — not shrunk further/unevenly. An earlier pass shrank the
+     shrinks by - not shrunk further/unevenly. An earlier pass shrank the
      photo column and spacing more aggressively than the text, which is
      what actually read as "bad design": a disproportionately tiny photo
      and cramped spacing next to text that was relatively fine. Keeping
      every piece at the same scale reproduces the laptop composition
-     faithfully, just smaller — not a layout redesign.
+     faithfully, just smaller - not a layout redesign.
      The scale itself is expressed as calc(--mw * ratio) rather than one
      fixed px value: --mw tracks the card's own actual content width
      (100vw minus the two page-margins) at whatever width this loads at,
@@ -910,7 +910,7 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
   }
   .flip-back .about-photo{ border-radius: calc(var(--mw) * 0.01316); }
   .about-copy{ gap: calc(var(--mw) * 0.01316); }
-  /* Text ratios are trimmed ~5% below their exact desktop proportion —
+  /* Text ratios are trimmed ~5% below their exact desktop proportion -
      word-wrap breaks at a different point at every width, so a
      paragraph can pick up a whole extra line right around 760–809px
      (this covers, e.g., an iPad Mini in portrait) even though the same

@@ -90,7 +90,7 @@
   .hero img{ width: 100%; display: block; }
   /* The bottom-most phone is cropped mid-card by the source image's own canvas edge (~83% down).
      Now that the image background is transparent, that edge read as a hard cutoff against the
-     page's gradient — fade it out instead so it dissolves into the hero's own gradient. */
+     page's gradient - fade it out instead so it dissolves into the hero's own gradient. */
   .hero-img-col img{
     -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 90%);
             mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 90%);
@@ -156,11 +156,11 @@
   .showcase-img img{ width: 100%; }
   .showcase-img.narrow{ max-width: 420px; margin: 0 auto; }
   /* These showcase images have their own transparent background (no card/photo edges),
-     so the shared card framing (shadow, rounded corners, clipping) doesn't apply — they
+     so the shared card framing (shadow, rounded corners, clipping) doesn't apply - they
      should sit directly on the section's own background instead of a second boxed-in one. */
   .showcase-img.no-frame{ border-radius: 0; overflow: visible; box-shadow: none; }
   /* activity-filters.jpg and quick-actions.jpg keep a soft built-in vignette (rather than a
-     hard cutout) fading toward roughly the section green — extend that fade the rest of the
+     hard cutout) fading toward roughly the section green - extend that fade the rest of the
      way to fully transparent at the edges so no mismatched-green ring is left showing. */
   .showcase-img.vignette-fade{
     -webkit-mask-image: radial-gradient(ellipse 75% 75% at 50% 50%, #000 55%, transparent 100%);
@@ -211,7 +211,7 @@
     .goals-pair{ grid-template-columns: 1fr; max-width: 320px; }
     .reflection-cols{ grid-template-columns: 1fr; gap: 40px; }
     /* The fixed back button and the topbar's project tag both anchor to
-       the top-right corner — at this width the tag has nowhere left to
+       the top-right corner - at this width the tag has nowhere left to
        go and sits directly under the button. Hiding it here matches
        the name still being visible at top-left. */
     .topbar .tag{ display: none; }
@@ -235,10 +235,10 @@
   <div class="hero-inner">
     <div>
       <h1 class="reveal is-visible">WalletEase</h1>
-      <p class="tagline reveal is-visible" style="transition-delay:0.1s;">A behavioural finance companion designed to help young professionals understand the impact of everyday spending and make more confident financial decisions.</p>
+      <p class="tagline reveal is-visible" style="transition-delay:0.1s;">A behavioural finance companion I designed to help young professionals understand the impact of everyday spending and make more confident financial decisions.</p>
     </div>
     <div class="hero-img-col reveal is-visible" style="transition-delay:0.2s;">
-      <img src="walletease/hero.webp" alt="WalletEase app screens — Home, Goals and Insights">
+      <img src="walletease/hero.webp" alt="WalletEase app screens: Home, Goals and Insights">
     </div>
   </div>
 </header>
@@ -246,9 +246,9 @@
 <!-- 01 UNDERSTANDING THE OPPORTUNITY -->
 <section class="section-pad">
   <div class="wrap">
-    <span class="eyebrow reveal">01 &mdash; Understanding the Opportunity</span>
+    <span class="eyebrow reveal">01 · Understanding the Opportunity</span>
     <h2 class="reveal">Most finance apps help you reflect, not decide.</h2>
-    <p class="lede reveal">They organize your finances after a transaction happens, but rarely support the decision before it does. The opportunity wasn't better tracking, it was helping users make more informed spending decisions in the moment.</p>
+    <p class="lede reveal">They organize your finances after a transaction happens, but rarely support the decision before it. I realised the opportunity wasn't better tracking. It was helping people make more informed spending decisions in the moment.</p>
 
     <div class="cols3 reveal-group">
       <div class="col-item reveal">
@@ -271,15 +271,15 @@
 </section>
 
 <div class="statement-bar">
-  <p class="reveal">The opportunity wasn't to build a better tracker, it was to bridge the gap between spending today and achieving tomorrow's goals.</p>
+  <p class="reveal">So instead of building a better tracker, I set out to bridge the gap between spending today and achieving tomorrow's goals.</p>
 </div>
 
 <!-- 02 PRODUCT STRATEGY -->
 <section class="section-pad">
   <div class="wrap">
-    <span class="eyebrow reveal">02 &mdash; Product Strategy</span>
+    <span class="eyebrow reveal">02 · Product Strategy</span>
     <h2 class="reveal">Four questions, not four features.</h2>
-    <p class="lede reveal">Instead of one dashboard trying to answer everything at once, WalletEase is organized around the actual questions a person cycles through, in this order, on repeat, for as long as they use the product.</p>
+    <p class="lede reveal">Instead of one dashboard trying to answer everything at once, I organised WalletEase around the questions a person actually cycles through, in this order, on repeat, for as long as they use the product.</p>
 
     <div class="cols4 reveal-group">
       <div class="q-item reveal">
@@ -309,9 +309,9 @@
 <!-- 03 VISUAL LANGUAGE -->
 <section class="section-pad on-green" style="background: linear-gradient(180deg, var(--green) 0%, var(--green-deep) 100%); color:#fff;">
   <div class="wrap">
-    <span class="eyebrow reveal">03 &mdash; Visual Language</span>
+    <span class="eyebrow reveal">03 · Visual Language</span>
     <h2 class="reveal">Designed to lower a pulse, not raise one.</h2>
-    <p class="lede reveal">Every colour, spacing, and visual cue was chosen to reduce cognitive load and create a calm, focused financial experience.</p>
+    <p class="lede reveal">I chose every colour, spacing value and visual cue to reduce cognitive load and keep the experience calm and focused.</p>
 
     <div class="reveal-group">
       <p class="reveal" style="font-size:13px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted-on-green); margin-top:56px;">Colors</p>
@@ -337,13 +337,13 @@
 <!-- 04 PRODUCT SHOWCASE -->
 <section class="section-pad on-green" style="background: var(--green-deep); color:#fff;">
   <div class="wrap">
-    <span class="eyebrow reveal">04 &mdash; Product Showcase</span>
+    <span class="eyebrow reveal">04 · Product Showcase</span>
 
     <div class="showcase-block">
       <div class="showcase-head">
         <div class="showcase-label">Home</div>
         <h3 class="reveal">The state of things, in one glance.</h3>
-        <p class="reveal">Designed to answer one simple question: &ldquo;How am I doing financially?&rdquo; Every card highlights what matters most, from safe-to-spend and financial health to spending insights and recommended actions.</p>
+        <p class="reveal">I designed Home to answer one simple question: &ldquo;How am I doing financially?&rdquo; Each card surfaces what matters most, from safe-to-spend and financial health to spending insights and recommended actions.</p>
       </div>
       <div class="showcase-img no-frame reveal">
         <img src="walletease/home-showcase.webp" alt="WalletEase Home screen with annotated callouts">
@@ -354,7 +354,7 @@
       <div class="showcase-head">
         <div class="showcase-label">Activity</div>
         <h3 class="reveal">Every transaction, clearly organised.</h3>
-        <p class="reveal">A complete view of your financial activity with powerful filters and instant summaries, making it easy to review, search, and understand every transaction.</p>
+        <p class="reveal">A complete record of your financial activity, with filters and instant summaries that make every transaction easy to review, search and understand.</p>
       </div>
       <div class="showcase-img no-frame narrow reveal">
         <img src="walletease/activity.webp" alt="WalletEase Activity screen">
@@ -382,7 +382,7 @@
       <div class="side-callout reverse">
         <div class="side-callout-text reveal">
           <h4>Quick Actions</h4>
-          <p>Instead of navigating across multiple screens, users can instantly access the app's most common actions from anywhere.</p>
+          <p>To save people from hopping between screens, I made the app's most common actions reachable from anywhere.</p>
         </div>
         <div class="showcase-img no-frame vignette-fade reveal">
           <img src="walletease/quick-actions.jpg" alt="WalletEase Quick Actions panel">
@@ -394,7 +394,7 @@
       <div class="showcase-head">
         <div class="showcase-label">Goals</div>
         <h3 class="reveal">Plan. Track. Achieve.</h3>
-        <p class="reveal">Monitor goal progress, monthly contributions, and projected outcomes&mdash;all from one dedicated space.</p>
+        <p class="reveal">Monitor goal progress, monthly contributions, and projected outcomes, all from one dedicated space.</p>
       </div>
       <div class="goals-pair reveal-group">
         <div class="showcase-img no-frame reveal"><img src="walletease/goals-list.webp" alt="WalletEase Goals list"></div>
@@ -410,8 +410,8 @@
     <span class="eyebrow reveal">Signature Experience</span>
     <div class="signature-grid">
       <div>
-        <h2 class="reveal">Purchase Impact &mdash; From tracking to decision-making.</h2>
-        <p class="lede reveal">Unlike traditional expense trackers, Purchase Impact previews how a purchase affects your finances before it's recorded, helping users spend with greater confidence.</p>
+        <h2 class="reveal">Purchase Impact: from tracking to decision-making.</h2>
+        <p class="lede reveal">This is where the opportunity I identified becomes a feature. Unlike traditional expense trackers, Purchase Impact previews how a purchase will affect your finances before it's recorded, so people can spend with more confidence.</p>
       </div>
       <div class="showcase-img no-frame safe-img reveal">
         <img src="walletease/safe-to-spend.webp" alt="WalletEase Safe to Spend screen">
@@ -420,7 +420,7 @@
 
     <div class="signature-sub">
       <h4 class="reveal">Four tabs. One complete experience.</h4>
-      <p class="reveal">The navigation is structured around the user's financial workflow, from monitoring daily activity to understanding spending behaviour and progressing toward long-term goals.</p>
+      <p class="reveal">I structured the navigation around a person's financial workflow, from monitoring daily activity to understanding spending behaviour and working towards long-term goals.</p>
     </div>
   </div>
 </section>
@@ -428,28 +428,28 @@
 <!-- 05 REFLECTION -->
 <section class="section-pad">
   <div class="wrap">
-    <span class="eyebrow reveal">05 &mdash; Reflection</span>
+    <span class="eyebrow reveal">05 · Reflection</span>
     <h2 class="reveal">What this product taught me about designing for behavior.</h2>
 
     <div class="reflection-cols reveal-group">
       <div class="reflection-item reveal">
         <h4>Friction can be the feature</h4>
-        <p>Not every interaction should be optimized for speed. Purchase Impact intentionally adds a moment of reflection, helping users make more conscious financial decisions before they spend.</p>
+        <p>Not every interaction should be optimised for speed. I deliberately added a moment of reflection to Purchase Impact, so people make more conscious decisions before they spend.</p>
       </div>
       <div class="reflection-item reveal">
         <h4>Calm is a design decision, not a default</h4>
-        <p>Financial products often rely on urgency and constant alerts. WalletEase uses a quieter interface, allowing information&mdash;not anxiety&mdash;to guide decisions.</p>
+        <p>Financial products often rely on urgency and constant alerts. I gave WalletEase a quieter interface, so information, not anxiety, guides decisions.</p>
       </div>
       <div class="reflection-item reveal">
         <h4>Good products don't decide for users</h4>
-        <p>WalletEase doesn't budget, predict, or coach. It simply provides the right information at the right moment, enabling users to make informed decisions themselves.</p>
+        <p>WalletEase doesn't budget, predict, or coach. I designed it to give the right information at the right moment and leave the decision to the person.</p>
       </div>
     </div>
   </div>
 </section>
 
 <div class="footer">
-  <span>WalletEase &mdash; Case Study, 2025</span>
+  <span>WalletEase · Case Study, 2025</span>
   <span>Designed by Dhvani Patel</span>
 </div>
 

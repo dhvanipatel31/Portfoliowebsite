@@ -1,12 +1,12 @@
-// Dhvani Patel portfolio — Phase 2 reference build
+// Dhvani Patel portfolio - Phase 2 reference build
 
 // As the visitor starts scrolling, the hero video + subtitle fade
-// out together (one wrapper, one opacity) — a soft dissolve into the film
+// out together (one wrapper, one opacity) - a soft dissolve into the film
 // strip below, not a hard cut. Continuous function of scroll position.
 function initHeroFade(){
   const content = document.querySelector('.hero-content');
   if(!content) return;
-  const FADE_END = 350; // px of scroll for a full fade — kept short/subtle
+  const FADE_END = 350; // px of scroll for a full fade - kept short/subtle
 
   function clamp01(v){ return Math.max(0, Math.min(1, v)); }
 
@@ -24,12 +24,12 @@ function initHeroFade(){
 }
 
 // Projects: a continuous rolling deck, not a scatter-to-grid animation.
-// Motion idea only — six cards are imagined seated around one invisible
+// Motion idea only - six cards are imagined seated around one invisible
 // cylinder; a single scroll-driven value W ("wheel position") advances
 // through the deck, and every card's transform is a smooth function of
 // its distance from the front seat (r = cardIndex − W). At r=0 a card is
 // FRONT (largest, flat, on top); as W keeps advancing that same card's r
-// goes negative — it keeps rotating/rising/shrinking away — while the
+// goes negative - it keeps rotating/rising/shrinking away - while the
 // next card's r approaches 0 and it becomes FRONT in its place. Because
 // every card reads from the same continuous W, the whole deck reads as
 // one connected roll, not N independent animations. Once the roll has
@@ -59,7 +59,7 @@ function initProjectStage(){
   function lerp(a, b, t){ return a + (b - a) * t; }
 
   // Given a card's signed distance from the front seat, return its roll
-  // pose as {xPct, yPct, rot, scale, z, opacity} — all continuous, smooth
+  // pose as {xPct, yPct, rot, scale, z, opacity} - all continuous, smooth
   // functions of r, so the deck never jumps between discrete states.
   function poseAt(r){
     const rc = clamp(r, -3, 3);
@@ -118,7 +118,7 @@ function initProjectStage(){
     // Both the "Projects / Scroll to explore" header and the giant
     // "PROJECTS" watermark behind the cards (see .stage-word) used to have
     // no scroll-driven fade of their own (or, for the watermark, only a
-    // fade added after the fact) — they just sat there, fully visible, for
+    // fade added after the fact) - they just sat there, fully visible, for
     // the entire ~460vh scroll through the roll and grid-resolve phases.
     // Both are only meant to be read at rest, before scrolling starts, so
     // both fade out together over the same brief window.
@@ -126,7 +126,7 @@ function initProjectStage(){
     if(header) header.style.opacity = String(introOpacity);
     if(word) word.style.opacity = String(0.06 * introOpacity);
 
-    // W advances 0 → N-1 across the roll phase, then holds — the deck
+    // W advances 0 → N-1 across the roll phase, then holds - the deck
     // doesn't keep spinning once it's handed off to the resolve phase.
     const rollP = clamp01(overall / ROLL_END);
     const W = easeInOutCubic(rollP) * (N - 1);
@@ -135,7 +135,7 @@ function initProjectStage(){
     const g = overall <= ROLL_END ? 0 : easeInOutCubic((overall - ROLL_END) / (1 - ROLL_END));
 
     // "All Projects" lives inside the pinned stage and only appears once
-    // the grid has mostly locked into place — fades in over the back
+    // the grid has mostly locked into place - fades in over the back
     // third of the resolve phase, right alongside the settled cards.
     if(allProjects){
       const apOpacity = clamp01((g - 0.65) / 0.35);
@@ -184,7 +184,7 @@ function initProjectStage(){
 }
 
 // About/flip: the whole card toggles on click (or Enter/Space, since it's
-// a div acting as a button), not just a small link — matches "click on
+// a div acting as a button), not just a small link - matches "click on
 // the card to flip it". Before flipping, the hover tilt (see initFlipTilt)
 // is reset to neutral so the flip always starts from a squared-on, resting
 // pose, and the looping character video is paused/resumed since she isn't
@@ -199,7 +199,7 @@ function initFlipCard(){
   // Belt-and-suspenders against backface-visibility: video elements are
   // commonly promoted to their own GPU compositor layer, and that layer
   // doesn't reliably respect an ancestor's backface-visibility during an
-  // animated 3D transform in every browser — the front face (video + CTA)
+  // animated 3D transform in every browser - the front face (video + CTA)
   // can flash or bleed through on top of the back face once flipped, even
   // though backface-visibility: hidden is set correctly. Explicitly hiding
   // the front face with `visibility`, timed to the .flip-card transform
@@ -248,7 +248,7 @@ function initFlipCard(){
 
 // Flip card hover tilt: a separate layer (.flip-tilt) wrapping .flip-card
 // leans subtly toward the cursor, like a physical card being tipped to
-// catch the light — independent of the click-driven 180° flip on the card
+// catch the light - independent of the click-driven 180° flip on the card
 // itself (see initFlipCard). Mouse-only: skipped on touch/coarse-pointer
 // devices (no hover state to track) and under prefers-reduced-motion.
 function initFlipTilt(){
@@ -258,14 +258,14 @@ function initFlipTilt(){
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if(!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
-  const MAX_TILT = 8; // degrees — subtle, not a gimmick
+  const MAX_TILT = 8; // degrees - subtle, not a gimmick
   const INSTANT = 'none';
   const EASED = 'transform 0.5s cubic-bezier(.22,1,.36,1)';
 
   function onEnter(){
     // Tilting .flip-tilt (rotateX/Y) while .flip-card underneath already
     // carries its own rotateY(180deg) combines into a single accumulated
-    // 3D matrix — and at least in some browsers that combination breaks
+    // 3D matrix - and at least in some browsers that combination breaks
     // backface-visibility, letting the front face show through (mirrored)
     // on top of the back face while the mouse moves. The tilt was only
     // ever meant for the resting front-facing card, so it's skipped
@@ -327,7 +327,7 @@ function initNavToggle(){
 }
 
 // Contact form: only present on contact.html, and only wired up if the
-// EmailJS SDK (loaded there, not here — no other page sends mail) is on the
+// EmailJS SDK (loaded there, not here - no other page sends mail) is on the
 // page. Two separate sends per submission rather than one linked-template
 // send, so this doesn't depend on the "Linked Template" setting being
 // configured correctly in the EmailJS dashboard: one call notifies Dhvani,
@@ -358,7 +358,7 @@ function initContactForm(){
     if(submitBtn.disabled) return; // guards against double-clicks/double-submits mid-send
 
     // Field names on the existing inputs are id="name"/"email"/"type"/"brief"
-    // (no name= attributes) — mapped here to the EmailJS templates' exact
+    // (no name= attributes) - mapped here to the EmailJS templates' exact
     // {{name}}/{{email}}/{{project_type}}/{{message}} variables rather than
     // renaming the HTML to match.
     const emailValue = emailInput.value.trim();
@@ -379,13 +379,13 @@ function initContactForm(){
       emailjs.send(SERVICE_ID, AUTOREPLY_TEMPLATE_ID, params)
     ]).then(() => {
       submitBtn.textContent = 'Sent ✓';
-      setStatus("Thanks — I've got your message and will get back to you soon.", false);
+      setStatus("Thanks! I've got your message and will get back to you soon.", false);
       form.reset();
     }).catch((err) => {
       console.error('Contact form send failed:', err);
       submitBtn.disabled = false;
       submitBtn.textContent = submitLabel;
-      setStatus("Something went wrong sending that — mind trying again?", true);
+      setStatus("Something went wrong sending that. Mind trying again?", true);
     });
   });
 }

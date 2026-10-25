@@ -236,7 +236,7 @@
   .proto-gallery{ margin-top: 48px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; align-items: start; }
   /* Grid items default to min-width:auto, so a wide photo's own intrinsic
      pixel width (not its rendered 100%-of-column size) sets the floor for
-     how narrow this track can go — forcing the whole grid, and the page,
+     how narrow this track can go - forcing the whole grid, and the page,
      wider than the viewport on phones. min-width:0 lets it shrink. */
   .proto-gallery > *{ min-width: 0; }
   .proto-large{ position: relative; border-radius: 18px; overflow: hidden; cursor: zoom-in; aspect-ratio: 4/3; }
@@ -350,7 +350,7 @@
     .opportunity-layout{ grid-template-columns: 1fr; }
     .hw-layout{ grid-template-columns: 1fr; }
     .proto-gallery{ grid-template-columns: 1fr; }
-    /* width:100% pins the box to the grid track explicitly — without it,
+    /* width:100% pins the box to the grid track explicitly - without it,
        min-height fighting the aspect-ratio above makes the browser derive
        width FROM the taller height instead (320px * 4/3 ≈ 427px), which
        overflows the single mobile column and the viewport with it. */
@@ -413,7 +413,7 @@
   <div class="wrap">
     <span class="eyebrow reveal">The Context</span>
     <h2 class="reveal">Rethinking how an aquarium gets watched over.</h2>
-    <p class="lede reveal">This project explored how a home aquarium could be monitored more intelligently, combining fish behaviour, camera-based observation, AI analysis, and mobile alerts into a single system, rather than leaving fish health to occasional glances and guesswork.</p>
+    <p class="lede reveal">In this project, I explored how a home aquarium could be monitored more intelligently. I combined fish behaviour, camera-based observation, AI analysis and mobile alerts into a single system, so fish health no longer depends on occasional glances and guesswork.</p>
   </div>
 </section>
 
@@ -558,14 +558,14 @@
     <div class="opportunity-layout">
       <div class="opportunity-text">
         <h2 class="reveal">Not just monitoring the aquarium. Monitoring the fish.</h2>
-        <p class="lede reveal">The opportunity was not simply to monitor the aquarium. It was to continuously observe fish behaviour and translate abnormal patterns into something an owner could understand and act on.</p>
+        <p class="lede reveal">Rather than monitoring the tank alone, I wanted to continuously observe fish behaviour and translate abnormal patterns into something an owner could understand and act on.</p>
       </div>
       <div class="opportunity-visual reveal">
         <div class="img-frame" data-lightbox-src="iot_assets/diagram-exploring-solutions.png" data-lightbox-caption="Exploring possible solutions, from smart water sensors to a wearable fish tag, before converging on continuous, AI-powered behaviour monitoring.">
           <img src="iot_assets/diagram-exploring-solutions.png" alt="Board exploring six possible solution directions before converging on an AI-powered behaviour monitoring system">
           <span class="expand-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></span>
         </div>
-        <p class="cap">Six directions considered, from smart water sensors to a wearable fish tag, before the brief converged here: instead of monitoring the environment alone, monitor the fish themselves.</p>
+        <p class="cap">I considered six directions, from smart water sensors to a wearable fish tag, before converging on this brief: instead of monitoring the environment alone, monitor the fish themselves.</p>
       </div>
     </div>
   </div>
@@ -618,7 +618,7 @@
           <img src="iot_assets/prototype-camera-housing.jpg" alt="3D-printed honeycomb camera housing holding the ESP32-S3 and OV2640 camera module">
           <span class="expand-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></span>
         </div>
-        <p class="cap">The camera module's 3D-printed housing, designed to mount above a tank while keeping the electronics dry.</p>
+        <p class="cap">I designed the camera module's 3D-printed housing to mount above a tank while keeping the electronics dry.</p>
       </div>
     </div>
   </div>
@@ -643,7 +643,7 @@
         </div>
       </div>
     </div>
-    <p class="proto-cap">Before working with live fish, the tank and detection logic were tested on this bench rig, a small bowl with coloured gravel and toy fish standing in for the real thing. It's a student prototype, and it looks like one: the goal at this stage was validating camera framing, contrast, and the detection pipeline, not final production quality.</p>
+    <p class="proto-cap">Before working with live fish, I tested the setup and detection logic on this bench rig: a small bowl with coloured gravel and toy fish standing in for the real thing. It's a student prototype, and it looks like one. At this stage, my goal was to validate camera framing, contrast and the detection pipeline, not production quality.</p>
   </div>
 </section>
 
@@ -657,7 +657,7 @@
         <img src="iot_assets/camera-testing-laptop.jpg" alt="Laptop screen showing the OV2640 camera settings panel next to a live camera feed, during camera testing">
         <span class="expand-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></span>
       </div>
-      <p class="cap reveal">The camera was tested and calibrated for continuous tank observation and system input, tuning exposure and image settings on the live feed before it became input to the detection pipeline.</p>
+      <p class="cap reveal">I calibrated the camera for continuous observation, tuning exposure and image settings on the live feed before it became input to the detection pipeline.</p>
     </div>
   </div>
 </section>
@@ -759,7 +759,7 @@
     <span class="eyebrow reveal">The Solution</span>
     <div class="solution-intro">
       <h2 class="reveal">Aqua Lens AI: a system that watches so owners don't have to.</h2>
-      <p class="lede reveal">Bringing the camera, the edge model, and the app together produced a system that observes fish behaviour continuously and turns what it sees into alerts, reports, and insight an owner can actually act on.</p>
+      <p class="lede reveal">Once I brought the camera, the edge model and the app together, the result was a system that observes fish behaviour continuously and turns what it sees into alerts, reports, and insight an owner can actually act on.</p>
     </div>
     <div class="solution-video-wrap reveal" id="solutionVideoWrap">
       <video id="solutionVideo" playsinline poster="iot_assets/poster-solution.jpg" controls>
@@ -800,7 +800,7 @@
       <div class="phase-card reveal">
         <span class="phase-tag">Phase 1 &middot; MVP</span>
         <h4>Continuous monitoring</h4>
-        <p>An ESP32-S3 prototype with feeding and inactivity detection, plus basic mobile alerts, always-on observation with zero extra effort from the owner.</p>
+        <p>An ESP32-S3 prototype with feeding and inactivity detection, plus basic mobile alerts. Always-on observation, with zero extra effort from the owner.</p>
       </div>
       <div class="phase-card reveal">
         <span class="phase-tag">Phase 2 &middot; Intelligence</span>
@@ -817,7 +817,7 @@
   <div class="wrap">
     <span class="eyebrow reveal">Reflection</span>
     <h2 class="reveal">A design exploration into proactive fish care.</h2>
-    <p class="reveal">This project was a design exploration into how computer vision and behavioural monitoring could make aquarium care more proactive, and less dependent on constant manual observation. It moved through physical computing, on-device AI, and mobile design as one connected system, built and tested end to end as a working student prototype.</p>
+    <p class="reveal">This project was my exploration of how computer vision and behavioural monitoring could make aquarium care more proactive and less dependent on constant manual observation. It pushed me to work across physical computing, on-device AI and mobile design as one connected system, which I built and tested end to end as a working student prototype.</p>
   </div>
 </section>
 
