@@ -39,17 +39,7 @@
     *{ animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
   }
 
-  /* ---------- topbar ---------- */
-  .topbar{
-    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 22px var(--gutter);
-    font-size: 13px; letter-spacing: 0.03em;
-    mix-blend-mode: difference;
-    pointer-events: none;
-  }
-  .topbar a{ pointer-events: auto; text-decoration: none; color: #fff; opacity: 0.85; transition: opacity 0.2s; }
-  .topbar a:hover{ opacity: 1; }
+  /* ---------- pills ---------- */
   .pill-btn{
     position: fixed; top: 64px; right: 20px; z-index: 1000;
     display: inline-flex; align-items: center; gap: 8px;
@@ -210,22 +200,25 @@
     .signature-grid{ grid-template-columns: 1fr; gap: 40px; }
     .goals-pair{ grid-template-columns: 1fr; max-width: 320px; }
     .reflection-cols{ grid-template-columns: 1fr; gap: 40px; }
-    /* The fixed back button and the topbar's project tag both anchor to
-       the top-right corner - at this width the tag has nowhere left to
-       go and sits directly under the button. Hiding it here matches
-       the name still being visible at top-left. */
-    .topbar .tag{ display: none; }
-    .pill-btn.back-btn{ top: 20px; }
   }
+  /* Portfolio nav links (site-nav.css): this project's dark and light text colours */
+  .site-nav, .site-back{ --site-nav-ink: var(--ink); --site-nav-light: var(--cream); }
 </style>
+<link rel="stylesheet" href="site-nav.css?v=11">
 </head>
 <body>
 
-<div class="topbar">
-  <a href="#top">Dhvani Patel</a>
-  <span class="tag" style="color:#fff;opacity:0.7;">WalletEase &middot; Case Study</span>
-</div>
-<a class="pill-btn back-btn" href="projects.html">&larr; Back to Projects</a>
+<nav class="site-nav site-nav--adaptive" aria-label="Main">
+  <a href="index.html" class="site-nav__logo"><img src="logo.png" alt="Dhvani Patel, home"></a>
+  <div class="site-nav__links" id="siteNavLinks">
+    <a href="projects.html" aria-current="page">Projects</a>
+    <a href="index.html">Home</a>
+    <a href="index.html#about">About</a>
+    <a href="contact.html">Contact</a>
+  </div>
+  <button class="site-nav__toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="siteNavLinks">☰</button>
+</nav>
+<a class="site-back" href="projects.html"><span class="site-back__arrow" aria-hidden="true">&larr;</span>Back</a>
 <a class="pill-btn next-btn" id="nextProjectBtn" href="beadcraft-case-study.html">Next Project: BeadCraft &rarr;</a>
 
 <div id="top"></div>
@@ -478,5 +471,6 @@
 })();
 </script>
 
+<script src="site-nav.js?v=11"></script>
 </body>
 </html>

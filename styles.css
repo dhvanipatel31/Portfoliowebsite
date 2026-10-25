@@ -58,46 +58,15 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
   padding-right: var(--page-margin);
 }
 
-/* ---------- Nav ---------- */
-.nav{
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 24px var(--page-margin);
-}
-.nav .logo{
-  font-family: var(--font-serif);
-  font-size: 32px;
-  letter-spacing: -1.9px;
-}
-/* Logo is an <img>, sized in em so it tracks whichever font-size context
-   it's placed in (32px in the nav, 24px in the footer) without a separate
-   rule per location. */
+/* ---------- Logo ----------
+   The main navigation lives in site-nav.css (shared with every case
+   study). This rule is for the footer logo: sized in em so it tracks
+   its font-size context. */
 .logo img{
   height: 1em;
   width: auto;
   display: block;
 }
-/* Just the link group reads as its own clickable surface - a translucent,
-   blurred pill - separate from the logo, which stays plain. */
-.nav-links{
-  display: flex;
-  gap: 40px;
-  font-size: 14px;
-  padding: 14px 28px;
-  border-radius: 100px;
-  background: rgba(59, 0, 0, 0.55);
-  backdrop-filter: blur(16px) saturate(160%);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
-  border: 1px solid rgba(240, 238, 231, 0.1);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-}
-.nav-links a{ opacity: .9; }
-.nav-links a:hover{ opacity: 1; }
-.nav-toggle{ display: none; font-size: 24px; }
 
 /* ---------- Hero ---------- */
 .hero{
@@ -830,7 +799,7 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
 }
 
 /* ---------- Responsive ---------- */
-/* Tablet: 810–1199px, measured on the live site */
+/* Tablet: 810-1199px, measured on the live site */
 @media (max-width: 1199px) and (min-width: 810px){
   .project-stage{ height: 400vh; }
   .stage-card{ width: 200px; height: 200px; }
@@ -847,20 +816,6 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
   /* Same reasoning as the tablet block above: keep the full video frame
      visible instead of cover cropping most of it away. */
   .hero-bg-video{ object-fit: contain; }
-  .nav-links{
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: var(--page-margin);
-    right: var(--page-margin);
-    margin-top: 12px;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 18px;
-    padding: 20px 24px;
-    border-radius: 20px;
-  }
-  .nav-toggle{ display: block; position: relative; z-index: 101; }
   .hero-scroll-label{ font-size: 11px; }
   .film-frame{ width: 110px; height: 150px; }
   .film-track{ gap: 10px; }
@@ -912,7 +867,7 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
   .about-copy{ gap: calc(var(--mw) * 0.01316); }
   /* Text ratios are trimmed ~5% below their exact desktop proportion -
      word-wrap breaks at a different point at every width, so a
-     paragraph can pick up a whole extra line right around 760–809px
+     paragraph can pick up a whole extra line right around 760-809px
      (this covers, e.g., an iPad Mini in portrait) even though the same
      ratio fits everywhere else. This margin absorbs that without being
      visibly different from the true proportion. */

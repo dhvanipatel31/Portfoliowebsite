@@ -78,24 +78,99 @@
     font-family:var(--sans); font-size:12px; letter-spacing:0.14em; text-transform:uppercase;
     color:var(--muted); font-weight:500;
   }
-  .eyebrow::before{content:''; width:14px; height:1px; background:var(--muted-dim);}
 
   h1,h2,h3{font-family:var(--serif); font-weight:600; letter-spacing:-0.02em;}
 
   section{position:relative;}
 
-  /* ---------- top bar ---------- */
-  .topbar{
-    position:fixed; top:0; left:0; right:0; z-index:50;
-    display:flex; align-items:center; justify-content:space-between;
-    padding:22px var(--gutter);
-    font-family:var(--sans); font-size:13px; letter-spacing:0.03em;
-    mix-blend-mode:difference;
-    pointer-events:none;
+
+  /* ---------- SECTION NAV (persistent table of contents) ----------
+     Desktop: a quiet rail of ticks on the left. Every label appears on hover or
+     keyboard focus; the current one also stays visible where there's room.
+     Narrow or touch screens: a small pill showing the current section opens the list.
+     Hidden over the opening screen so the intro stays untouched (the script sets
+     .is-shown and data-section from one IntersectionObserver). */
+  .sera-nav{
+    --nav-fg:var(--fg); --nav-muted:var(--muted); --nav-dim:var(--muted-dim); --nav-accent:var(--accent);
+    --nav-panel:rgba(246,250,248,0.9); --nav-line:var(--line);
+    position:fixed; z-index:40; left:clamp(12px, 1.6vw, 26px); top:50%;
+    font-family:var(--sans);
+    opacity:0; pointer-events:none; transform:translate(-6px,-50%);
+    transition:opacity .5s ease, transform .5s cubic-bezier(.2,.8,.2,1);
   }
-  .topbar a{pointer-events:auto; text-decoration:none; color:#fff; opacity:0.85; transition:opacity .2s;}
-  .topbar a:hover{opacity:1;}
-  .topbar .tag{color:#fff; opacity:0.6;}
+  .sera-nav.is-shown, .sera-nav:has(:focus-visible){opacity:1; pointer-events:auto; transform:translate(0,-50%);}
+  .sera-nav[data-section="ending"]{
+    --nav-fg:#eef5f2; --nav-muted:#93a8ac; --nav-dim:#5f7278; --nav-accent:#4fd7b8;
+    --nav-panel:rgba(12,21,38,0.85); --nav-line:rgba(238,245,242,0.13);
+  }
+  .sera-nav__toggle{display:none;}
+  .sera-nav__list{
+    list-style:none; margin:0; padding:8px 12px 8px 8px; border-radius:14px; border:1px solid transparent;
+    transition:background-color .3s ease, border-color .3s ease, box-shadow .3s ease;
+  }
+  /* the link itself is only as wide as its tick, so hidden labels never catch clicks */
+  .sera-nav__link{position:relative; display:flex; align-items:center; width:22px; min-height:26px; text-decoration:none; color:var(--nav-muted);}
+  .sera-nav__link::before{
+    content:''; width:22px; height:1.5px; border-radius:2px; background:var(--nav-dim);
+    transform:scaleX(.45); transform-origin:left center;
+    transition:transform .4s cubic-bezier(.2,.8,.2,1), background-color .35s ease;
+  }
+  .sera-nav__label{
+    position:absolute; left:32px; top:50%; white-space:nowrap;
+    font-size:12px; letter-spacing:.02em; line-height:1.2;
+    opacity:0; pointer-events:none; transform:translate(-4px,-50%);
+    transition:opacity .3s ease, transform .3s ease, color .3s ease;
+  }
+  .sera-nav__link:hover{color:var(--nav-fg);}
+  .sera-nav__link:hover::before{transform:scaleX(.7); background:var(--nav-muted);}
+  .sera-nav__link[aria-current="true"]{color:var(--nav-fg);}
+  .sera-nav__link[aria-current="true"]::before{transform:scaleX(1); background:var(--nav-accent);}
+  .sera-nav__link:focus-visible{outline:2px solid var(--nav-accent); outline-offset:4px; border-radius:4px;}
+  /* hover / keyboard: every label appears on a soft panel */
+  .sera-nav:hover .sera-nav__list, .sera-nav:has(:focus-visible) .sera-nav__list{
+    background:var(--nav-panel); border-color:var(--nav-line); box-shadow:0 12px 30px -18px rgba(14,32,39,0.25);
+    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  }
+  .sera-nav:hover .sera-nav__link, .sera-nav:has(:focus-visible) .sera-nav__link{width:auto;}
+  .sera-nav:hover .sera-nav__label, .sera-nav:has(:focus-visible) .sera-nav__label{
+    position:static; margin-left:10px; opacity:1; pointer-events:auto; transform:none;
+  }
+  /* wide screens: the current label stays beside its tick, except over the
+     near-full-width product stage and architecture map */
+  @media (min-width:1380px){
+    .sera-nav:not(:hover):not(:has(:focus-visible)) .sera-nav__link[aria-current="true"] .sera-nav__label{opacity:1; pointer-events:auto; transform:translate(0,-50%);}
+    .sera-nav:is([data-section="product"],[data-section="journey"]):not(:hover):not(:has(:focus-visible)) .sera-nav__link[aria-current="true"] .sera-nav__label{opacity:0; pointer-events:none;}
+  }
+
+  /* Narrow or touch screens: a compact pill that opens the section list */
+  @media (max-width:1099px), (hover:none){
+    .sera-nav{top:auto; bottom:max(14px, env(safe-area-inset-bottom)); left:14px; transform:translateY(8px);}
+    .sera-nav.is-shown, .sera-nav:has(:focus-visible){transform:none;}
+    .sera-nav__toggle{
+      display:inline-flex; align-items:center; gap:9px; min-height:44px; padding:0 14px 0 13px;
+      border-radius:100px; border:1px solid var(--line-strong); background:rgba(246,250,248,0.9);
+      -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+      box-shadow:0 8px 24px -14px rgba(14,32,39,0.35);
+      color:var(--fg); font:500 13px/1 var(--sans); letter-spacing:.01em; cursor:pointer;
+    }
+    .sera-nav__toggle::before{content:''; width:6px; height:6px; border-radius:50%; background:var(--accent);}
+    .sera-nav__toggle svg{width:12px; height:12px; color:var(--muted); transition:transform .3s ease;}
+    .sera-nav.is-open .sera-nav__toggle svg{transform:rotate(180deg);}
+    .sera-nav__toggle:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
+    .sera-nav__list, .sera-nav:hover .sera-nav__list, .sera-nav:has(:focus-visible) .sera-nav__list{
+      position:absolute; left:0; bottom:calc(100% + 8px); min-width:220px; max-height:min(70vh, 480px); overflow:auto;
+      padding:6px; background:rgba(246,250,248,0.97); border-color:var(--line); border-radius:16px;
+      box-shadow:0 18px 40px -20px rgba(14,32,39,0.35);
+      opacity:0; visibility:hidden; transform:translateY(6px);
+      transition:opacity .25s ease, transform .25s ease, visibility 0s linear .25s;
+    }
+    .sera-nav.is-open .sera-nav__list{opacity:1; visibility:visible; transform:none; transition:opacity .25s ease, transform .25s ease, visibility 0s;}
+    .sera-nav__link, .sera-nav:hover .sera-nav__link{width:auto; min-height:44px; padding:0 12px; border-radius:10px; color:var(--muted);}
+    .sera-nav__link::before{width:14px;}
+    .sera-nav__label, .sera-nav:hover .sera-nav__label{position:static; margin-left:10px; opacity:1; pointer-events:auto; transform:none; font-size:14px;}
+    .sera-nav__link[aria-current="true"]{color:var(--fg); background:var(--accent-soft);}
+    .sera-nav__link[aria-current="true"]::before{background:var(--accent);}
+  }
 
   /* ---------- SERA INTRO (opening screen) ----------
      Everything here is scoped to .sera-intro so nothing leaks into the
@@ -674,6 +749,9 @@
 
   /* ---------- PROBLEM (signature) ---------- */
   #problem{padding:clamp(60px,8vw,90px) 0 clamp(50px,7vw,75px); position:relative;}
+  /* hidden tooltips near the right edge widened the page on phones (sideways scroll);
+     clip, unlike hidden, adds no scroll container, and open tips already stay on screen */
+  #problem{overflow-x:clip;}
   .problem-inner{width:100%;}
   .frag-field{
     position:relative; height:clamp(220px,32vw,340px); margin-bottom:56px;
@@ -1428,14 +1506,47 @@
     font-size:18px; line-height:1; cursor:pointer; transition:background .2s, transform .2s;
   }
   .lightbox-close:hover{background:rgba(255,255,255,0.2); transform:scale(1.06);}
+  /* Portfolio nav links (site-nav.css): this project's dark and light text colours */
+  .site-nav, .site-back{ --site-nav-ink: var(--fg); --site-nav-light: #eef5f2; }
 </style>
+<link rel="stylesheet" href="site-nav.css?v=11">
 </head>
 <body>
 
-<div class="topbar">
-  <a href="#hero">Dhvani Patel</a>
-  <span class="tag">SERA · Case Study</span>
-</div>
+<!-- Shared portfolio nav + Back link. This page is shown inside
+     project-sera.html's iframe, so these links target the top window. -->
+<nav class="site-nav site-nav--adaptive" aria-label="Main">
+  <a href="index.html" class="site-nav__logo" target="_top"><img src="logo.png" alt="Dhvani Patel, home"></a>
+  <div class="site-nav__links" id="siteNavLinks">
+    <a href="projects.html" target="_top" aria-current="page">Projects</a>
+    <a href="index.html" target="_top">Home</a>
+    <a href="index.html#about" target="_top">About</a>
+    <a href="contact.html" target="_top">Contact</a>
+  </div>
+  <button class="site-nav__toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="siteNavLinks">☰</button>
+</nav>
+<a class="site-back" href="projects.html" target="_top"><span class="site-back__arrow" aria-hidden="true">&larr;</span>Back</a>
+
+<!-- Section navigation: a persistent table of contents (rail on desktop, pill on narrow/touch screens) -->
+<nav class="sera-nav" id="seraNav" aria-label="Case study sections">
+  <button class="sera-nav__toggle" type="button" aria-expanded="false" aria-controls="seraNavList">
+    <span class="sera-nav__current">Sections</span>
+    <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5 6 4l3.5 3.5"/></svg>
+  </button>
+  <ol class="sera-nav__list" id="seraNavList">
+    <li><a class="sera-nav__link" href="#hero"><span class="sera-nav__label">Intro</span></a></li>
+    <li><a class="sera-nav__link" href="#hook"><span class="sera-nav__label">Overview</span></a></li>
+    <li><a class="sera-nav__link" href="#problem"><span class="sera-nav__label">Problem</span></a></li>
+    <li><a class="sera-nav__link" href="#research"><span class="sera-nav__label">Research</span></a></li>
+    <li><a class="sera-nav__link" href="#spoke-to"><span class="sera-nav__label">Interviews</span></a></li>
+    <li><a class="sera-nav__link" href="#insight"><span class="sera-nav__label">Insights</span></a></li>
+    <li><a class="sera-nav__link" href="#iterations"><span class="sera-nav__label">Iterations</span></a></li>
+    <li><a class="sera-nav__link" href="#product"><span class="sera-nav__label">Product</span></a></li>
+    <li><a class="sera-nav__link" href="#journey"><span class="sera-nav__label">Architecture</span></a></li>
+    <li><a class="sera-nav__link" href="#ai-balance" data-sections="ai-balance ai-integration"><span class="sera-nav__label">Design decisions</span></a></li>
+    <li><a class="sera-nav__link" href="#worked" data-sections="worked future ending"><span class="sera-nav__label">Reflection</span></a></li>
+  </ol>
+</nav>
 
 <!-- 00 OPENING - SERA introduces itself -->
 <section id="hero" class="sera-intro" aria-label="SERA introduction">
@@ -2376,6 +2487,13 @@
 
 <script>
 (function(){
+  // Observers that use rootMargin take the document as an explicit root: with the
+  // implicit root, browsers ignore rootMargin when this page runs inside an iframe
+  // they treat as cross-origin (e.g. project-sera.html opened from file://).
+  var VIEW_ROOT = (function(){
+    try{ new IntersectionObserver(function(){}, {root:document}); return document; }catch(e){ return null; }
+  })();
+
   // Fragmented -> unified reveal
   var frag = document.getElementById('fragField');
   var items = frag.querySelectorAll('.frag-item');
@@ -2416,7 +2534,7 @@
           });
         }
       });
-    }, {rootMargin:'0px 0px -35% 0px'});   // by viewport position, so tall stacked sections on phones still trigger
+    }, {root:VIEW_ROOT, rootMargin:'0px 0px -35% 0px'});   // by viewport position, so tall stacked sections on phones still trigger
     researchObserver.observe(research);
 
     // Research slideshow - autoplays while in view (and not hovered); the
@@ -2483,7 +2601,7 @@
           });
         }
       });
-    }, {rootMargin:'0px 0px -35% 0px'});
+    }, {root:VIEW_ROOT, rootMargin:'0px 0px -35% 0px'});
     headObserver.observe(section);
 
     var transition = section.querySelector('.spoke-transition');
@@ -2599,7 +2717,7 @@
           });
         }
       });
-    }, {rootMargin:'0px 0px -25% 0px'});
+    }, {root:VIEW_ROOT, rootMargin:'0px 0px -25% 0px'});
     insightObserver.observe(section);
 
     var transition = document.getElementById('insightTransition');
@@ -2747,6 +2865,70 @@
     if(document.fonts && document.fonts.ready) document.fonts.ready.then(align);
   })();
 
+  // ---------- Section navigation ----------
+  // One observer watches a thin reading line across the middle of the viewport;
+  // whichever section crosses it is current. No scroll listener: links are plain
+  // anchors, so the page's own smooth scrolling (and reduced-motion fallback) apply.
+  (function(){
+    var nav = document.getElementById('seraNav');
+    if(!nav) return;
+    if(!('IntersectionObserver' in window)){ nav.classList.add('is-shown'); return; }
+    var links = [].slice.call(nav.querySelectorAll('.sera-nav__link'));
+    var toggle = nav.querySelector('.sera-nav__toggle');
+    var currentLabel = nav.querySelector('.sera-nav__current');
+    var compact = window.matchMedia('(max-width:1099px), (hover:none)');
+    var product = document.getElementById('product');
+    var owner = {};                        // section id -> the nav link that covers it
+    links.forEach(function(a){
+      (a.getAttribute('data-sections') || a.hash.slice(1)).split(' ').forEach(function(id){ owner[id] = a; });
+    });
+    var sections = Object.keys(owner).map(function(id){ return document.getElementById(id); }).filter(Boolean);
+    var onLine = [], activeId = null;
+
+    function close(){
+      if(!nav.classList.contains('is-open')) return;
+      nav.classList.remove('is-open');
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+    function render(){
+      var link = owner[activeId];
+      links.forEach(function(a){ if(a === link) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+      nav.setAttribute('data-section', activeId || '');
+      if(link) currentLabel.textContent = link.textContent.trim();
+      // stay out of the intro; on compact screens also step aside for the pinned
+      // product stage and the closing screen (where the next-project button appears)
+      var hide = !activeId || activeId === 'hero' ||
+        (compact.matches && (activeId === 'ending' || (activeId === 'product' && product && product.classList.contains('pr--pinned'))));
+      nav.classList.toggle('is-shown', !hide);
+      if(hide) close();
+    }
+
+    var sectionObserver = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        var i = onLine.indexOf(e.target);
+        if(e.isIntersecting && i < 0) onLine.push(e.target);
+        else if(!e.isIntersecting && i >= 0) onLine.splice(i, 1);
+      });
+      if(!onLine.length) return;            // between sections: keep the last one
+      // where two overlap (the architecture map is pulled up over the product stage), the later one wins
+      var last = onLine.reduce(function(a, b){ return a.compareDocumentPosition(b) & 4 ? b : a; });
+      if(last.id !== activeId){ activeId = last.id; render(); }
+    }, {root:VIEW_ROOT, rootMargin:'-45% 0px -54% 0px'});
+    sections.forEach(function(s){ sectionObserver.observe(s); });
+
+    toggle.addEventListener('click', function(){
+      var open = !nav.classList.contains('is-open');
+      nav.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+    });
+    links.forEach(function(a){ a.addEventListener('click', close); });
+    nav.addEventListener('keydown', function(e){
+      if(e.key === 'Escape' && nav.classList.contains('is-open')){ close(); toggle.focus(); }
+    });
+    document.addEventListener('pointerdown', function(e){ if(!nav.contains(e.target)) close(); });
+    (compact.addEventListener ? compact.addEventListener('change', function(){ close(); render(); }) : compact.addListener(function(){ close(); render(); }));
+  })();
+
   // ---------- Gentle reveals for sections without their own choreography ----------
   // Reuses the page's .reveal-el / .in styles. Classes are added here (not in the
   // markup) so content stays visible without JS or with reduced motion. One
@@ -2784,7 +2966,7 @@
         .map(function(e){ return e.target; })
         .sort(function(a, b){ return a.compareDocumentPosition(b) & 4 ? -1 : 1; })
         .forEach(function(el){ revealObserver.unobserve(el); reveal(el); });
-    }, {rootMargin:'0px 0px -8% 0px'});
+    }, {root:VIEW_ROOT, rootMargin:'0px 0px -8% 0px'});
     Array.prototype.forEach.call(els, function(el){
       el.classList.add('reveal-el');
       revealObserver.observe(el);
@@ -2833,10 +3015,10 @@
   // A single scroll-driven timeline (t, in "units" of scroll). Nothing here
   // listens to the wheel or blocks scrolling: every frame is a pure function
   // of how far the visitor has scrolled through #prTrack.
-  //   0   – 1.15 laptop with the real home screen comes into focus
-  //   0.8 – 1.75 the screen moves closer; the four cards lift off it
-  //   1.45– 2.4  cards converge into a group, the laptop fades away
-  //   2.15– 2.95 the group separates into four individual cards
+  //   0   - 1.15 laptop with the real home screen comes into focus
+  //   0.8 - 1.75 the screen moves closer; the four cards lift off it
+  //   1.45- 2.4  cards converge into a group, the laptop fades away
+  //   2.15- 2.95 the group separates into four individual cards
   //   (the intro stages overlap so the motion never comes to a stop between them)
   //   then, per workspace (3 units each): card zooms into its interface,
   //   input → conversation → outcome, then zooms back out to the dock
@@ -3132,5 +3314,6 @@
 })();
 </script>
 
+<script src="site-nav.js?v=11"></script>
 </body>
 </html>

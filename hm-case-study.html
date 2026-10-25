@@ -64,13 +64,6 @@
     align-items:center;
     gap:10px;
   }
-  .eyebrow::before{
-    content:'';
-    width:22px;
-    height:1px;
-    background:var(--red);
-    display:inline-block;
-  }
 
   a{color:inherit;}
 
@@ -97,12 +90,15 @@
     transition:width 0.08s linear;
   }
 
-  /* ---------- nav ---------- */
-  nav{
+  /* ---------- nav ----------
+     This is the project's own section bar. It sits under the shared
+     portfolio nav (site-nav.css): the top padding leaves room for the
+     portfolio logo and links, which float over this bar's paper background. */
+  nav#nav{
     position:fixed;
     top:0; left:0; right:0;
     z-index:900;
-    padding:18px 32px;
+    padding:88px 32px 16px;
     display:flex;
     justify-content:space-between;
     align-items:center;
@@ -145,30 +141,13 @@
   }
   .navlinks a:hover{color:var(--ink);}
   .navlinks a:hover::after{right:0;}
-  @media (max-width:720px){ .navlinks{display:none;} }
+  @media (max-width:809px){ nav#nav{ padding-top:80px; } }
+  /* At phone width the section links are hidden, so the bar would only
+     repeat the project name under the portfolio nav; the hero already
+     names it. */
+  @media (max-width:720px){ .navlinks{display:none;} nav#nav{display:none;} }
+  #research, #opportunities, #solutions, #reflection{ scroll-margin-top:124px; }
 
-  /* ---------- back to projects ---------- */
-  .back-btn{
-    position:fixed;
-    top:80px; right:32px;
-    z-index:950;
-    display:inline-flex;
-    align-items:center;
-    gap:8px;
-    padding:11px 20px;
-    border-radius:100px;
-    background:var(--ink);
-    color:var(--paper);
-    font-family:var(--font-mono);
-    font-size:0.72rem;
-    letter-spacing:0.06em;
-    text-transform:uppercase;
-    text-decoration:none;
-    box-shadow:var(--shadow);
-    transition:transform .25s var(--ease), background .25s var(--ease);
-  }
-  .back-btn:hover{ transform:translateY(-2px); background:var(--red); }
-  @media (max-width:720px){ .back-btn{ top:68px; right:20px; padding:9px 16px; font-size:0.66rem; } }
 
   /* ---------- next project ---------- */
   .next-btn{
@@ -198,7 +177,7 @@
 
   /* ---------- hero ---------- */
   .hero{
-    padding:150px 0 90px;
+    padding:196px 0 90px;
     position:relative;
   }
   @keyframes riseIn{
@@ -229,8 +208,9 @@
   }
   @media (max-width:900px){
     .hero-grid{grid-template-columns:1fr; gap:40px;}
-    .hero{padding-top:120px;}
+    .hero{padding-top:190px;} /* clears the two-tier header and the Back link */
   }
+  @media (max-width:720px){ .hero{padding-top:120px;} } /* section bar hidden here */
   .hero h1{
     font-size:clamp(2.4rem, 5vw, 4.1rem);
     line-height:1.04;
@@ -396,7 +376,6 @@
     padding:100px 0;
   }
   .stats-band .eyebrow{color:var(--gold);}
-  .stats-band .eyebrow::before{background:var(--gold);}
   .stats-band .section-head h2{color:var(--paper);}
   .stats-band .section-head p{color:#c9c2b8;}
 
@@ -617,7 +596,6 @@
     margin-right:auto;
   }
   .strategy-quote .eyebrow{justify-content:center;}
-  .strategy-quote .eyebrow::before{display:none;}
   .strategy-quote h2{
     font-family:var(--font-display);
     font-size:clamp(1.6rem,3.4vw,2.5rem);
@@ -952,7 +930,6 @@
   @media (max-width:700px){ .worked::after{display:none;} }
   @media (max-width:700px){ .worked{padding:40px 26px;} }
   .worked .eyebrow{color:#FFD9D5;}
-  .worked .eyebrow::before{background:#FFD9D5;}
   .worked h2{
     color:#fff;
     font-size:clamp(1.5rem,3vw,2.1rem);
@@ -1156,7 +1133,10 @@
     outline:2px solid var(--red);
     outline-offset:3px;
   }
+  /* Portfolio nav links (site-nav.css): this project's dark and light text colours */
+  .site-nav, .site-back{ --site-nav-ink: var(--ink); --site-nav-light: var(--paper); }
 </style>
+<link rel="stylesheet" href="site-nav.css?v=11">
 </head>
 <body>
 
@@ -1172,7 +1152,17 @@
   </div>
 </nav>
 
-<a class="back-btn" href="projects.html">&larr; Back to Projects</a>
+<nav class="site-nav site-nav--adaptive" aria-label="Main">
+  <a href="index.html" class="site-nav__logo"><img src="logo.png" alt="Dhvani Patel, home"></a>
+  <div class="site-nav__links" id="siteNavLinks">
+    <a href="projects.html" aria-current="page">Projects</a>
+    <a href="index.html">Home</a>
+    <a href="index.html#about">About</a>
+    <a href="contact.html">Contact</a>
+  </div>
+  <button class="site-nav__toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="siteNavLinks">☰</button>
+</nav>
+<a class="site-back" href="projects.html"><span class="site-back__arrow" aria-hidden="true">&larr;</span>Back</a>
 <a class="next-btn" id="nextProjectBtn" href="passion-case-study.html">Next Project: Passion Project &rarr;</a>
 
 <!-- HERO -->
@@ -1731,5 +1721,6 @@
   initMockupCarousel('f4-mockup', 'f4-lightbox');
 </script>
 
+<script src="site-nav.js?v=11"></script>
 </body>
 </html>

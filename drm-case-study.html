@@ -48,17 +48,7 @@
     *{ animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
   }
 
-  /* ---------- topbar ---------- */
-  .topbar{
-    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 22px var(--gutter);
-    font-size: 13px; letter-spacing: 0.03em;
-    mix-blend-mode: difference;
-    pointer-events: none;
-  }
-  .topbar a{ pointer-events: auto; text-decoration: none; color: #fff; opacity: 0.85; transition: opacity 0.2s; }
-  .topbar a:hover{ opacity: 1; }
+  /* ---------- pills ---------- */
   .pill-btn{
     position: fixed; top: 64px; right: 20px; z-index: 1000;
     display: inline-flex; align-items: center; gap: 8px;
@@ -327,15 +317,24 @@
     .hero-meta{ gap: 28px; }
     .vantage-flow{ gap: 10px; }
   }
+  /* Portfolio nav links (site-nav.css): this project's dark and light text colours */
+  .site-nav, .site-back{ --site-nav-ink: var(--ink); --site-nav-light: var(--cream-on-dark); }
 </style>
+<link rel="stylesheet" href="site-nav.css?v=11">
 </head>
 <body>
 
-<div class="topbar">
-  <a href="#top">Dhvani Patel</a>
-  <span class="tag" style="color:#fff;opacity:0.7;">Flat Feet in Kids &middot; Case Study</span>
-</div>
-<a class="pill-btn back-btn" href="projects.html">&larr; Back to Projects</a>
+<nav class="site-nav site-nav--adaptive" aria-label="Main">
+  <a href="index.html" class="site-nav__logo"><img src="logo.png" alt="Dhvani Patel, home"></a>
+  <div class="site-nav__links" id="siteNavLinks">
+    <a href="projects.html" aria-current="page">Projects</a>
+    <a href="index.html">Home</a>
+    <a href="index.html#about">About</a>
+    <a href="contact.html">Contact</a>
+  </div>
+  <button class="site-nav__toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="siteNavLinks">☰</button>
+</nav>
+<a class="site-back" href="projects.html"><span class="site-back__arrow" aria-hidden="true">&larr;</span>Back</a>
 <a class="pill-btn next-btn" id="nextProjectBtn" href="tusk-case-study.html">Next Project: TUSK &rarr;</a>
 
 <div id="top"></div>
@@ -345,7 +344,7 @@
   <div class="hero-inner">
     <div>
       <h1 class="reveal is-visible">Detecting flat feet before they become a lifelong problem.</h1>
-      <p class="tagline reveal is-visible" style="transition-delay:0.1s;">An early screening system for detecting flat feet in children aged 4&ndash;6.</p>
+      <p class="tagline reveal is-visible" style="transition-delay:0.1s;">An early screening system for detecting flat feet in children aged 4-6.</p>
       <div class="hero-meta reveal is-visible" style="transition-delay:0.2s;">
         <div class="hero-meta-item">
           <div class="meta-label">Focus</div>
@@ -375,7 +374,7 @@
         <span class="mark">&ldquo;</span>What if routine pediatric screenings could detect it earlier?<span class="mark">&rdquo;</span>
       </div>
       <div class="chart-card reveal" id="fieldChartCard">
-        <span class="chart-tag">Field data &middot; age 3&ndash;6</span>
+        <span class="chart-tag">Field data &middot; age 3-6</span>
         <svg viewBox="0 0 320 150" width="100%" height="auto" aria-label="Chart showing flat-foot prevalence trending from 54% at age three to 24% at age six">
           <line x1="20" y1="20" x2="20" y2="118" stroke="var(--paper-line)" stroke-width="1"/>
           <line x1="20" y1="118" x2="300" y2="118" stroke="var(--paper-line)" stroke-width="1"/>
@@ -745,5 +744,6 @@
 })();
 </script>
 
+<script src="site-nav.js?v=11"></script>
 </body>
 </html>

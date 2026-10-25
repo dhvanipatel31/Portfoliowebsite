@@ -36,16 +36,6 @@
     transition: transform 0.25s ease, opacity 0.25s ease, background 0.25s ease;
   }
   .pill-btn:hover{ transform: translateY(-2px); background: rgba(59, 0, 0, 0.8); }
-  .back-btn{ top: 64px; right: 20px; }
-  /* Quieter on SERA so it doesn't compete with the opening orb */
-  .back-btn{
-    padding: 10px 18px;
-    font-size: 13px;
-    background: rgba(59, 0, 0, 0.42);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.10);
-    border-color: rgba(240, 238, 231, 0.22);
-  }
-  .back-btn:hover{ background: rgba(59, 0, 0, 0.62); }
   .next-btn{
     bottom: 28px;
     right: 28px;
@@ -64,12 +54,11 @@
 </head>
 <body>
 
-<a class="pill-btn back-btn" href="projects.html">← Back to Projects</a>
 <a class="pill-btn next-btn" id="nextProjectBtn" href="beadcraft-case-study.html">Next Project: BeadCraft →</a>
 
-<!-- The case study itself is loaded exactly as supplied, unmodified, via
-     iframe - this wrapper only adds the back button and the "next
-     project" reveal on top of it, it never touches the file's content. -->
+<!-- The case study is loaded via iframe. The portfolio nav and Back link
+     live inside the case study itself (so they scroll and layer with its
+     content); this wrapper only adds the "next project" reveal on top. -->
 <iframe id="seraFrame" src="sera-case-study%20final.html" title="SERA: Case Study by Dhvani Patel"></iframe>
 
 <script>

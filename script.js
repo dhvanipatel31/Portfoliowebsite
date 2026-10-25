@@ -316,16 +316,6 @@ function initCharacterVideo(){
   observer.observe(scene);
 }
 
-function initNavToggle(){
-  const toggle = document.querySelector('.nav-toggle');
-  const links = document.querySelector('.nav-links');
-  if(!toggle || !links) return;
-  toggle.addEventListener('click', () => {
-    const open = links.style.display === 'flex';
-    links.style.display = open ? 'none' : 'flex';
-  });
-}
-
 // Contact form: only present on contact.html, and only wired up if the
 // EmailJS SDK (loaded there, not here - no other page sends mail) is on the
 // page. Two separate sends per submission rather than one linked-template
@@ -396,6 +386,5 @@ document.addEventListener('DOMContentLoaded', () => {
   initFlipCard();
   initFlipTilt();
   initCharacterVideo();
-  initNavToggle();
   initContactForm();
 });
