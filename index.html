@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="site-nav.css?v=13">
 <link rel="stylesheet" href="circle-gallery.css?v=6">
 <link rel="stylesheet" href="featured-projects.css?v=22">
-<link rel="stylesheet" href="desk-intro.css?v=16">
+<link rel="stylesheet" href="desk-intro.css?v=18">
 <link rel="stylesheet" href="screen-hero.css?v=7">
 <script>
   /* Before first paint: decide whether the desk intro plays (once per tab,
@@ -61,8 +61,16 @@
          <button class="desk-obj" style="left:1490px;top:560px;width:90px;height:150px" aria-label="Iced latte"></button>
          Clicks on .desk-obj do not start the zoom. -->
     <div class="desk-intro__objects"></div>
-    <p class="desk-intro__hint" aria-hidden="true"><span class="desk-intro__hint-text">Scroll or tap to step closer</span><span class="desk-intro__hint-arrow">↓</span></p>
+    <!-- Bottom line: my pixel character runs in from the left pulling this
+         sentence like a banner, then stands beside it (desk-intro.js).
+         The wording swaps to "tap" on touch screens. -->
+    <div class="desk-intro__line" aria-hidden="true">
+      <p class="desk-intro__hint"><span class="desk-intro__hint-text">scroll or click anywhere to unlock</span></p>
+      <span class="desk-intro__runner"><span class="desk-intro__runner-hop"><span class="desk-intro__runner-sprite"></span></span></span>
+    </div>
     <button class="desk-intro__skip" type="button">Skip intro</button>
+    <!-- Cursor tag that trails the mouse pointer (hidden on touch screens). -->
+    <span class="desk-intro__tag" aria-hidden="true">click anywhere to unlock</span>
   </div>
 
   <!-- The iMac's lock screen, recreated sharp. It fades in over the zoomed
@@ -308,7 +316,7 @@
 <script src="site-nav.js?v=11"></script>
 <script src="circle-gallery.js?v=6"></script>
 <script src="featured-projects.js?v=8"></script>
-<script src="desk-intro.js?v=33"></script>
+<script src="desk-intro.js?v=35"></script>
 <script src="hero-grid.js?v=2"></script>
 <script src="screen-hero.js?v=8"></script>
 </body>

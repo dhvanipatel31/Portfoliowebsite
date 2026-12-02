@@ -476,12 +476,14 @@
     html.classList.remove('desk-lock');
     setPageInert(false);
     if(backBtn) backBtn.hidden = false;
+    hideLine();
     remember();
   }
 
   async function enter(){
     if(state !== 'resting') return;
     state = 'entering';
+    hopOut();
     root.classList.remove('is-resting');
     root.classList.add('is-moving', 'has-shutter');
     updateClock();
@@ -537,7 +539,7 @@
     }
     draw(0);
     rest();
-    root.classList.add('show-hint');
+    showLine();
     root.focus({ preventScroll: true });
   }
 
@@ -551,6 +553,88 @@
     close();
     builtOnce = true;
     emit('deskintro:skip');
+  }
+
+  // ---------- bottom line: she runs in pulling the sentence ----------
+  const line     = root.querySelector('.desk-intro__line');
+  const hint     = root.querySelector('.desk-intro__hint');
+  const hintText = root.querySelector('.desk-intro__hint-text');
+  const runner   = root.querySelector('.desk-intro__runner');
+  const hop      = root.querySelector('.desk-intro__runner-hop');
+  const touchUI  = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+  if(hintText) hintText.textContent = touchUI ? 'scroll or tap anywhere to unlock' : 'scroll or click anywhere to unlock';
+  const LINE = { delay: 400, run: 880, textLag: 0.1 };   // ms / share of the run the sentence trails by
+  let lineAnims = [];
+  function stopLine(){ lineAnims.forEach(a => a.cancel()); lineAnims = []; }
+  function showLine(){
+    if(!line) return;
+    stopLine();
+    line.classList.remove('is-running', 'is-idle');
+    root.classList.add('show-hint');
+    if(reduceMotion || !line.animate){ line.classList.add('is-idle'); return; }
+    // Start fully off the left edge: everything left of her right side.
+    const r = line.getBoundingClientRect();
+    const from = -(r.right + 10 + 25 + 24);
+    line.classList.add('is-running');
+    const out = 'cubic-bezier(.18,.8,.3,1)';
+    lineAnims.push(
+      // she leads, decelerating into her spot
+      runner.animate([{ transform: 'translateX(' + from + 'px)' }, { transform: 'none' }],
+        { duration: LINE.run, easing: out }),
+      // the sentence trails a little, then overshoots and settles
+      hint.animate([
+        { transform: 'translateX(' + (from - 22) + 'px)' },
+        { transform: 'translateX(' + Math.round(from * 0.12 - 14) + 'px)', offset: 0.62 },
+        { transform: 'translateX(5px)', offset: 0.86 },
+        { transform: 'none' }
+      ], { duration: LINE.run * (1 + LINE.textLag), easing: 'cubic-bezier(.25,.6,.35,1)' })
+    );
+    // she plants her feet: switch from the run bob to the idle bounce
+    const runAnim = lineAnims[0];
+    runAnim.finished.then(() => {
+      line.classList.remove('is-running');
+      line.classList.add('is-idle');
+    }, () => {});
+  }
+  // Click / scroll: a quick hop as she leaves (the line fades via CSS).
+  function hopOut(){
+    if(!line || reduceMotion || !hop.animate) return;
+    stopLine();
+    line.classList.remove('is-running');
+    hop.animate([
+      { transform: 'none' },
+      { transform: 'translateY(-14px)', offset: 0.45 },
+      { transform: 'translateY(-4px)' }
+    ], { duration: 340, easing: 'cubic-bezier(.3,.7,.4,1)' });
+  }
+  function hideLine(){ stopLine(); root.classList.remove('show-hint'); if(line) line.classList.remove('is-running', 'is-idle'); }
+
+  // ---------- cursor tag ----------
+  // A small pill that trails the mouse pointer with a slight lag.
+  const tag = root.querySelector('.desk-intro__tag');
+  if(tag && !touchUI){
+    let tx = 0, ty = 0, cx = 0, cy = 0, tagRaf = 0, tagLast = 0, placed = false;
+    const OFF_X = 16, OFF_Y = 20;            // below-right of the arrow tip
+    const tagTick = now => {
+      const dt = Math.min(48, now - (tagLast || now)); tagLast = now;
+      const k = 1 - Math.exp(-dt / 55);
+      cx += (tx - cx) * k; cy += (ty - cy) * k;
+      tag.style.transform = 'translate3d(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px,0)';
+      if(Math.abs(tx - cx) + Math.abs(ty - cy) > 0.3) tagRaf = requestAnimationFrame(tagTick);
+      else { tagRaf = 0; tagLast = 0; }
+    };
+    root.addEventListener('pointermove', e => {
+      if(e.pointerType !== 'mouse') return;
+      const overUi = e.target.closest && e.target.closest('a, button, .desk-obj');
+      root.classList.toggle('has-tag', !overUi);
+      // keep it on screen near the right / bottom edges
+      tx = Math.min(e.clientX + OFF_X, W - tag.offsetWidth - 8);
+      ty = Math.min(e.clientY + OFF_Y, H - tag.offsetHeight - 8);
+      if(!placed){ placed = true; cx = tx; cy = ty; }
+      if(!tagRaf) tagRaf = requestAnimationFrame(tagTick);
+    });
+    document.addEventListener('mouseleave', () => root.classList.remove('has-tag'));
+    root.addEventListener('pointerleave', () => root.classList.remove('has-tag'));
   }
 
   // ---------- input ----------
@@ -607,7 +691,7 @@
     startLoading();
     draw(0);
     rest();
-    setTimeout(() => root.classList.add('show-hint'), 1200);
+    setTimeout(showLine, LINE.delay);
     setInterval(() => { if(isOpen()) updateClock(); }, 15000);
   }
 

@@ -110,20 +110,93 @@ html.desk-lock{ overscroll-behavior: none; }
           backdrop-filter: blur(10px);
   transition: opacity 0.4s ease;
 }
-.desk-intro__hint-arrow{
-  display: inline-block;
-  margin-left: 8px;
-  letter-spacing: 0;
-  animation: hero-scroll-bounce 1.6s ease-in-out infinite; /* keyframes in styles.css */
-}
-.desk-intro__hint{
+/* Bottom line. The wrapper is exactly as wide as the sentence and centred,
+   so the sentence sits in the middle and she stands just to its right.
+   desk-intro.js runs both in from the left edge (Web Animations). */
+.desk-intro__line{
+  position: absolute;
   left: 50%;
+  bottom: max(28px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
+  pointer-events: none;
+  visibility: hidden;          /* until the run-in starts */
+}
+.desk-intro.show-hint .desk-intro__line{ visibility: visible; }
+/* Click / scroll: she hops (desk-intro.js) and the line fades with her. */
+.desk-intro:not(.is-resting) .desk-intro__line{ opacity: 0; transition: opacity .32s ease .06s; }
+.desk-intro__line .desk-intro__hint{
+  position: relative;
+  bottom: auto;
   white-space: nowrap;
+  transition: none;
+}
+.desk-intro__runner{
+  position: absolute;
+  left: 100%;
+  bottom: 0;
+  margin-left: 10px;
+  width: 25px;                 /* native sprite size (25 x 33), about two lines of the hint */
+  height: 33px;
+}
+.desk-intro__runner-hop{ position: absolute; inset: 0; display: block; }
+.desk-intro__runner-sprite{
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: url("assets/hero/dhvani-sprite.png") 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  transform-origin: 50% 100%;
+}
+/* Running: quick step bob with a slight forward lean. */
+.desk-intro__line.is-running .desk-intro__runner-sprite{ animation: desk-run-bob .13s ease-in-out infinite alternate; }
+@keyframes desk-run-bob{
+  from{ transform: translateY(0) rotate(5deg); }
+  to{ transform: translateY(-3px) rotate(7deg); }
+}
+/* Standing beside the sentence: small idle bounce. */
+.desk-intro__line.is-idle .desk-intro__runner-sprite{ animation: desk-idle-bob 1.5s ease-in-out infinite; }
+@keyframes desk-idle-bob{
+  0%, 100%{ transform: translateY(0) scaleY(1); }
+  12%{ transform: translateY(0) scaleY(.95); }
+  30%{ transform: translateY(-2px) scaleY(1.02); }
+  50%{ transform: translateY(0) scaleY(1); }
+}
+/* The banner string between the sentence and her hand, while she pulls. */
+.desk-intro__line .desk-intro__hint::after{
+  content: '';
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  width: 12px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity .3s ease;
+}
+.desk-intro__line.is-running .desk-intro__hint::after{ opacity: .5; }
+
+/* Cursor tag: trails the mouse pointer while resting at the desk. */
+.desk-intro__tag{
+  position: absolute;
+  left: 0; top: 0;
+  z-index: 2;
+  padding: 5px 10px 6px;
+  border-radius: 999px;
+  background: var(--color-brand);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(59, 0, 0, 0.18);
   pointer-events: none;
   opacity: 0;
+  transition: opacity .2s ease;
+  will-change: transform;
 }
-.desk-intro.show-hint.is-resting .desk-intro__hint{ opacity: 1; }
+.desk-intro.is-resting.has-tag .desk-intro__tag{ opacity: .94; }
+@media (hover: none), (pointer: coarse){ .desk-intro__tag{ display: none; } }
 
 .desk-intro__skip{
   right: 32px;
@@ -268,7 +341,10 @@ html.desk-lock{ overscroll-behavior: none; }
 @media (max-width: 720px){
   .desk-intro__hint{ font-size: 11px; }
   /* Phones: the two labels stack in the centre instead of sharing a row. */
-  .desk-intro__hint{ bottom: calc(max(28px, env(safe-area-inset-bottom)) + 40px); }
+  .desk-intro__line{ bottom: calc(max(28px, env(safe-area-inset-bottom)) + 40px); }
+  /* Narrow phones: centre the sentence + her as a group so she clears the edge. */
+  .desk-intro__line{ transform: translateX(calc(-50% - 18px)); }
+  .desk-intro__line .desk-intro__hint{ padding-left: 12px; padding-right: 12px; }
   .desk-intro__skip{ right: auto; left: 50%; transform: translateX(-50%); font-size: 11px; }
 }
 
