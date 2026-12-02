@@ -1,0 +1,505 @@
+/* Homepage landing, part 2: inside the screen (driven by screen-hero.js and
+   hero-grid.js). White canvas with a maroon dot grid; my pixel character
+   builds the nav and the name live with Figma-style tools.
+
+   html classes (set in index.html's head script and by the JS):
+     .hero-pending  the build has not run yet: built parts stay hidden until
+                    the JS marks them .is-on
+     .hero-built    everything is in place and interactive
+   Without JS none of these apply and the hero is a plain static page. */
+
+.screen-hero{
+  --sh-blue: #0D99FF;            /* Figma blue: every bit of tool UI */
+  --sh-pink: #D6337F;            /* her multiplayer cursor + name tag (white text passes AA) */
+  --sh-sprite-w: 90px;           /* character size (sprite is 25 x 33 native pixels) */
+  --sh-sprite-h: 120px;
+  --sh-name-size: clamp(56px, 9.4vw, 148px);
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  background: var(--color-paper, #fff);
+  color: var(--color-text-primary);
+  isolation: isolate;
+}
+.sh-grid{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ---------- nav: inline SVG logo (drawn by the pen tool) ---------- */
+.site-nav__logo{ color: var(--site-nav-brand); }
+.site-nav__logo-svg{ display: block; height: 32px; width: auto; overflow: visible; }
+
+/* ---------- content ---------- */
+.sh-content{
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 24px 4vh;
+  text-align: center;
+  pointer-events: none;           /* letters re-enable themselves */
+}
+.sh-sr{
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.sh-name{
+  position: relative;
+  margin: 0;
+  font-family: 'Helvetica Neue', Helvetica, Arial, var(--font-sans, sans-serif);
+  font-size: var(--sh-name-size);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  color: var(--color-text-primary);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sh-word{ display: inline-block; white-space: nowrap; }
+.sh-br{ display: none; }
+.sh-letter{
+  position: relative;
+  display: inline-block;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 0.06em;
+  cursor: default;
+  pointer-events: none;
+  will-change: transform;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.sh-letter > span{ display: inline-block; pointer-events: none; }
+/* zero-size baseline marker: screen-hero.js measures the glyph top from it */
+.sh-letter > .sh-baseline{ display: inline-block; width: 0; height: 0; overflow: hidden; vertical-align: baseline; }
+.hero-built .sh-letter{ pointer-events: auto; cursor: grab; }
+.hero-built .sh-letter:active{ cursor: grabbing; }
+.sh-letter:focus-visible{ outline: 2px solid var(--sh-blue); outline-offset: 2px; }
+
+.sh-line{
+  margin: 0.9em auto 0;
+  max-width: 34em;
+  font-size: clamp(16px, 1.45vw, 21px);
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+/* Typed text: each character is a span revealed in turn. */
+.sh-ch{ visibility: hidden; }
+.sh-ch.is-on{ visibility: visible; }
+
+/* ---------- build: hidden until her tools reach them ---------- */
+.hero-pending .sh-letter:not(.is-on){ visibility: hidden; }
+.hero-pending .sh-line:not(.is-typing){ visibility: hidden; }
+.hero-pending .site-nav{ pointer-events: none; }
+.hero-pending .site-nav__logo:not(.is-on),
+.hero-pending .site-nav__links:not(.is-on),
+.hero-pending .site-nav__toggle:not(.is-on){ opacity: 0; }
+.hero-pending .site-nav__links:not(.is-framed),
+.hero-pending .site-nav__toggle:not(.is-framed){
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+}
+.hero-pending .site-nav__toggle:not(.is-framed){ color: transparent; }
+.site-nav__links,
+.site-nav__toggle{ transition: opacity .3s ease, background-color .35s ease, border-color .35s ease, box-shadow .35s ease, color .25s ease; }
+
+/* ---------- Figma tool UI (all Figma blue) ---------- */
+.sh-ui{
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.sh-sel{
+  position: absolute;
+  border: 1.5px solid var(--sh-blue);
+  transition: opacity .25s ease;
+}
+.sh-handle{
+  position: absolute;
+  width: 7px; height: 7px;
+  margin: -4px 0 0 -4px;
+  background: #fff;
+  border: 1.5px solid var(--sh-blue);
+  box-sizing: border-box;
+}
+.sh-sel--text{ border-width: 1px; }
+.sh-label{
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 7px);
+  transform: translateX(-50%);
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--sh-blue);
+  color: #fff;
+  font: 500 11px/1.3 'Inter', -apple-system, sans-serif;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.sh-anchor{
+  position: absolute;
+  width: 6px; height: 6px;
+  margin: -3px 0 0 -3px;
+  background: #fff;
+  border: 1.5px solid var(--sh-blue);
+  box-sizing: border-box;
+  animation: sh-pop .18s ease-out both;
+}
+.sh-caret{
+  position: absolute;
+  width: 2px;
+  background: var(--sh-blue);
+  animation: sh-blink 1s steps(1) infinite;
+}
+.sh-caret.is-typing{ animation: none; }
+@keyframes sh-blink{ 50%{ opacity: 0; } }
+@keyframes sh-pop{ from{ transform: scale(0); } to{ transform: scale(1); } }
+.sh-fade-out{ opacity: 0 !important; transition: opacity .3s ease; }
+
+/* ---------- her multiplayer cursor ---------- */
+.sh-cursor{
+  position: absolute;
+  left: 0; top: 0;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .3s ease;
+  will-change: transform;
+}
+.sh-cursor.is-on{ opacity: 1; }
+.sh-cursor__icon{
+  position: absolute;
+  left: 0; top: 0;
+  width: 22px; height: 22px;
+  color: var(--sh-pink);
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.18));
+  transition: transform .12s ease;
+}
+.sh-cursor__icon svg{ display: block; width: 100%; height: 100%; overflow: visible; }
+/* Icons are drawn so their hotspot sits at the element's origin. */
+.sh-cursor[data-tool="arrow"]  .sh-cursor__icon,
+.sh-cursor[data-tool="move"]   .sh-cursor__icon{ transform: translate(-2px, -1px); }
+.sh-cursor[data-tool="pen"]    .sh-cursor__icon{ transform: translate(-3px, -20px); }
+.sh-cursor[data-tool="frame"]  .sh-cursor__icon,
+.sh-cursor[data-tool="align"]  .sh-cursor__icon{ transform: translate(-11px, -11px); }
+.sh-cursor[data-tool="text"]   .sh-cursor__icon{ transform: translate(-11px, -11px); }
+.sh-cursor.is-clicking .sh-cursor__icon{ scale: 0.82; }
+.sh-cursor__tag{
+  position: absolute;
+  left: 14px; top: 18px;
+  padding: 2px 7px 3px;
+  border-radius: 4px 9px 9px 9px;
+  background: var(--sh-pink);
+  color: #fff;
+  font: 600 11.5px/1.25 'Inter', -apple-system, sans-serif;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+/* ---------- the character ---------- */
+.sh-char{
+  position: absolute;
+  left: 0; top: 0;
+  z-index: 5;
+  width: var(--sh-sprite-w);
+  height: var(--sh-sprite-h);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+}
+.sh-char.is-on{ opacity: 1; pointer-events: auto; transition: opacity .25s ease; }
+.sh-char{ touch-action: none; }                       /* she can be dragged on touch too */
+.hero-built .sh-char.is-on{ cursor: grab; }
+.hero-built .sh-char.is-held{ cursor: grabbing; }
+.sh-char:focus-visible{ outline: 2px solid var(--sh-blue); outline-offset: 6px; border-radius: 8px; }
+.sh-char__hop,
+.sh-char__body{ position: absolute; inset: 0; display: block; }
+.sh-char__body{ transform-origin: 50% 100%; }
+.sh-char__sprite{
+  position: absolute;
+  inset: 0;
+  display: block;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;       /* screen-hero.js sets size/position for sprite sheets */
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.sh-char__shadow{
+  position: absolute;
+  left: 50%; bottom: -3px;
+  width: 58%; height: 7px;
+  border-radius: 50%;
+  background: rgba(59, 0, 0, 0.12);
+  transform: translateX(-50%);
+}
+.sh-char__shadow{ transition: opacity .15s ease; }
+.sh-char.is-sitting .sh-char__shadow,
+.sh-char.is-held .sh-char__shadow,
+.sh-char.is-airborne .sh-char__shadow{ opacity: 0; }
+/* dangling / tumbling tilt pivots near her shoulders */
+.sh-char.is-held .sh-char__body,
+.sh-char.is-airborne .sh-char__body{ transform-origin: 50% 35%; }
+/* landing squash */
+.sh-char__sprite{ transform-origin: 50% 100%; }
+.sh-char.is-landing .sh-char__sprite{ animation: sh-land .34s cubic-bezier(.3,.7,.4,1); }
+@keyframes sh-land{
+  0%{ transform: scale(1.16, .8); }
+  55%{ transform: scale(.96, 1.05); }
+  100%{ transform: scale(1); }
+}
+.sh-char.is-hopping .sh-char__hop{ animation: sh-hop .5s cubic-bezier(.3,.7,.4,1) both; }
+@keyframes sh-hop{
+  0%{ transform: translateY(0) scale(1.06, .92); }
+  35%{ transform: translateY(-26px) scale(.96, 1.05); }
+  70%{ transform: translateY(0) scale(1.05, .94); }
+  100%{ transform: translateY(0) scale(1); }
+}
+.sh-char.is-pop .sh-char__hop{ animation: sh-arrive .45s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes sh-arrive{ from{ transform: scale(.2); opacity: 0; } to{ transform: scale(1); opacity: 1; } }
+
+/* speech and thought bubbles */
+.sh-bubble{
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 12px);
+  z-index: 7;
+  max-width: 230px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  font: 500 13.5px/1.35 'Inter', -apple-system, sans-serif;
+  color: var(--color-brand, #3B0000);
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 6px) scale(.92);
+  transform-origin: 50% 100%;
+  transition: opacity .2s ease, transform .25s cubic-bezier(.3,1.4,.5,1);
+}
+.sh-bubble.is-on{ opacity: 1; transform: translate(-50%, 0) scale(1); }
+.sh-bubble--say{
+  background: #fff;
+  border: 1.5px solid color-mix(in srgb, var(--color-brand, #3B0000) 22%, #fff);
+  box-shadow: 0 8px 20px -10px rgba(59, 0, 0, 0.35);
+}
+.sh-bubble--say::after{
+  content: '';
+  position: absolute;
+  left: 50%; top: 100%;
+  width: 10px; height: 10px;
+  margin: -5px 0 0 calc(-5px + var(--tail, 0px));
+  background: #fff;
+  border-right: 1.5px solid color-mix(in srgb, var(--color-brand, #3B0000) 22%, #fff);
+  border-bottom: 1.5px solid color-mix(in srgb, var(--color-brand, #3B0000) 22%, #fff);
+  transform: rotate(45deg);
+}
+.sh-bubble--think{
+  background: #f1f1f1;
+  color: #555;                     /* 7:1 on #f1f1f1 */
+  font-style: italic;
+  font-weight: 400;
+}
+.sh-bubble--think::before,
+.sh-bubble--think::after{
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: #f1f1f1;
+}
+.sh-bubble--think::before{ width: 9px; height: 9px; left: calc(50% - 10px + var(--tail, 0px)); top: calc(100% + 3px); }
+.sh-bubble--think::after{ width: 5px; height: 5px; left: calc(50% - 15px + var(--tail, 0px)); top: calc(100% + 14px); }
+
+/* ---------- Figma toolbar (visual only, build only) ---------- */
+.sh-toolbar{
+  position: absolute;
+  left: 50%;
+  bottom: max(26px, env(safe-area-inset-bottom));
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 10px 28px -10px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 12px);
+  transition: opacity .4s ease, transform .4s ease;
+}
+.sh-toolbar.is-on{ opacity: 1; transform: translate(-50%, 0); }
+.sh-tool{
+  display: grid;
+  place-items: center;
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  color: #2c2c2c;
+  transition: background-color .2s ease, color .2s ease;
+}
+.sh-tool svg{ width: 17px; height: 17px; display: block; }
+.sh-tool.is-active{ background: var(--sh-blue); color: #fff; }
+.sh-toolbar__label{
+  margin: 0 8px 0 6px;
+  padding-left: 10px;
+  border-left: 1px solid rgba(0, 0, 0, 0.1);
+  font: 500 12px/1 'Inter', -apple-system, sans-serif;
+  color: #2c2c2c;
+  white-space: nowrap;
+}
+
+/* ---------- scroll cue (after the build) ---------- */
+.sh-scroll{
+  position: absolute;
+  left: 50%;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transform: translateX(-50%);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  transition: opacity .6s ease;
+}
+.sh-scroll__line{
+  position: relative;
+  width: 1px; height: 30px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-brand, #3B0000) 15%, transparent);
+}
+.sh-scroll__line::after{
+  content: '';
+  position: absolute;
+  left: 0; top: 0;
+  width: 1px; height: 12px;
+  background: var(--color-text-secondary);
+  animation: sh-scroll-drip 1.8s cubic-bezier(.6,0,.4,1) infinite;
+}
+@keyframes sh-scroll-drip{ from{ transform: translateY(-12px); } to{ transform: translateY(30px); } }
+.sh-scroll:focus-visible{ outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+.hero-pending .sh-scroll{ opacity: 0; pointer-events: none; }
+
+/* ---------- back to desk ---------- */
+.back-to-desk{
+  position: fixed;
+  left: max(20px, env(safe-area-inset-left));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 950;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px 7px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--color-brand, #3B0000) 14%, transparent);
+  background: color-mix(in srgb, var(--color-paper, #fff) 80%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+          backdrop-filter: blur(10px);
+  color: var(--color-text-secondary);
+  font: 500 12px/1 'Inter', -apple-system, sans-serif;
+  letter-spacing: 0.02em;
+  opacity: 0.7;
+  cursor: pointer;
+  transition: opacity .25s ease, color .25s ease;
+  animation: sh-fade-in .5s ease both;
+}
+.back-to-desk[hidden]{ display: none; }
+.back-to-desk:hover,
+.back-to-desk:focus-visible{ opacity: 1; color: var(--color-text-primary); }
+.back-to-desk:focus-visible{ outline: 2px solid currentColor; outline-offset: 3px; }
+@keyframes sh-fade-in{ from{ opacity: 0; } }
+/* Waits for the build to finish so it never competes with her. */
+.hero-pending .back-to-desk{ display: none; }
+
+/* ---------- replay build (bottom-right of the hero) ---------- */
+.sh-replay{
+  position: absolute;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px 7px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--color-brand, #3B0000) 14%, transparent);
+  background: color-mix(in srgb, var(--color-paper, #fff) 80%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+          backdrop-filter: blur(10px);
+  color: var(--color-text-secondary);
+  font: 500 12px/1 'Inter', -apple-system, sans-serif;
+  letter-spacing: 0.02em;
+  opacity: 0.7;
+  cursor: pointer;
+  transition: opacity .25s ease, color .25s ease;
+  animation: sh-fade-in .5s ease both;
+}
+.sh-replay svg{ display: block; transition: transform .4s ease; }
+.sh-replay:hover,
+.sh-replay:focus-visible{ opacity: 1; color: var(--color-text-primary); }
+.sh-replay:hover svg{ transform: rotate(-60deg); }
+.sh-replay:focus-visible{ outline: 2px solid currentColor; outline-offset: 3px; }
+/* Hidden while she is building (and without JS, where there is nothing to replay). */
+.sh-replay{ display: none; }
+.js.hero-built .sh-replay{ display: inline-flex; }
+.hero-pending .sh-replay{ display: none; }
+
+/* ---------- phones ---------- */
+@media (max-width: 809px){
+  .screen-hero{
+    --sh-sprite-w: 60px;
+    --sh-sprite-h: 80px;
+    --sh-name-size: clamp(48px, 17vw, 96px);
+  }
+  .sh-br{ display: inline; }
+  /* room above "Dhvani" so she can sit on the D without covering "Hi, I'm"
+     (she stands about 56px above her lap on phones) */
+  .sh-br + .sh-word{ margin-top: max(0.6em, 46px); }
+  .sh-line{ font-size: 15px; max-width: 22em; }
+  .sh-bubble{ font-size: 12.5px; max-width: 180px; padding: 7px 10px; }
+  .sh-cursor__tag{ font-size: 10.5px; }
+  .sh-toolbar{ gap: 2px; padding: 5px; }
+  .sh-tool{ width: 28px; height: 28px; }
+  .sh-toolbar__label{ display: none; }
+  .back-to-desk span{ display: none; }
+  .sh-replay span{ display: none; }
+  .sh-replay{ padding: 9px; }
+  .back-to-desk{ padding: 9px; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .js.hero-built .sh-replay{ display: none; }   /* the build never plays with reduced motion */
+  .sh-scroll__line::after, .sh-caret{ animation: none; }
+  .sh-char.is-hopping .sh-char__hop, .sh-char.is-pop .sh-char__hop, .sh-char.is-landing .sh-char__sprite{ animation: none; }
+  .sh-bubble{ transition: opacity .2s ease; transform: translate(-50%, 0); }
+}

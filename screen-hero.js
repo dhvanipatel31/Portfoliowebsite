@@ -214,12 +214,14 @@
       nameEl.setAttribute('aria-label', 'The letters of my name. Each one can be knocked over.');
     }
     const words = NAME.split(' ');
+    // Every word but the last is the greeting ("Hi, I'm"). On phones CSS
+    // puts it on its own smaller line above the big name.
+    const greet = words.length > 1 ? el('span', 'sh-greet', nameEl) : null;
     words.forEach((word, wi) => {
-      if(wi) nameEl.appendChild(document.createTextNode(' '));
-      // phones: the last word gets its own line (CSS shows .sh-br), which
-      // leaves room for her to stand beside it
-      if(wi && wi === words.length - 1) el('br', 'sh-br', nameEl);
-      const w = el('span', 'sh-word', nameEl);
+      const last = wi === words.length - 1;
+      const parent = greet && !last ? greet : nameEl;
+      if(wi) parent.appendChild(document.createTextNode(' '));
+      const w = el('span', 'sh-word', parent);
       Array.from(word).forEach(ch => {
         const b = el(knockable ? 'button' : 'span', 'sh-letter', w);
         el('span', '', b).textContent = ch;
@@ -300,10 +302,26 @@
     bodyEl.style.transform = 'translateY(' + C.bounce.toFixed(2) + 'px)' + (C.rot ? ' rotate(' + C.rot.toFixed(2) + 'deg)' : '') + ' scaleX(' + flip + ')';
   }
   // Her cursor floats at her right hand, or her left when she is near the
-  // right edge (the name tag needs ~62px).
+  // right edge (the name tag needs ~62px) or when the right-hand spot would
+  // land on the greeting line (phones, sitting on the D).
+  const greetEl = nameEl.querySelector('.sh-greet');
+  function hitsGreeting(x, y){
+    if(!greetEl || getComputedStyle(greetEl).display !== 'block') return false;
+    const g = offsetIn(greetEl, hero), gw = greetEl.offsetWidth, gh = greetEl.offsetHeight;
+    // the greeting is centred text inside a full-width block: use its ink width
+    const ink = Array.from(greetEl.querySelectorAll('.sh-word')).reduce((a, w) => a + w.offsetWidth, 0) * 1.15;
+    const gx0 = g.x + (gw - ink) / 2, gx1 = gx0 + ink;
+    return (x + 62 > gx0 && x < gx1 && y + 30 > g.y && y < g.y + gh) ? g.y : false;
+  }
   function cursorAnchor(){
-    const right = C.x + C.w * 0.42 + 62 <= hero.clientWidth - 4;
-    return { x: right ? C.x + C.w * 0.42 : C.x - C.w * 0.42 - 62, y: C.y - C.h * 0.72 };
+    const y = C.y - C.h * 0.72;
+    const rx = C.x + C.w * 0.42, lx = C.x - C.w * 0.42 - 62;
+    const rightFits = rx + 62 <= hero.clientWidth - 4;
+    if(!rightFits) return { x: lx, y };
+    const gTop = hitsGreeting(rx, y);
+    if(gTop === false) return { x: rx, y };
+    if(lx >= 4) return { x: lx, y };
+    return { x: rx, y: gTop - 46 };          // no room on her left: float above the greeting
   }
   function placeCursor(){ cursorEl.style.transform = 'translate3d(' + CUR.x + 'px,' + CUR.y + 'px,0)'; }
   function setCursorTool(tool){
@@ -448,9 +466,10 @@
   // of the letter at any font size.
   const inkCtx = document.createElement('canvas').getContext('2d');
   function measureHomes(){
-    const cs = getComputedStyle(nameEl);
-    inkCtx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
     letters.forEach(L => {
+      // per letter: the greeting is set smaller than the name on phones
+      const cs = getComputedStyle(L.el);
+      inkCtx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
       const o = offsetIn(L.el, hero);
       L.hx = o.x; L.hy = o.y; L.w = L.el.offsetWidth; L.h = L.el.offsetHeight;
       const m = inkCtx.measureText(L.ch);
@@ -659,17 +678,17 @@
 
       // ---- 3. text tool: the name ----
       setTool('text', 'Text tool · name');
-      const nb = nameBox();
       // She types from her resting spot (right of the name), so she never
       // has to walk through the letters afterwards.
       const rs0 = restSpot();
       await g(walkTo(rs0.x, rs0.y));
       C.face = -1;
-      const box = makeSel({ x: nb.x - 6, y: nb.y, w: 4, h: letters[0].h }, { cls: 'sh-sel--text' });
+      const L0 = letters[0];
+      const box = makeSel({ x: L0.hx - 6, y: L0.hy, w: 4, h: L0.h }, { cls: 'sh-sel--text' });
       const caret = el('span', 'sh-caret is-typing', ui);
       const caretAt = (x, y, h) => { caret.style.left = x + 'px'; caret.style.top = (y + h * 0.12) + 'px'; caret.style.height = (h * 0.76) + 'px'; };
-      caretAt(nb.x - 2, nb.y, letters[0].h);
-      holdCursor(nb.x + 6, nb.y + letters[0].h * 0.7);
+      caretAt(L0.hx - 2, L0.hy, L0.h);
+      holdCursor(L0.hx + 6, L0.hy + L0.h * 0.7);
       await g(sleep(300));
       let bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;
       for(const L of letters){
