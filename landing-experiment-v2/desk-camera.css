@@ -1,0 +1,84 @@
+/* Landing experiment v2: miniature desk camera.
+   Only used by landing-experiment-v2.html. The live site never loads this. */
+
+.desk-cam{
+  --desk-bg: #fefefe;          /* sampled from both source images' backdrop */
+  --desk-track: 320vh;         /* scroll distance that drives the camera */
+  position: relative;
+  height: var(--desk-track);
+  background: var(--desk-bg);
+  cursor: pointer;
+}
+.desk-cam.is-done{ cursor: auto; }
+
+.desk-cam__stage{
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;              /* phones: ignore the collapsing URL bar */
+  overflow: hidden;
+  background: var(--desk-bg);
+}
+
+.desk-cam__world{
+  position: absolute;
+  inset: 0;
+  contain: strict;
+}
+
+/* Each photo sits at its natural pixel size with its top-left corner at the
+   stage origin. JS writes a matrix3d that maps it onto the camera. */
+.desk-cam__img{
+  position: absolute;
+  top: 0; left: 0;
+  max-width: none;
+  transform-origin: 0 0;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+  opacity: 0;                  /* revealed by JS once decoded */
+}
+
+/* The close-up is cropped by its own frame on the left, right and bottom
+   (table and chair run off the edge). A soft edge dissolves that crop into
+   the white backdrop while it is still smaller than the viewport. JS animates
+   the feather width (--fx / --fy) down as the camera settles. */
+.desk-cam__img--near{
+  --fx: 8%;
+  --fy: 10%;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0, #000 var(--fx), #000 calc(100% - var(--fx)), transparent 100%),
+    linear-gradient(to bottom, #000 0, #000 calc(100% - var(--fy)), transparent 100%);
+  -webkit-mask-composite: source-in;
+          mask-image:
+    linear-gradient(to right, transparent 0, #000 var(--fx), #000 calc(100% - var(--fx)), transparent 100%),
+    linear-gradient(to bottom, #000 0, #000 calc(100% - var(--fy)), transparent 100%);
+          mask-composite: intersect;
+}
+
+.desk-cam__hint{
+  position: absolute;
+  left: 50%;
+  bottom: max(28px, 5vh);
+  transform: translateX(-50%);
+  margin: 0;
+  font-family: var(--font-sans, sans-serif);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(58, 5, 5, 0.55);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+.desk-cam.is-ready .desk-cam__hint{ opacity: var(--hint, 1); transition: none; }
+
+/* Reduced motion: no camera travel. The two compositions swap with a gentle
+   fade and the scroll track is shorter. */
+@media (prefers-reduced-motion: reduce){
+  .desk-cam{ --desk-track: 170vh; }
+  .desk-cam__img{ transition: opacity 0.45s ease; will-change: opacity; }
+}

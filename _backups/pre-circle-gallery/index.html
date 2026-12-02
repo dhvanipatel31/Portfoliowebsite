@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dhvani Patel | UI/UX Designer</title>
+<link rel="stylesheet" href="styles.css?v=21">
+<link rel="stylesheet" href="site-nav.css?v=11">
+<link rel="stylesheet" href="dial.css?v=4">
+</head>
+<body>
+
+<nav class="site-nav" aria-label="Main">
+  <a href="index.html" class="site-nav__logo"><img src="logo.png" alt="Dhvani Patel, home"></a>
+  <div class="site-nav__links" id="siteNavLinks">
+    <a href="projects.html">Projects</a>
+    <a href="index.html" aria-current="page">Home</a>
+    <a href="index.html#about">About</a>
+    <a href="contact.html">Contact</a>
+  </div>
+  <button class="site-nav__toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="siteNavLinks">☰</button>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <video class="hero-bg-video" autoplay muted loop playsinline
+    src="animation%20final%20version.mp4"></video>
+  <div class="hero-content">
+    <div class="hero-scroll-cue" aria-hidden="true">
+      <span class="hero-scroll-label">Scroll down</span>
+      <span class="hero-scroll-arrow">↓</span>
+    </div>
+  </div>
+</header>
+
+
+<!-- ROTARY DIAL
+     Each hole is one piece of work. Fill in data-title, data-desc and
+     data-tags on each button; the opened card reads them from there. -->
+<section class="dial-section" aria-label="A selection of project work">
+  <div class="dial">
+    <div class="dial-plate">
+      <button class="dial-hole" type="button" data-title="[TITLE 1]" data-desc="[SHORT DESCRIPTION]" data-tags="[TAGS]">
+        <img src="tusk_assets/9daf457f-62ab-4911-ac42-fa9c7b55368d.JPG" alt="" decoding="async">
+      </button>
+      <button class="dial-hole" type="button" data-title="[TITLE 2]" data-desc="[SHORT DESCRIPTION]" data-tags="[TAGS]">
+        <img src="https://framerusercontent.com/images/HCrxhLrUXrArBz9YTJsLBAkrmws.png" alt="" decoding="async">
+      </button>
+      <button class="dial-hole" type="button" data-title="[TITLE 3]" data-desc="[SHORT DESCRIPTION]" data-tags="[TAGS]">
+        <img src="https://framerusercontent.com/images/X9dgmIY2f99mVpqkAh2gs1jwomw.png" alt="" decoding="async">
+      </button>
+      <button class="dial-hole" type="button" data-title="[TITLE 4]" data-desc="[SHORT DESCRIPTION]" data-tags="[TAGS]">
+        <img src="https://framerusercontent.com/images/KI1A9dxwZAWfvomK6uGpw4c.png" alt="" decoding="async">
+      </button>
+      <button class="dial-hole" type="button" data-title="[TITLE 5]" data-desc="[SHORT DESCRIPTION]" data-tags="[TAGS]">
+        <img src="https://framerusercontent.com/images/oxaiRYmFlJJcl2ESe0ERUHaG8.png" alt="" decoding="async">
+      </button>
+      <button class="dial-hole" type="button" data-title="[TITLE 6]" data-desc="[SHORT DESCRIPTION]" data-tags="[TAGS]">
+        <img src="https://framerusercontent.com/images/YZSczWIDmwBCFeROkHV7m9sKZRM.png" alt="" decoding="async">
+      </button>
+      <button class="dial-hole" type="button" data-title="[TITLE 7]" data-desc="[SHORT DESCRIPTION]" data-tags="[TAGS]">
+        <img src="https://framerusercontent.com/images/jbmVxsqOPi2EPIE153EhaP5arc.jpeg" alt="" decoding="async">
+      </button>
+      <button class="dial-hole" type="button" data-title="[TITLE 8]" data-desc="[SHORT DESCRIPTION]" data-tags="[TAGS]">
+        <img src="https://framerusercontent.com/images/qhNdzPimVjUiKEYhxUtfw5EFY.png" alt="" decoding="async">
+      </button>
+      <button class="dial-hole" type="button" data-title="[TITLE 9]" data-desc="[SHORT DESCRIPTION]" data-tags="[TAGS]">
+        <img src="https://framerusercontent.com/images/9EvgwI60HVbagEaamst5ibjl4VQ.png" alt="" decoding="async">
+      </button>
+      <button class="dial-hole" type="button" data-title="[TITLE 10]" data-desc="[SHORT DESCRIPTION]" data-tags="[TAGS]">
+        <img src="mystical-forest.png" alt="" decoding="async">
+      </button>
+    </div>
+    <div class="dial-stop" aria-hidden="true"></div>
+    <div class="dial-center" aria-hidden="true">
+      <div class="dial-center-default">
+        <p class="dial-center-title">It's time to dial a design</p>
+        <p class="dial-center-hint">pick one ↻</p>
+      </div>
+      <div class="dial-center-preview">
+        <img class="dial-center-img" src="" alt="">
+        <p class="dial-center-name"></p>
+      </div>
+    </div>
+  </div>
+  <button class="dial-all" type="button">or see everything at once →</button>
+
+  <div class="dial-modal" hidden>
+    <div class="dial-sheet" role="dialog" aria-modal="true" aria-labelledby="dialCardTitle">
+      <button class="dial-arrow dial-arrow-prev" type="button" aria-label="Previous piece">←</button>
+      <div class="dial-card">
+        <button class="dial-card-close" type="button" aria-label="Close">×</button>
+        <img class="dial-card-img" src="" alt="">
+        <div class="dial-card-body">
+          <h3 class="dial-card-title" id="dialCardTitle"></h3>
+          <p class="dial-card-desc"></p>
+          <div class="dial-card-meta">
+            <p class="dial-card-tags"></p>
+            <p class="dial-card-count" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+      <button class="dial-arrow dial-arrow-next" type="button" aria-label="Next piece">→</button>
+    </div>
+  </div>
+</section>
+
+<!-- APPROACH -->
+<section class="approach">
+  <div class="wrap">
+    <blockquote>I like asking "why?" before deciding "how". That's how I design better digital experiences.</blockquote>
+  </div>
+</section>
+
+<!-- PROJECTS: zigzag camera pan (see initProjectPan in script.js) -->
+<section class="project-pan" id="project-pan" aria-labelledby="projectPanTitle">
+  <div class="pan-sticky">
+    <h2 class="pan-label" id="projectPanTitle">Projects</h2>
+    <div class="pan-canvas">
+      <div class="pan-slot">
+        <a class="pan-card" href="project-sera.html">
+          <span class="pan-card-media"><img src="https://framerusercontent.com/images/mXQwc6G4aTrpvEr69gtooogoc.png" alt="SERA: AI Career Companion"></span>
+          <span class="pan-card-body">
+            <h3 class="pan-card-title">SERA</h3>
+            <span class="pan-card-desc">An AI career platform for designers.</span>
+            <span class="pan-card-link">view case study <span class="pan-card-arrow">→</span></span>
+          </span>
+        </a>
+      </div>
+      <div class="pan-slot">
+        <a class="pan-card" href="walletease-case-study.html">
+          <span class="pan-card-media"><img src="https://framerusercontent.com/images/vkm7JVcXmugQ2DClEDouRm1iI.png" alt="Walletease: personal finance app"></span>
+          <span class="pan-card-body">
+            <h3 class="pan-card-title">Walletease</h3>
+            <span class="pan-card-desc">A simplified personal finance and budgeting experience.</span>
+            <span class="pan-card-link">view case study <span class="pan-card-arrow">→</span></span>
+          </span>
+        </a>
+      </div>
+      <div class="pan-slot">
+        <a class="pan-card" href="beadcraft-case-study.html">
+          <span class="pan-card-media"><img src="https://framerusercontent.com/images/g3jymi0oIZ8st25X7M5LcElylWE.png" alt="BeadCraft: accessible bead art"></span>
+          <span class="pan-card-body">
+            <h3 class="pan-card-title">BeadCraft</h3>
+            <span class="pan-card-desc">An accessible bead-crafting experience for visually impaired users.</span>
+            <span class="pan-card-link">view case study <span class="pan-card-arrow">→</span></span>
+          </span>
+        </a>
+      </div>
+      <div class="pan-slot">
+        <a class="pan-card" href="hm-case-study.html">
+          <span class="pan-card-media"><img src="https://framerusercontent.com/images/9SoGCDRiq5xifnhLJ8Isb2Csk.png" alt="H&amp;M app redesign"></span>
+          <span class="pan-card-body">
+            <h3 class="pan-card-title">H&amp;M Redesign</h3>
+            <span class="pan-card-desc">A redesigned mobile shopping experience for H&amp;M.</span>
+            <span class="pan-card-link">view case study <span class="pan-card-arrow">→</span></span>
+          </span>
+        </a>
+      </div>
+      <div class="pan-slot">
+        <a class="pan-card" href="systems-eyewear-case-study.html">
+          <span class="pan-card-media"><img src="eyewear_assets/project-thumbnail.jpg" alt="Systems thinking for eyewear"></span>
+          <span class="pan-card-body">
+            <h3 class="pan-card-title">Systems for Eyewear</h3>
+            <span class="pan-card-desc">A modular eyewear system exploring customization and personal style.</span>
+            <span class="pan-card-link">view case study <span class="pan-card-arrow">→</span></span>
+          </span>
+        </a>
+      </div>
+      <div class="pan-slot">
+        <a class="pan-card" href="ac-remote-case-study.html">
+          <span class="pan-card-media"><img src="ac-remote_assets/project-thumbnail.png" alt="AC remote redesign"></span>
+          <span class="pan-card-body">
+            <h3 class="pan-card-title">AC Remote Redesign</h3>
+            <span class="pan-card-desc">A redesigned AC remote for simpler everyday control.</span>
+            <span class="pan-card-link">view case study <span class="pan-card-arrow">→</span></span>
+          </span>
+        </a>
+        <a class="pan-all-projects" href="projects.html">
+          All Projects <span class="pan-all-projects-arrow">→</span>
+        </a>
+      </div>
+    </div>
+    <div class="pan-progress" aria-hidden="true"><span class="pan-progress-current">01</span> / 06</div>
+  </div>
+</section>
+
+<!-- ABOUT / FLIP -->
+<section class="about-flip" id="about">
+  <div class="wrap">
+    <div class="flip-scene">
+      <div class="flip-tilt">
+        <div class="flip-card" role="button" tabindex="0" aria-expanded="false" aria-label="Flip to read more about Dhvani">
+          <div class="flip-face flip-front">
+            <img class="flip-front-image" src="about-illustration.png" alt="" aria-hidden="true">
+            <div class="flip-character" aria-hidden="true">
+              <video class="flip-character-video" autoplay muted loop playsinline preload="auto">
+                <source src="about-character-00.mp4" type="video/mp4">
+              </video>
+            </div>
+            <button type="button" class="flip-cta" tabindex="-1">Take a flip <span class="flip-cta-arrow">→</span></button>
+          </div>
+          <div class="flip-face flip-back">
+            <div class="about-photo"><img src="about-photo.jpg" alt="Dhvani Patel"></div>
+            <div class="about-copy">
+              <p class="about-desc">I'm Dhvani Patel. I'm curious about how people think, feel, and interact with the things around them.</p>
+              <p class="about-desc">I like moving between research, visual design, interaction, and making, following an idea wherever it takes me. Sometimes that means designing a digital experience, sometimes experimenting with materials, and sometimes just figuring out why something doesn't feel quite right.</p>
+              <p class="about-desc">What keeps me interested is the process of figuring things out.</p>
+              <p class="about-desc">I'm drawn to projects that let me explore, question, experiment, and turn an observation into something tangible.</p>
+              <div class="about-experience">
+                <div class="about-experience-label">Experience</div>
+                <div class="about-experience-value">Crédit Saison · Immerse</div>
+              </div>
+              <div class="about-experience">
+                <div class="about-experience-label">Focus</div>
+                <div class="about-experience-value">Research · Interaction · Design</div>
+              </div>
+            </div>
+            <a class="about-cta" href="contact.html">Get to know me <span class="about-cta-arrow">→</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-cta-label">Let's Connect</div>
+    <a class="footer-cta" href="contact.html">Have an idea or an opportunity? Let's talk.</a>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2026 Dhvani Patel</div>
+      <div class="footer-links">
+        <a href="https://www.linkedin.com/in/dhvani-patel-988242349">LinkedIn</a>
+        <a href="https://www.instagram.com/dhvani.designs">Instagram</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js?v=8"></script>
+<script src="site-nav.js?v=11"></script>
+<script src="dial.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dhvani Patel | UI/UX Designer (desk experiment)</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="styles.css?v=20">
+<link rel="stylesheet" href="site-nav.css?v=11">
+<link rel="stylesheet" href="circle-gallery.css?v=5">
+<link rel="stylesheet" href="landing-experiment-v2/desk-camera.css?v=1">
+<link rel="preload" as="image" href="landing-experiment-v2/assets/desk-near.jpg">
+</head>
+<body>
+
+<nav class="site-nav" aria-label="Main">
+  <a href="index.html" class="site-nav__logo"><img src="logo-maroon.png" alt="Dhvani Patel, home"></a>
+  <div class="site-nav__links" id="siteNavLinks">
+    <a href="projects.html">Projects</a>
+    <a href="index.html">Home</a>
+    <a href="index.html#about">About</a>
+    <a href="contact.html">Contact</a>
+  </div>
+  <button class="site-nav__toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="siteNavLinks">☰</button>
+</nav>
+
+<!-- EXPERIMENT: miniature desk camera (landing-experiment-v2/).
+     A tall scroll track with a sticky stage; scroll progress drives the camera.
+     Everything below this section is a copy of index.html's content. -->
+<section class="desk-cam" id="deskCam" aria-label="A miniature designer's desk. Click or scroll to move closer.">
+  <div class="desk-cam__stage">
+    <div class="desk-cam__world" aria-hidden="true">
+      <img class="desk-cam__img desk-cam__img--far" src="landing-experiment-v2/assets/desk-far.jpg" width="1672" height="941" alt="" decoding="async" fetchpriority="high" draggable="false">
+      <img class="desk-cam__img desk-cam__img--near" src="landing-experiment-v2/assets/desk-near.jpg" width="1671" height="941" alt="" decoding="async" draggable="false">
+    </div>
+    <p class="desk-cam__hint" aria-hidden="true">Click or scroll to step closer</p>
+  </div>
+</section>
+
+
+<!-- PAST WORK: circular drag gallery (see circle-gallery.js).
+     Items are positioned by JS on a seamless loop; without JS they sit in a
+     plain horizontally scrollable row. -->
+<section class="circle-gallery" aria-label="A selection of project work">
+  <div class="cg-viewport" tabindex="0" aria-roledescription="carousel" aria-label="Past work, drag or use arrow keys to browse, hover a circle to see the full image">
+    <div class="cg-track">
+      <div class="cg-item"><div class="cg-orb"><img src="tusk_assets/9daf457f-62ab-4911-ac42-fa9c7b55368d.JPG" alt="" draggable="false" decoding="async" data-focus="50% 55%"><span class="cg-light"></span></div></div>
+      <div class="cg-item"><div class="cg-orb"><img src="beadcraft_assets/bead-bloom-logo.png" alt="" draggable="false" decoding="async" data-focus="50% 50%"><span class="cg-light"></span></div></div>
+      <div class="cg-item"><div class="cg-orb"><img src="https://framerusercontent.com/images/HCrxhLrUXrArBz9YTJsLBAkrmws.png" alt="" draggable="false" decoding="async" data-focus="50% 50%"><span class="cg-light"></span></div></div>
+      <div class="cg-item"><div class="cg-orb"><img src="https://framerusercontent.com/images/X9dgmIY2f99mVpqkAh2gs1jwomw.png" alt="" draggable="false" decoding="async" data-focus="45% 40%"><span class="cg-light"></span></div></div>
+      <div class="cg-item"><div class="cg-orb"><img src="https://framerusercontent.com/images/KI1A9dxwZAWfvomK6uGpw4c.png" alt="" draggable="false" decoding="async" data-focus="50% 50%"><span class="cg-light"></span></div></div>
+      <div class="cg-item"><div class="cg-orb"><img src="https://framerusercontent.com/images/oxaiRYmFlJJcl2ESe0ERUHaG8.png" alt="" draggable="false" decoding="async" data-focus="48% 35%"><span class="cg-light"></span></div></div>
+      <div class="cg-item"><div class="cg-orb"><img src="https://framerusercontent.com/images/YZSczWIDmwBCFeROkHV7m9sKZRM.png" alt="" draggable="false" decoding="async" data-focus="50% 50%"><span class="cg-light"></span></div></div>
+      <div class="cg-item"><div class="cg-orb"><img src="https://framerusercontent.com/images/jbmVxsqOPi2EPIE153EhaP5arc.jpeg" alt="" draggable="false" decoding="async" data-focus="50% 30%"><span class="cg-light"></span></div></div>
+      <div class="cg-item"><div class="cg-orb"><img src="https://framerusercontent.com/images/qhNdzPimVjUiKEYhxUtfw5EFY.png" alt="" draggable="false" decoding="async" data-focus="50% 65%"><span class="cg-light"></span></div></div>
+      <div class="cg-item"><div class="cg-orb"><img src="https://framerusercontent.com/images/9EvgwI60HVbagEaamst5ibjl4VQ.png" alt="" draggable="false" decoding="async" data-focus="50% 28%"><span class="cg-light"></span></div></div>
+      <div class="cg-item"><div class="cg-orb"><img src="https://framerusercontent.com/images/PzkFYLnekTeb1yPG4gMnqESe34.jpeg" alt="" draggable="false" decoding="async" data-focus="50% 50%"><span class="cg-light"></span></div></div>
+      <div class="cg-item"><div class="cg-orb"><img src="mystical-forest.png" alt="" draggable="false" decoding="async" data-focus="55% 45%"><span class="cg-light"></span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- APPROACH -->
+<section class="approach">
+  <div class="wrap">
+    <blockquote>I like asking "why?" before deciding "how". That's how I design better digital experiences.</blockquote>
+  </div>
+</section>
+
+<!-- PROJECTS: scroll-scrubbed scattered → grid composition -->
+<section class="project-stage" id="project-stage">
+  <div class="stage-sticky">
+    <div class="stage-word" aria-hidden="true">PROJECTS</div>
+    <div class="stage-header">
+      <div class="stage-label">Projects</div>
+      <div class="stage-cue">Scroll to explore ↓</div>
+    </div>
+    <div class="stage-cards">
+      <a class="stage-card" href="project-sera.html">
+        <img src="https://framerusercontent.com/images/mXQwc6G4aTrpvEr69gtooogoc.png" alt="SERA: AI Career Companion">
+        <span class="stage-card-title">
+          <span class="stage-card-name">SERA</span>
+          <span class="stage-card-desc">An AI career platform for designers.</span>
+        </span>
+      </a>
+      <a class="stage-card" href="walletease-case-study.html">
+        <img src="https://framerusercontent.com/images/vkm7JVcXmugQ2DClEDouRm1iI.png" alt="Walletease: personal finance app">
+        <span class="stage-card-title">
+          <span class="stage-card-name">Walletease</span>
+          <span class="stage-card-desc">A simplified personal finance and budgeting experience.</span>
+        </span>
+      </a>
+      <a class="stage-card" href="beadcraft-case-study.html">
+        <img src="https://framerusercontent.com/images/g3jymi0oIZ8st25X7M5LcElylWE.png" alt="BeadCraft: accessible bead art">
+        <span class="stage-card-title">
+          <span class="stage-card-name">BeadCraft</span>
+          <span class="stage-card-desc">An accessible bead-crafting experience for visually impaired users.</span>
+        </span>
+      </a>
+      <a class="stage-card" href="hm-case-study.html">
+        <img src="https://framerusercontent.com/images/9SoGCDRiq5xifnhLJ8Isb2Csk.png" alt="H&amp;M app redesign">
+        <span class="stage-card-title">
+          <span class="stage-card-name">H&amp;M Redesign</span>
+          <span class="stage-card-desc">A redesigned mobile shopping experience for H&amp;M.</span>
+        </span>
+      </a>
+      <a class="stage-card" href="systems-eyewear-case-study.html">
+        <img src="eyewear_assets/project-thumbnail.jpg" alt="Systems thinking for eyewear">
+        <span class="stage-card-title">
+          <span class="stage-card-name">Systems for Eyewear</span>
+          <span class="stage-card-desc">A modular eyewear system exploring customization and personal style.</span>
+        </span>
+      </a>
+      <a class="stage-card" href="ac-remote-case-study.html">
+        <img src="ac-remote_assets/project-thumbnail.png" alt="AC remote redesign">
+        <span class="stage-card-title">
+          <span class="stage-card-name">AC Remote Redesign</span>
+          <span class="stage-card-desc">A redesigned AC remote for simpler everyday control.</span>
+        </span>
+      </a>
+    </div>
+    <a class="stage-all-projects" href="projects.html">
+      All Projects <span class="stage-all-projects-arrow">→</span>
+    </a>
+  </div>
+</section>
+
+<!-- ABOUT / FLIP -->
+<section class="about-flip" id="about">
+  <div class="wrap">
+    <div class="flip-scene">
+      <div class="flip-tilt">
+        <div class="flip-card" role="button" tabindex="0" aria-expanded="false" aria-label="Flip to read more about Dhvani">
+          <div class="flip-face flip-front">
+            <img class="flip-front-image" src="about-illustration.png" alt="" aria-hidden="true">
+            <div class="flip-character" aria-hidden="true">
+              <video class="flip-character-video" autoplay muted loop playsinline preload="auto">
+                <source src="about-character-00.mp4" type="video/mp4">
+              </video>
+            </div>
+            <button type="button" class="flip-cta" tabindex="-1">Take a flip <span class="flip-cta-arrow">→</span></button>
+          </div>
+          <div class="flip-face flip-back">
+            <div class="about-photo"><img src="about-photo.jpg" alt="Dhvani Patel"></div>
+            <div class="about-copy">
+              <p class="about-desc">I'm Dhvani Patel. I'm curious about how people think, feel, and interact with the things around them.</p>
+              <p class="about-desc">I like moving between research, visual design, interaction, and making, following an idea wherever it takes me. Sometimes that means designing a digital experience, sometimes experimenting with materials, and sometimes just figuring out why something doesn't feel quite right.</p>
+              <p class="about-desc">What keeps me interested is the process of figuring things out.</p>
+              <p class="about-desc">I'm drawn to projects that let me explore, question, experiment, and turn an observation into something tangible.</p>
+              <div class="about-experience">
+                <div class="about-experience-label">Experience</div>
+                <div class="about-experience-value">Crédit Saison · Immerse</div>
+              </div>
+              <div class="about-experience">
+                <div class="about-experience-label">Focus</div>
+                <div class="about-experience-value">Research · Interaction · Design</div>
+              </div>
+            </div>
+            <a class="about-cta" href="contact.html">Get to know me <span class="about-cta-arrow">→</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-cta-label">Let's Connect</div>
+    <a class="footer-cta" href="contact.html">Have an idea or an opportunity? Let's talk.</a>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2026 Dhvani Patel</div>
+      <div class="footer-links">
+        <a href="https://www.linkedin.com/in/dhvani-patel-988242349">LinkedIn</a>
+        <a href="https://www.instagram.com/dhvani.designs">Instagram</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js?v=7"></script>
+<script src="site-nav.js?v=11"></script>
+<script src="circle-gallery.js?v=6"></script>
+<script src="landing-experiment-v2/desk-camera.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+/* Homepage landing: the desk workspace, with a scroll-driven camera into
+   the iMac screen (desk-intro.js).
+
+   The section is tall; its stage is sticky, so the scene stays pinned while
+   the visitor scrolls through --desk-track. desk-intro.js turns that scroll
+   distance into camera progress. At rest (top of the page) the scene is
+   laid out here in plain CSS: one full-resolution render of the desk shown
+   close to its own pixels, fixed before the image arrives (no layout shift),
+   and still visible without JS.
+
+   Sizing: everything is keyed to --desk-w, the on-screen width of the desk
+   itself. The source image is 1672 x 941 and the desk occupies 428 px of it,
+   centred at (48.74%, 53.56%), so:
+     image width  = desk width x 3.9065   (1672 / 428)
+     image height = image width x 0.5628  (941 / 1672)
+   and the image is offset so the desk's centre sits at the scene's centre. */
+
+.desk-intro{
+  --desk-track: 260vh;         /* scroll distance for the camera (incl. a short hold) */
+  /* Backdrop of the render, measured from its edges (254, 254, 254), so the
+     image's own edges never show. One step off the page's #fff: invisible. */
+  --desk-bg: #fefefe;
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  background: var(--desk-bg);
+}
+/* Only with JS: without it there is no camera, so no extra scroll either. */
+.desk-intro.is-live{
+  height: calc(100vh + var(--desk-track));
+  height: calc(100svh + var(--desk-track));
+}
+
+.desk-intro__stage{
+  position: sticky;            /* pinned for the whole camera move */
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--desk-bg);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.desk-intro__scene{
+  /* Desktop: about a third of the width, bounded by height on short screens.
+     The 560px cap keeps the render within ~1.3x of its native pixels. */
+  --desk-w: min(30vw, 50vh, 560px);
+  --desk-img-w: calc(var(--desk-w) * 3.9065);
+  position: absolute;
+  inset: 0;
+}
+
+.desk-intro__frame{
+  position: absolute;
+  transform-origin: 0 0;       /* desk-intro.js writes the camera as a matrix3d */
+  width: var(--desk-img-w);
+  aspect-ratio: 1672 / 941;
+  left: calc(50% - var(--desk-img-w) * 0.4874);
+  top: calc(48% - var(--desk-img-w) * 0.30144);   /* 0.5628 x 0.5356; 48% leaves room for the hint */
+}
+/* The render's backdrop has a faint studio falloff around the desk, so its
+   rectangle would show against the flat page. An oval of the backdrop colour
+   painted over the frame's edges dissolves it; only empty backdrop is covered.
+   (A CSS mask did the same but Chrome dropped the masked image entirely at
+   large sizes, so this is a plain painted gradient instead.) */
+.desk-intro__frame::after{
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: -1px;
+  background: radial-gradient(ellipse 46% 44% at 48.74% 53.56%, transparent 58%, var(--desk-bg) 100%);
+  pointer-events: none;
+}
+
+.desk-intro__img{
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  /* Positioned with left/top, not transform: no compositor layer, so the
+     browser resamples the image once at full quality. */
+  image-rendering: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* The same iMac from the close-up render (4x the pixels of the far one),
+   positioned by desk-intro.js on the far iMac's screen plane. Screen and
+   bezel are flat, so a projective map lines it up at any camera angle; it
+   fades in as the far render starts to soften, and carries the final shot. */
+.desk-intro__imac{
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  width: 710px;
+  height: 458px;
+  transform-origin: 0 0;
+  border-radius: 16px;         /* the iMac's own corner radius in this render */
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  backface-visibility: hidden;
+}
+.desk-intro__imac img{
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* Portrait screens: the desk takes most of the width instead. */
+@media (max-aspect-ratio: 1/1){
+  .desk-intro__scene{ --desk-w: min(64vw, 40vh, 560px); }
+}
+
+/* ---------- hint ---------- */
+.desk-intro__hint{
+  position: absolute;
+  left: 50%;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(10px);
+          backdrop-filter: blur(10px);
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+/* Fades in shortly after load (JS adds .show-hint), and out again as soon
+   as the camera starts moving. */
+.desk-intro:not(.is-live) .desk-intro__hint,
+.desk-intro.show-hint:not(.is-moving) .desk-intro__hint{ opacity: 1; }
+.desk-intro__hint-arrow{
+  display: inline-block;
+  margin-left: 8px;
+  letter-spacing: 0;
+  animation: hero-scroll-bounce 1.6s ease-in-out infinite; /* keyframes in styles.css */
+}
+
+@media (max-width: 720px){
+  .desk-intro{ --desk-track: 220vh; }
+  .desk-intro__hint{ font-size: 11px; }
+}
