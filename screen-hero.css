@@ -67,7 +67,8 @@
   -webkit-user-select: none;
 }
 .sh-word{ display: inline-block; white-space: nowrap; }
-.sh-br{ display: none; }
+/* Greeting ("Hi, I'm"): inline on desktop, its own smaller line on phones. */
+.sh-greet{ display: inline; }
 .sh-letter{
   position: relative;
   display: inline-block;
@@ -479,12 +480,19 @@
   .screen-hero{
     --sh-sprite-w: 60px;
     --sh-sprite-h: 80px;
-    --sh-name-size: clamp(48px, 17vw, 96px);
+    --sh-name-size: clamp(56px, 24vw, 150px);
   }
-  .sh-br{ display: inline; }
-  /* room above "Dhvani" so she can sit on the D without covering "Hi, I'm"
-     (she stands about 56px above her lap on phones) */
-  .sh-br + .sh-word{ margin-top: max(0.6em, 46px); }
+  /* Layout B: a small greeting line, then "Dhvani" as big as the width allows.
+     The greeting is narrower than the name and centred, so she sits on the D
+     (left end) beside it rather than under it. */
+  .sh-greet{
+    display: block;
+    margin-bottom: 0.06em;
+    font-size: 0.32em;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
   .sh-line{ font-size: 15px; max-width: 22em; }
   .sh-bubble{ font-size: 12.5px; max-width: 180px; padding: 7px 10px; }
   .sh-cursor__tag{ font-size: 10.5px; }
