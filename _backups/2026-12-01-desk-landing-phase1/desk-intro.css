@@ -1,0 +1,115 @@
+/* Homepage landing: the desk workspace (desk-intro.js adds the interaction).
+
+   Phase 1 is a still scene: one full-resolution render of the desk in a white
+   room, shown at a size that stays close to its own pixels so it reads crisp.
+   It is plain CSS, so the layout is fixed before the image arrives (no shift)
+   and the scene still shows without JS.
+
+   Sizing: everything is keyed to --desk-w, the on-screen width of the desk
+   itself. The source image is 1672 x 941 and the desk occupies 428 px of it,
+   centred at (48.74%, 53.56%), so:
+     image width  = desk width x 3.9065   (1672 / 428)
+     image height = image width x 0.5628  (941 / 1672)
+   and the image is offset so the desk's centre sits at the scene's centre. */
+
+.desk-intro{
+  /* Backdrop of the render, measured from its edges (254, 254, 254), so the
+     image's own edges never show. One step off the page's #fff: invisible. */
+  --desk-bg: #fefefe;
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  background: var(--desk-bg);
+}
+
+.desk-intro__stage{
+  position: sticky;            /* ready for a scroll track in later phases */
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--desk-bg);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.desk-intro__scene{
+  /* Desktop: about a third of the width, bounded by height on short screens.
+     The 560px cap keeps the render within ~1.3x of its native pixels. */
+  --desk-w: min(30vw, 50vh, 560px);
+  --desk-img-w: calc(var(--desk-w) * 3.9065);
+  position: absolute;
+  inset: 0;
+}
+
+.desk-intro__frame{
+  position: absolute;
+  width: var(--desk-img-w);
+  aspect-ratio: 1672 / 941;
+  left: calc(50% - var(--desk-img-w) * 0.4874);
+  top: calc(48% - var(--desk-img-w) * 0.30144);   /* 0.5628 x 0.5356; 48% leaves room for the hint */
+}
+/* The render's backdrop has a faint studio falloff around the desk, so its
+   rectangle would show against the flat page. An oval of the backdrop colour
+   painted over the frame's edges dissolves it; only empty backdrop is covered.
+   (A CSS mask did the same but Chrome dropped the masked image entirely at
+   large sizes, so this is a plain painted gradient instead.) */
+.desk-intro__frame::after{
+  content: "";
+  position: absolute;
+  inset: -1px;
+  background: radial-gradient(ellipse 46% 44% at 48.74% 53.56%, transparent 58%, var(--desk-bg) 100%);
+  pointer-events: none;
+}
+
+.desk-intro__img{
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  /* Positioned with left/top, not transform: no compositor layer, so the
+     browser resamples the image once at full quality. */
+  image-rendering: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* Portrait screens: the desk takes most of the width instead. */
+@media (max-aspect-ratio: 1/1){
+  .desk-intro__scene{ --desk-w: min(64vw, 40vh, 560px); }
+}
+
+/* ---------- hint ---------- */
+.desk-intro__hint{
+  position: absolute;
+  left: 50%;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(10px);
+          backdrop-filter: blur(10px);
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+  pointer-events: none;
+  opacity: 0;
+  animation: desk-hint-in 0.8s ease 0.6s forwards;
+}
+.desk-intro__hint-arrow{
+  display: inline-block;
+  margin-left: 8px;
+  letter-spacing: 0;
+  animation: hero-scroll-bounce 1.6s ease-in-out infinite; /* keyframes in styles.css */
+}
+@keyframes desk-hint-in{ to{ opacity: 1; } }
+
+@media (max-width: 720px){
+  .desk-intro__hint{ font-size: 11px; }
+}
