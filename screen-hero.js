@@ -9,7 +9,7 @@
 // straight to the finished state when html.intro-done is set (repeat visit
 // in this tab, reduced motion) or on 'deskintro:skip'.
 // The bottom-right "replay build" button wipes the hero and runs the build again.
-// QA: window.screenHero.build() / .replay() / .finish() / .say('text').
+// QA: window.screenHero.build() / .replay() / .finish() / .say('text') / .goHome() / .state().
 (function(){
   const hero = document.querySelector('.screen-hero');
   if(!hero) return;
@@ -1274,5 +1274,6 @@
   if(document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(boot); else boot();
   if(!document.getElementById('deskIntro') && !built) finish(false);
 
-  window.screenHero = { build, replay, finish: () => finish(false), say, think, LINES, TIMING, PHYS, SPRITE };
+  window.screenHero = { build, replay, finish: () => finish(false), say, think, goHome, LINES, TIMING, PHYS, SPRITE,
+    state: () => ({ pose: C.pose, seat: C.seat && C.seat.ch, held: !!held, falling: !!C.fall, jumping: !!C.jump, walking: !!walk, fixing, returnIn: returnAt ? Math.round(returnAt - now()) : null }) };
 })();
