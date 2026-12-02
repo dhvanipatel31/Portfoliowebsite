@@ -1,0 +1,142 @@
+/* ============================================================
+   Past work: circular drag gallery
+   Layout follows the reference recording: circles share one horizontal
+   line and sit on a concave curve, smallest in the middle and growing
+   toward both edges. circle-gallery.js writes transforms only, plus a
+   few per-image CSS variables when an image's size is known. The
+   section height is fixed from --cg-size, so nothing shifts on load.
+   ============================================================ */
+
+.circle-gallery{
+  --cg-size: clamp(130px, 14vw, 220px);   /* diameter of the centre circle */
+  --cg-gap: calc(var(--cg-size) * 0.36);   /* gap at the centre (grows with the curve) */
+  --cg-open: 1.08;                         /* full image fits in this x circle size */
+  --cg-ease: cubic-bezier(.22, .8, .24, 1);
+  position: relative;
+  background: var(--color-bg-primary);
+  padding: 8px 0;
+  overflow: hidden;
+}
+
+.cg-viewport{
+  position: relative;
+  height: calc(var(--cg-size) * 1.95);
+  /* Vertical swipes stay with the page; horizontal ones come to us. */
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+.cg-viewport.is-dragging{ cursor: grabbing; }
+.cg-viewport:focus-visible{
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-brand, #3B0000) 35%, transparent);
+}
+
+.cg-track{
+  position: absolute;
+  inset: 0;
+}
+
+.cg-item{
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: var(--cg-size);
+  height: var(--cg-size);
+  margin-top: calc(var(--cg-size) / -2);
+  will-change: transform;
+  backface-visibility: hidden;
+  z-index: 1;
+}
+.cg-item.is-open{ z-index: 3; }
+
+/* Clip box: a little larger than the circle so the full image can open
+   inside it. The circle and the open rectangle are both inset() shapes,
+   so the browser morphs smoothly between them. Inset values are set per
+   image by JS (--cg-in-*); defaults draw the plain circle. */
+.cg-orb{
+  position: absolute;
+  width: calc(var(--cg-size) * var(--cg-open));
+  height: calc(var(--cg-size) * var(--cg-open));
+  left: calc(var(--cg-size) * (1 - var(--cg-open)) / 2);
+  top: calc(var(--cg-size) * (1 - var(--cg-open)) / 2);
+  clip-path: inset(var(--cg-in-c, 4%) round var(--cg-r-c, 50%));
+  transition: clip-path .6s var(--cg-ease);
+}
+.cg-item.is-open .cg-orb{
+  clip-path: inset(var(--cg-in-oy, 4%) var(--cg-in-ox, 4%) round 10px);
+}
+
+/* The image box always has the image's own proportions. As a circle it
+   is scaled up around the image's main subject (data-focus) to fill the
+   circle; opened, it drops back to scale 1 so the whole image shows. */
+.cg-orb img{
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--cg-iw, 100%);
+  height: var(--cg-ih, 100%);
+  max-width: none;
+  object-fit: cover;
+  transform: translate(-50%, -50%) translate(var(--cg-tx, 0px), var(--cg-ty, 0px)) scale(var(--cg-k, 1));
+  transition: transform .6s var(--cg-ease);
+  pointer-events: none;
+}
+.cg-item.is-open .cg-orb img{
+  transform: translate(-50%, -50%);
+}
+
+/* Soft rounded lighting on the circle only; it fades as the image opens. */
+.cg-light{
+  position: absolute;
+  inset: calc(100% * (1 - 1 / var(--cg-open)) / 2);
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 45%),
+    radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 62%, rgba(20, 0, 0, 0.28) 100%);
+  transition: opacity .4s ease;
+}
+.cg-item.is-open .cg-light{ opacity: 0; }
+
+/* No-JS fallback: a plain horizontally scrollable row of circles. */
+.circle-gallery:not(.is-ready) .cg-viewport{
+  overflow-x: auto;
+  cursor: auto;
+}
+.circle-gallery:not(.is-ready) .cg-track{
+  display: flex;
+  align-items: center;
+  gap: var(--cg-gap);
+  padding: 0 var(--cg-gap);
+  width: max-content;
+}
+.circle-gallery:not(.is-ready) .cg-item{
+  position: relative;
+  top: auto;
+  margin: 0;
+  flex: 0 0 auto;
+}
+.circle-gallery:not(.is-ready) .cg-orb img{
+  width: 100%;
+  height: 100%;
+  transform: translate(-50%, -50%);
+}
+
+@media (max-width: 900px){
+  .circle-gallery{ --cg-size: clamp(110px, 22vw, 180px); }
+}
+@media (max-width: 560px){
+  .circle-gallery{
+    --cg-size: 30vw;
+    --cg-gap: 8vw;
+  }
+}
+
+.cg-snap .cg-orb, .cg-snap .cg-orb img, .cg-snap .cg-light{ transition: none !important; }
+
+@media (prefers-reduced-motion: reduce){
+  .cg-orb, .cg-orb img, .cg-light{ transition: none; }
+}

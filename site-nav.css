@@ -12,6 +12,11 @@
   --site-nav-top: 24px;
   --site-nav-side: 32px;
   --site-nav-h: 52px;
+  /* Main-page colours follow the site palette in styles.css (case studies
+     don't load it, so the fallbacks keep this file self-contained). */
+  --site-nav-brand: var(--color-brand, #3B0000);
+  --site-nav-glass: color-mix(in srgb, var(--color-paper, #FFFFFF) 74%, transparent);
+  --site-nav-hairline: color-mix(in srgb, var(--site-nav-brand) 12%, transparent);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-size: 14px;
   line-height: 1.6;
@@ -44,6 +49,12 @@
    case-study name bar used. */
 .site-nav--adaptive .site-nav__logo{ mix-blend-mode: difference; }
 
+/* Main pages (white canvas) use logo-maroon.png, a maroon copy of the
+   cream logo, as a plain image. (It used to be the cream logo tinted
+   through a CSS mask, but Chrome drops url() masks on pages opened
+   straight from disk, which left the logo invisible.) If --color-brand
+   changes, regenerate logo-maroon.png in the new colour. */
+
 .site-nav__links{
   position: fixed;
   top: var(--site-nav-top);
@@ -55,15 +66,17 @@
   margin: 0;
   padding: 14px 28px;
   border-radius: 100px;
-  background: rgba(59, 0, 0, 0.55);
+  /* Frosted pill tinted with the page colour (was maroon glass on the
+     maroon canvas, now white glass on the white canvas). */
+  background: var(--site-nav-glass);
   backdrop-filter: blur(16px) saturate(160%);
   -webkit-backdrop-filter: blur(16px) saturate(160%);
-  border: 1px solid rgba(240, 238, 231, 0.1);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--site-nav-hairline);
+  box-shadow: 0 10px 30px -14px color-mix(in srgb, var(--site-nav-brand) 30%, transparent);
 }
 .site-nav__links a{
   position: relative;
-  color: #F0EEE7;
+  color: var(--site-nav-brand);
   font-size: 14px;
   font-weight: 400;
   letter-spacing: 0;
@@ -86,7 +99,7 @@
 .site-nav__links a:focus-visible,
 .site-nav__logo:focus-visible,
 .site-nav__toggle:focus-visible{
-  outline: 2px solid #F0EEE7;
+  outline: 2px solid var(--site-nav-brand);
   outline-offset: 4px;
   border-radius: 4px;
 }
@@ -163,12 +176,12 @@
     margin: 0;
     padding: 0;
     border-radius: 100px;
-    background: rgba(59, 0, 0, 0.55);
+    background: var(--site-nav-glass);
     backdrop-filter: blur(16px) saturate(160%);
     -webkit-backdrop-filter: blur(16px) saturate(160%);
-    border: 1px solid rgba(240, 238, 231, 0.1);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-    color: #F0EEE7;
+    border: 1px solid var(--site-nav-hairline);
+    box-shadow: 0 10px 30px -14px color-mix(in srgb, var(--site-nav-brand) 30%, transparent);
+    color: var(--site-nav-brand);
     font: inherit;
     font-size: 20px;
     line-height: 1;
@@ -184,6 +197,8 @@
     gap: 18px;
     padding: 20px 24px;
     border-radius: 20px;
+    /* Open menu panel needs to read over anything, so it is near-opaque. */
+    background: color-mix(in srgb, var(--color-paper, #FFFFFF) 94%, transparent);
   }
   .site-nav.is-open .site-nav__links{ display: flex; }
   /* Case studies: a bare menu icon in the adaptive colour; the open menu

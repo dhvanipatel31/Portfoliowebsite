@@ -8,16 +8,30 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 :root{
-  /* Phase 3 - approved color system (locked: --color-bg-primary, --color-text-primary) */
-  --color-bg-primary: #3B0000;
-  --color-text-primary: #F0EEE7;
-  --color-bg-deep: #4A0101;
-  --color-bg-secondary: #8C2323;
-  --color-text-secondary: #B8B2A3;
-  --color-light-section: #E8E3D8;
-  --color-dark-text: #3A0505;
-  --color-border: #8A4444;
-  --color-accent: #9A2A2A;
+  /* ---------- Colour system ----------
+     Two primitives drive everything: --color-brand (the signature colour)
+     and --color-paper (the canvas). Every other colour is derived from them
+     with color-mix(), so a whole new direction is a two-line change:
+       white + maroon (current):  --color-brand: #3B0000; --color-paper: #FFFFFF;
+       black + white:             --color-brand: #000000; --color-paper: #FFFFFF;
+     The previous maroon-canvas theme (for reference): bg #3B0000,
+     text #F0EEE7, deep #4A0101, secondary text #B8B2A3, border #8A4444. */
+  --color-brand: #3B0000;          /* exact maroon from the original site */
+  --color-brand-hover: color-mix(in srgb, var(--color-brand) 88%, var(--color-paper));
+  --color-paper: #FFFFFF;
+  --color-on-brand: var(--color-paper);   /* text/icons sitting on brand fills */
+  --color-on-image: #FFFFFF;              /* captions over darkened project imagery; never themed */
+  --color-shadow: color-mix(in srgb, var(--color-brand) 60%, #000000);
+
+  /* Semantic roles used by the components below */
+  --color-bg-primary: var(--color-paper);
+  --color-text-primary: var(--color-brand);
+  --color-text-secondary: color-mix(in srgb, var(--color-brand) 64%, var(--color-paper));
+  --color-surface: color-mix(in srgb, var(--color-brand) 3%, var(--color-paper));   /* subtle raised surface */
+  --color-surface-2: color-mix(in srgb, var(--color-brand) 6%, var(--color-paper));
+  --color-border: color-mix(in srgb, var(--color-brand) 14%, var(--color-paper));   /* hairlines, dividers */
+  --color-border-strong: color-mix(in srgb, var(--color-brand) 30%, var(--color-paper));
+  --color-accent: #9A2A2A;                /* form error text */
 
   /* EXISTING type */
   --font-serif: Arial, Helvetica, var(--font-sans);
@@ -87,11 +101,12 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
   height: 100%;
   object-fit: cover;
   z-index: 0;
-  /* The video's baked-in background (#420000) is a shade off the site's
-     --color-bg-primary (#3B0000) - visible where it doesn't fully cover
-     (tablet/phone letterboxing) and at the seam with sections below.
-     Scaling brightness down brings the two into line. */
-  filter: brightness(0.82);
+  /* White theme: the source animation has a baked-in maroon backdrop
+     (#410000). animation-final-white.mp4 is the same footage with only
+     that backdrop keyed out to pure #FFFFFF (the workspace objects are
+     untouched), so it meets --color-bg-primary seamlessly. The old
+     brightness(0.82) seam fix is no longer needed and would grey the white.
+     The original maroon file is still in the project root. */
 }
 .hero-content{
   position: absolute;
@@ -107,8 +122,7 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  color: #ffffff; /* locked, excluded from the Phase 3 color pass */
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.45); /* keeps it legible over the full-bleed video */
+  color: var(--color-text-secondary); /* was #fff over the maroon video; now sits on the white backdrop */
   opacity: 0;
   animation: hero-sub-in 0.8s ease 0.4s forwards;
 }
@@ -131,138 +145,9 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
   50%{ transform: translateY(6px); }
 }
 
-/* ---------- Film strip ---------- */
-.film-strip{
-  position: relative;
-  background: var(--color-bg-primary);
-  padding: 14px 0;
-  overflow: hidden;
-}
-.film-edge{
-  height: 14px;
-  background-color: transparent;
-  background-image: repeating-linear-gradient(
-    to right,
-    var(--color-bg-deep) 0, var(--color-bg-deep) 8px,
-    transparent 8px, transparent 22px
-  );
-  background-position: 6px center;
-  background-repeat: repeat-x;
-  opacity: 1;
-}
-.film-track{
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  width: max-content;
-  padding: 16px 0;
-  animation: film-scroll 38s linear infinite;
-}
-.film-frame{
-  flex: 0 0 auto;
-  width: 170px;
-  height: 230px;
-  border-radius: 4px;
-  overflow: hidden;
-  background: var(--color-bg-primary);
-}
-.film-frame img{
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-@keyframes film-scroll{
-  from{ transform: translateX(0); }
-  to{ transform: translateX(-50%); }
-}
-
-/* ---------- Project stage: scroll-scrubbed scattered → grid composition ----------
-   Motion reference: user-supplied recording (scattered cards resolving into a
-   grid as the page scrolls). Visual design, colors, typography and all cover
-   images below are this site's own - only the motion idea is borrowed.
-   Pinning uses native `position: sticky`, not manual scroll-jacking: the
-   section is tall (see height below), the inner stage sticks to the viewport
-   while that extra height scrolls past, and normal scrolling resumes the
-   instant the section's height is exhausted. */
-.project-stage{
-  position: relative;
-  height: 460vh; /* longer runway so the rearrangement has room to breathe */
-}
-.stage-sticky{
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-bg-primary);
-}
-.stage-word{
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: clamp(90px, 20vw, 280px);
-  letter-spacing: -4px;
-  color: var(--color-text-primary);
-  opacity: 0.06;
-  white-space: nowrap;
-  pointer-events: none;
-  z-index: 0;
-}
-.stage-header{
-  position: absolute;
-  top: 48px;
-  left: 0;
-  right: 0;
-  text-align: center;
-  z-index: 3;
-  pointer-events: none;
-}
-.stage-label{
-  font-size: 14px;
-  color: var(--color-text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-.stage-cue{
-  margin-top: 10px;
-  font-size: 12px;
-  color: var(--color-text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  transition: opacity 0.3s ease;
-}
-.stage-cards{
-  position: relative;
-  width: 100%;
-  height: 100%;
-  z-index: 2;
-}
-.stage-card{
-  position: absolute;
-  top: 40%;
-  left: 50%;
-  width: 300px;
-  height: 300px;
-  border-radius: var(--card-radius);
-  overflow: hidden;
-  box-shadow: 0 24px 60px rgba(0,0,0,0.35);
-  will-change: transform;
-}
-.stage-card img{
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 0.5s ease, filter 0.4s ease;
-}
-/* Centered, not a bottom caption - legible at a glance instead of needing
-   a close look. The card's own dimming/blur (below) does the contrast
-   work, so this only needs a light scrim on top for extra insurance. */
+/* Hover caption shared by the All Projects grid (.project-card, see below).
+   Originally written for the homepage scroll stage, which the featured
+   project gallery (featured-projects.css) replaced on 2026-12-01. */
 .stage-card-title{
   position: absolute;
   inset: 0;
@@ -273,7 +158,7 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
   gap: 8px;
   text-align: center;
   padding: 24px;
-  color: var(--color-text-primary);
+  color: var(--color-on-image); /* over the blurred, darkened cover image */
   background: rgba(0, 0, 0, 0.28);
   opacity: 0;
   transition: opacity 0.3s ease;
@@ -290,76 +175,6 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
   line-height: 1.4;
   max-width: 220px;
   opacity: 0.85;
-}
-.stage-card:hover img{ transform: scale(1.08); filter: blur(5px) brightness(0.6); }
-.stage-card:hover .stage-card-title{ opacity: 1; }
-
-/* Lives inside the pinned stage itself, right below the grid, so it
-   appears together with the settled composition instead of after a
-   separate stretch of scrolling. Opacity/pointer-events are driven
-   continuously from script.js as the cards resolve (see the `g` /
-   resolve-progress value in initProjectStage) - the 0 here is just the
-   pre-JS default so it doesn't flash visible before the first frame. */
-.stage-all-projects{
-  position: absolute;
-  left: 50%;
-  bottom: 6%;
-  transform: translateX(-50%);
-  z-index: 4;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 24px;
-  border-radius: 100px;
-  background: rgba(240, 238, 231, 0.1);
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.32px;
-  color: var(--color-text-primary);
-  opacity: 0;
-  pointer-events: none;
-}
-.stage-all-projects-arrow{
-  display: inline-block;
-  transition: transform 0.25s ease;
-}
-.stage-all-projects:hover .stage-all-projects-arrow{ transform: translateX(5px); }
-.stage-all-projects:hover{ opacity: 0.75 !important; }
-
-/* prefers-reduced-motion (and any browser without JS support for the scrub)
-   falls back to a plain static grid via this class, added by script.js */
-.project-stage.no-motion{ height: auto; }
-.project-stage.no-motion .stage-sticky{
-  position: relative;
-  height: auto;
-  flex-direction: column;
-  padding: 140px 24px;
-  background: var(--color-bg-primary);
-}
-.project-stage.no-motion .stage-word{ display: none; }
-.project-stage.no-motion .stage-header{ position: static; margin-bottom: 40px; }
-.project-stage.no-motion .stage-cue{ display: none; }
-.project-stage.no-motion .stage-cards{
-  position: static;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-  max-width: var(--content-max);
-  margin: 0 auto;
-}
-.project-stage.no-motion .stage-card{
-  position: static;
-  width: auto;
-  height: auto;
-  aspect-ratio: 1/1;
-  transform: none !important;
-}
-.project-stage.no-motion .stage-all-projects{
-  position: static;
-  transform: none;
-  margin: 40px auto 0;
-  opacity: 1;
-  pointer-events: auto;
 }
 
 .project-card{
@@ -401,14 +216,14 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
   opacity: 0;
   transition: opacity 0.3s ease;
   background:
-    linear-gradient(var(--color-text-primary),var(--color-text-primary)) 0 0/16px 2px no-repeat,
-    linear-gradient(var(--color-text-primary),var(--color-text-primary)) 0 0/2px 16px no-repeat,
-    linear-gradient(var(--color-text-primary),var(--color-text-primary)) 100% 0/16px 2px no-repeat,
-    linear-gradient(var(--color-text-primary),var(--color-text-primary)) 100% 0/2px 16px no-repeat,
-    linear-gradient(var(--color-text-primary),var(--color-text-primary)) 0 100%/16px 2px no-repeat,
-    linear-gradient(var(--color-text-primary),var(--color-text-primary)) 0 100%/2px 16px no-repeat,
-    linear-gradient(var(--color-text-primary),var(--color-text-primary)) 100% 100%/16px 2px no-repeat,
-    linear-gradient(var(--color-text-primary),var(--color-text-primary)) 100% 100%/2px 16px no-repeat;
+    linear-gradient(var(--color-on-image),var(--color-on-image)) 0 0/16px 2px no-repeat,
+    linear-gradient(var(--color-on-image),var(--color-on-image)) 0 0/2px 16px no-repeat,
+    linear-gradient(var(--color-on-image),var(--color-on-image)) 100% 0/16px 2px no-repeat,
+    linear-gradient(var(--color-on-image),var(--color-on-image)) 100% 0/2px 16px no-repeat,
+    linear-gradient(var(--color-on-image),var(--color-on-image)) 0 100%/16px 2px no-repeat,
+    linear-gradient(var(--color-on-image),var(--color-on-image)) 0 100%/2px 16px no-repeat,
+    linear-gradient(var(--color-on-image),var(--color-on-image)) 100% 100%/16px 2px no-repeat,
+    linear-gradient(var(--color-on-image),var(--color-on-image)) 100% 100%/2px 16px no-repeat;
 }
 .project-card:hover::before{ opacity: 0.9; }
 
@@ -433,6 +248,144 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
   max-width: 900px;
   margin: 0 auto;
 }
+
+/* ---------- Approach: asymmetric "why / how" intro ----------
+   One statement split into four rows whose alignment walks left -> centre
+   -> right. Helvetica only, three weights (400 / 500 / 700), maroon on the
+   paper colour. All motion is transform / clip-path / opacity so nothing
+   reflows while WHY? scales. */
+.approach{ overflow-x: clip; }
+.approach blockquote.why-intro{
+  --wi-body: clamp(20px, 2.1vw, 32px);
+  --wi-why: clamp(100px, 14vw, 208px);
+  --wi-how: clamp(44px, 5.2vw, 78px);
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 400;
+  font-size: var(--wi-body);
+  letter-spacing: 0;
+  line-height: 1.3;
+  max-width: 1040px;
+  margin: 0 auto;
+  text-align: left;
+  color: var(--color-text-primary);
+}
+.why-intro .sr-only{
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.why-intro__comp{ display: block; }
+.why-intro .wi-line{ display: block; }
+
+/* Clip-path mask (not overflow:hidden) so the inline-block keeps its text
+   baseline and lines up with HOW. on the same row. */
+.why-intro .wi-mask{
+  display: inline-block;
+  clip-path: inset(0 -0.2em 0 -0.2em);
+}
+.why-intro .wi-rise{ display: inline-block; }
+
+/* 1. Left */
+.why-intro .wi-lead{ text-align: left; }
+
+/* 2. Centre: focal point */
+.why-intro .wi-why-row{
+  text-align: center;
+  /* Top margin and .wi-close's top margin are tuned together so the visible
+     gap from "I like asking" to WHY? matches the gap from HOW. to the
+     closing line. */
+  margin: 0.9em 0 0.2em;
+}
+.why-intro .wi-why{
+  position: relative;
+  display: inline-block;
+  font-size: var(--wi-why);
+  /* Helvetica Neue ships Medium (500) and Bold (700) but no semibold, so
+     WHY? is Medium thickened by a hairline stroke: lighter than Bold, a
+     touch heavier than HOW. (plain Medium). */
+  font-weight: 500;
+  -webkit-text-stroke: 0.012em currentColor;
+  paint-order: stroke fill;
+  line-height: 0.86;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  transform-origin: 50% 60%;
+}
+.why-intro .wi-why-word{ display: inline-block; }
+
+/* 3. Centre, attached to WHY? */
+.why-intro .wi-mid{
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  column-gap: 0.32em;
+}
+.why-intro .wi-how{
+  display: inline-block;
+  font-size: var(--wi-how);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  transform-origin: 30% 70%;
+}
+
+/* 4. Right */
+.why-intro .wi-close{
+  margin: 1.45em 0 0 auto;
+  max-width: 14.5em;
+  text-align: right;
+  font-weight: 500;
+  line-height: 1.22;
+  text-wrap: balance;
+}
+
+/* ---- Scroll-scrubbed sequence ----
+   initWhyIntro() adds .is-scrub: the section becomes a tall scroll track
+   with the composition pinned in the viewport, and JS writes the
+   transforms for each piece from scroll progress. Order: "I like asking"
+   writes on large where WHY? will sit, then shrinks back to its small size
+   on the left -> WHY? pops -> "before deciding" pops word by word, then
+   HOW. -> the closing line writes on letter by letter. Without .is-scrub
+   (no JS, reduced motion) the static composition shows in normal flow. */
+.approach.is-scrub{
+  height: 480vh;
+  padding: 0;
+}
+.approach.is-scrub > .wrap{
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: flex;
+  align-items: center;
+}
+.approach.is-scrub blockquote.why-intro{ width: 100%; }
+.approach.is-scrub .wi-lead-text,
+.approach.is-scrub .wi-why,
+.approach.is-scrub .wi-word,
+.approach.is-scrub .wi-how{ will-change: transform, opacity; }
+.why-intro .wi-lead-text{ display: inline-block; transform-origin: 50% 50%; position: relative; z-index: 1; }
+/* Words pop individually; inline-block so each can scale on its own while
+   the spaces between them still wrap normally. */
+.why-intro .wi-word{ display: inline-block; transform-origin: 50% 70%; }
+
+/* Phone: recomposed, not just shrunk. WHY? takes a much larger share of the
+   width, the closing line breaks into three short right-aligned lines, and
+   the middle row is allowed to wrap with HOW. dropping under its lead-in. */
+@media (max-width: 809px){
+  .approach blockquote.why-intro{
+    --wi-body: 19px;
+    --wi-why: min(24vw, 114px);
+    --wi-how: min(12vw, 52px);
+    line-height: 1.32;
+  }
+  .why-intro .wi-why-row{ margin: 0.5em 0 0.3em; }
+  .why-intro .wi-mid{ column-gap: 0.28em; }
+  .why-intro .wi-close{ margin-top: 0.85em; max-width: 10.5em; }
+  .approach.is-scrub{ height: 430vh; }
+}
+
 
 /* ---------- About / flip ----------
    Sized as a normal content block (not a full-viewport section) so it
@@ -486,11 +439,13 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
   flex-direction: column;
   justify-content: center;
   overflow: hidden;
-  box-shadow: 0 20px 45px rgba(0,0,0,0.35);
+  /* On the white canvas the card is separated by a hairline plus a soft,
+     brand-tinted shadow instead of the old heavy black one. */
+  box-shadow: 0 0 0 1px var(--color-border), 0 20px 45px -10px color-mix(in srgb, var(--color-shadow) 18%, transparent);
   transition: box-shadow 0.4s ease;
 }
 .flip-tilt.is-hovering .flip-face{
-  box-shadow: 0 32px 64px rgba(0,0,0,0.5);
+  box-shadow: 0 0 0 1px var(--color-border), 0 32px 64px -12px color-mix(in srgb, var(--color-shadow) 28%, transparent);
 }
 /* Front face is the uploaded reference image exactly as provided - its own
    baked-in dotted border, background and heading are the design here, not
@@ -511,8 +466,8 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  background: #3B0000;
-  color: #FEF9F9;
+  background: var(--color-brand);
+  color: var(--color-on-brand);
   border: none;
   padding: 13px 24px;
   border-radius: 999px;
@@ -521,14 +476,14 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
   font-weight: 600;
   letter-spacing: -0.2px;
   cursor: pointer;
-  box-shadow: 0 10px 24px rgba(59,0,0,0.28);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--color-shadow) 28%, transparent);
   opacity: 0.85;
   transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, opacity 0.25s ease;
 }
 .flip-cta:hover{
-  background: #520000;
+  background: var(--color-brand-hover);
   transform: translateY(-2px);
-  box-shadow: 0 14px 30px rgba(59,0,0,0.38);
+  box-shadow: 0 14px 30px color-mix(in srgb, var(--color-shadow) 38%, transparent);
   opacity: 1;
 }
 .flip-cta:active{ transform: translateY(0); }
@@ -540,7 +495,7 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
   object-fit: cover;
   display: block;
 }
-/* Idle-animation video window. The box is deliberately bigger than her
+/* Character window. The box is deliberately bigger than the old portrait's
    hair's tightest bounds (819,116)-(1484,786) of the 1556x980 source,
    expressed as % of the front face) and filled with the backdrop's own
    flat background colour (#FEF9F9, sampled from the source) - the video's
@@ -557,6 +512,8 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
   height: 68.37%;
   overflow: hidden;
   background: #FEF9F9;
+  /* Patch itself ignores the pointer (clicks on empty space still flip the
+     card); only the pose stack inside opts back in. */
   pointer-events: none;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
@@ -564,22 +521,57 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
   transform: translateZ(0);
   isolation: isolate;
 }
-/* about-character-00.mp4 is a straight animated (winking) export at the
-   same 768x512 crop/scale as the old about-character-02.png frame, so it
-   reuses that frame's exact position/size offsets from the old frame set. */
-.flip-character-video{
+/* Four-pose pixel character (assets/about-character/*.png, cut from the
+   "Cozy Pixel Moments" sprite sheet). All four PNGs share one 350x277
+   canvas with the figure bottom-aligned and centred, so stacking them
+   absolutely in one fixed-aspect box means a pose change never moves the
+   figure's footing or the layout around it - only opacity/scale animate.
+   The .flip-character patch above still masks the old baked-in portrait. */
+.flip-character-poses{
   position: absolute;
-  left: 7.31%;
-  top: 16.81%;
-  width: 101.48%;
-  height: auto;
-  object-fit: initial;
+  left: 50%;
+  top: 50%;
+  width: 72%;
+  aspect-ratio: 350 / 277;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.flip-pose{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   display: block;
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
+  image-rendering: auto;
+  opacity: 0;
+  transform: scale(0.97);
+  transform-origin: 50% 100%;
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(.22,1,.36,1);
+  -webkit-user-drag: none;
+  user-select: none;
+}
+.flip-pose.is-active{
+  opacity: 1;
+  transform: scale(1);
+}
+/* Hover/tap response: a small hop from her feet, nothing bigger. */
+.flip-character-poses.is-hopping .flip-pose.is-active{
+  animation: flip-pose-hop 0.5s cubic-bezier(.3,.7,.4,1);
+}
+@keyframes flip-pose-hop{
+  0%{ transform: translateY(0) scale(1); }
+  40%{ transform: translateY(-4%) scale(1.02); }
+  100%{ transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce){
+  .flip-pose{ transition: opacity 0.3s linear; transform: none; }
+  .flip-pose.is-active{ transform: none; }
+  .flip-character-poses.is-hopping .flip-pose.is-active{ animation: none; }
 }
 .flip-back{
-  background: var(--color-bg-deep);
+  background: var(--color-surface);
   color: var(--color-text-primary);
   transform: rotateY(180deg);
   display: grid;
@@ -600,7 +592,7 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
   aspect-ratio: 3 / 4;
   border-radius: 10px;
   overflow: hidden;
-  background: rgba(240,238,231,0.08);
+  background: var(--color-surface-2);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -644,8 +636,8 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: var(--color-text-primary);
-  color: var(--color-dark-text);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
   padding: 12px 22px;
   border-radius: 999px;
   font-size: 14px;
@@ -782,18 +774,8 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
 }
 .form-status.is-error{ color: var(--color-accent); }
 
-/* Desktop only (1200px+): adds breathing room between the Approach quote
-   and the "Projects / Scroll to explore" header that follows it.
-   .stage-header sits inside .stage-sticky at a fixed `top`, which applies
-   both before AND after the section pins - bumping that top (as an
-   earlier pass here did) pulls the header away from the quote above but
-   pulls it just as close to the settled card grid below, since both gaps
-   share that one property. Padding on .approach instead adds pure
-   document-flow space before .project-stage even starts, so it only
-   affects the gap above the header - the header's own `top: 48px` (see
-   base .stage-header rule) stays untouched, preserving its gap to the
-   cards below. Left untouched below 1200px - tablet/phone keep the
-   original 48px bottom padding. */
+/* Desktop only (1200px+): breathing room between the Approach quote and
+   the PROJECTS heading that follows it. */
 @media (min-width: 1200px){
   .approach{ padding-bottom: 120px; }
 }
@@ -801,8 +783,6 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
 /* ---------- Responsive ---------- */
 /* Tablet: 810-1199px, measured on the live site */
 @media (max-width: 1199px) and (min-width: 810px){
-  .project-stage{ height: 400vh; }
-  .stage-card{ width: 200px; height: 200px; }
   /* cover crops hard on a taller/narrower viewport than the video's own
      landscape frame - the monitor+keyboard composition loses its edges.
      contain keeps the whole frame visible, same as the desktop crop,
@@ -817,17 +797,10 @@ button{ font: inherit; color: inherit; background: none; border: none; cursor: p
      visible instead of cover cropping most of it away. */
   .hero-bg-video{ object-fit: contain; }
   .hero-scroll-label{ font-size: 11px; }
-  .film-frame{ width: 110px; height: 150px; }
-  .film-track{ gap: 10px; }
-  .project-stage{ height: 320vh; }
-  .stage-card{ width: 180px; height: 180px; }
-  .stage-word{ font-size: clamp(70px, 24vw, 140px); }
-  .project-stage.no-motion .stage-cards{ grid-template-columns: 1fr 1fr; }
   .project-grid{ grid-template-columns: 1fr; }
   .project-intro{ grid-template-columns: 1fr; }
   .contact{ grid-template-columns: 1fr; padding-top: 120px; }
   .footer-cta{ font-size: 32px; }
-  .approach blockquote{ font-size: 20px; }
   .about-flip{ padding: 80px 0; }
   /* Keep the exact same card: the real 3D rotateY flip and the photo +
      copy side-by-side grid, unchanged from desktop - just shrunk to fit.

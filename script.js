@@ -23,176 +23,15 @@ function initHeroFade(){
   window.addEventListener('scroll', onScroll, { passive: true });
 }
 
-// Projects: a continuous rolling deck, not a scatter-to-grid animation.
-// Motion idea only - six cards are imagined seated around one invisible
-// cylinder; a single scroll-driven value W ("wheel position") advances
-// through the deck, and every card's transform is a smooth function of
-// its distance from the front seat (r = cardIndex − W). At r=0 a card is
-// FRONT (largest, flat, on top); as W keeps advancing that same card's r
-// goes negative - it keeps rotating/rising/shrinking away - while the
-// next card's r approaches 0 and it becomes FRONT in its place. Because
-// every card reads from the same continuous W, the whole deck reads as
-// one connected roll, not N independent animations. Once the roll has
-// cycled through all six cards, the tail of the scroll range blends the
-// roll transform into the existing final grid layout.
-function initProjectStage(){
-  const stage = document.getElementById('project-stage');
-  if(!stage) return;
-  const cardsWrap = stage.querySelector('.stage-cards');
-  const cards = Array.from(stage.querySelectorAll('.stage-card'));
-  const header = stage.querySelector('.stage-header');
-  const word = stage.querySelector('.stage-word');
-  const allProjects = stage.querySelector('.stage-all-projects');
-  if(!cards.length) return;
-
-  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-    stage.classList.add('no-motion');
-    return;
-  }
-
-  const N = cards.length;
-  const ROLL_END = 0.72; // fraction of total scroll spent rolling; the rest resolves into the grid
-
-  function clamp01(v){ return Math.max(0, Math.min(1, v)); }
-  function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
-  function easeInOutCubic(t){ return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2; }
-  function lerp(a, b, t){ return a + (b - a) * t; }
-
-  // Given a card's signed distance from the front seat, return its roll
-  // pose as {xPct, yPct, rot, scale, z, opacity} - all continuous, smooth
-  // functions of r, so the deck never jumps between discrete states.
-  function poseAt(r){
-    const rc = clamp(r, -3, 3);
-    return {
-      xPct: Math.sin(rc * 0.9) * 6,
-      yPct: rc * 18,
-      rot: rc * -24,
-      scale: clamp(1.15 - Math.abs(rc) * 0.22, 0.5, 1.15),
-      z: Math.round(100 - Math.abs(rc) * 12),
-      opacity: clamp(1 - Math.max(0, Math.abs(rc) - 1.4) * 0.5, 0.2, 1),
-    };
-  }
-
-  function responsiveConfig(){
-    const w = window.innerWidth;
-    if(w <= 809) return { mul: 0.6, columns: 2, gap: 12 };
-    if(w <= 1199) return { mul: 0.8, columns: 2, gap: 16 };
-    return { mul: 1, columns: 3, gap: 22 };
-  }
-
-  let cfg = responsiveConfig();
-  let stageW = 0, stageH = 0;
-  let finals = []; // grid slot per card, in px offset from stage center
-
-  function layout(){
-    cfg = responsiveConfig();
-    const stageRect = cardsWrap.getBoundingClientRect();
-    stageW = stageRect.width;
-    stageH = stageRect.height;
-
-    const cardRect = cards[0].getBoundingClientRect();
-    const cardW = cardRect.width;
-    const cardH = cardRect.height;
-    const cols = cfg.columns;
-    const rows = Math.ceil(N / cols);
-    const gap = cfg.gap;
-    const gridW = cols * cardW + (cols - 1) * gap;
-    const gridH = rows * cardH + (rows - 1) * gap;
-    const startX = -gridW / 2 + cardW / 2;
-    const startY = -gridH / 2 + cardH / 2;
-
-    finals = cards.map((_, i) => ({
-      x: startX + (i % cols) * (cardW + gap),
-      y: startY + Math.floor(i / cols) * (cardH + gap),
-    }));
-  }
-
-  function update(){
-    const stageRect = stage.getBoundingClientRect();
-    const stageDocTop = stageRect.top + window.scrollY;
-    const range = stage.offsetHeight - window.innerHeight;
-    const overall = range > 0
-      ? clamp01((window.scrollY - stageDocTop) / range)
-      : (window.scrollY > stageDocTop ? 1 : 0);
-
-    // Both the "Projects / Scroll to explore" header and the giant
-    // "PROJECTS" watermark behind the cards (see .stage-word) used to have
-    // no scroll-driven fade of their own (or, for the watermark, only a
-    // fade added after the fact) - they just sat there, fully visible, for
-    // the entire ~460vh scroll through the roll and grid-resolve phases.
-    // Both are only meant to be read at rest, before scrolling starts, so
-    // both fade out together over the same brief window.
-    const introOpacity = 1 - clamp01(overall / 0.05);
-    if(header) header.style.opacity = String(introOpacity);
-    if(word) word.style.opacity = String(0.06 * introOpacity);
-
-    // W advances 0 → N-1 across the roll phase, then holds - the deck
-    // doesn't keep spinning once it's handed off to the resolve phase.
-    const rollP = clamp01(overall / ROLL_END);
-    const W = easeInOutCubic(rollP) * (N - 1);
-
-    // How far into the resolve phase (0 = still rolling, 1 = grid).
-    const g = overall <= ROLL_END ? 0 : easeInOutCubic((overall - ROLL_END) / (1 - ROLL_END));
-
-    // "All Projects" lives inside the pinned stage and only appears once
-    // the grid has mostly locked into place - fades in over the back
-    // third of the resolve phase, right alongside the settled cards.
-    if(allProjects){
-      const apOpacity = clamp01((g - 0.65) / 0.35);
-      allProjects.style.opacity = String(apOpacity);
-      allProjects.style.pointerEvents = apOpacity > 0.05 ? 'auto' : 'none';
-    }
-
-    cards.forEach((card, i) => {
-      const r = i - W;
-      const pose = poseAt(r);
-
-      const rollX = (pose.xPct / 100) * stageW * cfg.mul;
-      const rollY = (pose.yPct / 100) * stageH * cfg.mul;
-      const rollRot = pose.rot * cfg.mul;
-      const rollScale = 1 + (pose.scale - 1) * cfg.mul;
-
-      const final = finals[i] || { x: 0, y: 0 };
-      const x = lerp(rollX, final.x, g);
-      const y = lerp(rollY, final.y, g);
-      const rot = lerp(rollRot, 0, g);
-      const scale = lerp(rollScale, 1, g);
-      const opacity = lerp(pose.opacity, 1, g);
-
-      card.style.zIndex = g < 0.5 ? pose.z : (i + 10);
-      card.style.opacity = String(opacity);
-      card.style.transform =
-        `translate(-50%, -50%) translate(${x}px, ${y}px) rotate(${rot}deg) scale(${scale})`;
-    });
-  }
-
-  let ticking = false;
-  function onScroll(){
-    if(!ticking){ ticking = true; requestAnimationFrame(() => { update(); ticking = false; }); }
-  }
-
-  let resizeTimer;
-  function onResize(){
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => { layout(); update(); }, 150);
-  }
-
-  layout();
-  update();
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onResize);
-}
-
 // About/flip: the whole card toggles on click (or Enter/Space, since it's
 // a div acting as a button), not just a small link - matches "click on
 // the card to flip it". Before flipping, the hover tilt (see initFlipTilt)
 // is reset to neutral so the flip always starts from a squared-on, resting
-// pose, and the looping character video is paused/resumed since she isn't
-// visible while the back face is showing.
+// pose, and the character's pose cycle is told to pause/resume (via a
+// flipcard:toggle event) since she isn't visible on the back face.
 function initFlipCard(){
   const card = document.querySelector('.flip-card');
   const tilt = document.querySelector('.flip-tilt');
-  const video = document.querySelector('.flip-character-video');
   const front = card ? card.querySelector('.flip-front') : null;
   if(!card) return;
 
@@ -228,14 +67,7 @@ function initFlipCard(){
     const flipped = card.classList.toggle('is-flipped');
     card.setAttribute('aria-expanded', String(flipped));
     syncFrontVisibility(flipped);
-    if(video){
-      if(flipped){
-        video.pause();
-      } else {
-        video.currentTime = 0;
-        video.play();
-      }
-    }
+    document.dispatchEvent(new CustomEvent('flipcard:toggle', { detail: { flipped } }));
   }
   card.addEventListener('click', toggle);
   card.addEventListener('keydown', (e) => {
@@ -294,26 +126,68 @@ function initFlipTilt(){
   tilt.addEventListener('mouseleave', onLeave);
 }
 
-// Flip-card character video: about-character-02.mp4 loops on its own via
-// the `loop` attribute. This just pauses it off-screen (via
-// IntersectionObserver) and under prefers-reduced-motion, since a looping
-// background video costs the same whether or not it's visible.
-function initCharacterVideo(){
+// About-card pixel character: four stacked poses (laptop, coffee, reading,
+// walking) cross-fade every ~3.5s. Hovering her (or tapping on touch)
+// jumps to the next pose with a small hop and restarts the timer, so she
+// responds to the visitor instead of just looping. Her clicks are kept
+// from bubbling up so tapping her doesn't also flip the card; tapping
+// anywhere else on the card still does. The cycle pauses off-screen,
+// while the card is flipped, and entirely under prefers-reduced-motion
+// (hover/tap still switch poses there, as a plain fade).
+function initCharacterPoses(){
+  const stack = document.querySelector('.flip-character-poses');
   const scene = document.querySelector('.flip-scene');
-  const video = document.querySelector('.flip-character-video');
-  if(!scene || !video) return;
+  if(!stack || !scene) return;
+  const poses = Array.from(stack.querySelectorAll('.flip-pose'));
+  if(poses.length < 2) return;
 
-  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-    video.pause();
-    return;
+  const INTERVAL = 3500;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  let index = Math.max(0, poses.findIndex((p) => p.classList.contains('is-active')));
+  let timer = null;
+  let inView = false;
+  let flipped = false;
+  let hovering = false;
+  let hopTimer = null;
+
+  function show(next, hop){
+    poses[index].classList.remove('is-active');
+    index = (next + poses.length) % poses.length;
+    poses[index].classList.add('is-active');
+    if(hop && !reduceMotion){
+      stack.classList.remove('is-hopping');
+      void stack.offsetWidth; // restart the hop animation
+      stack.classList.add('is-hopping');
+      clearTimeout(hopTimer);
+      hopTimer = setTimeout(() => stack.classList.remove('is-hopping'), 520);
+    }
+  }
+  function stop(){ clearInterval(timer); timer = null; }
+  function start(){
+    stop();
+    if(reduceMotion || !inView || flipped || hovering) return;
+    timer = setInterval(() => show(index + 1, false), INTERVAL);
   }
 
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if(entry.isIntersecting) video.play(); else video.pause();
-    });
-  }, { threshold: 0.15 });
-  observer.observe(scene);
+  if(canHover){
+    stack.addEventListener('mouseenter', () => { hovering = true; stop(); show(index + 1, true); });
+    stack.addEventListener('mouseleave', () => { hovering = false; start(); });
+  }
+  stack.addEventListener('click', (e) => {
+    e.stopPropagation();
+    show(index + 1, true);
+    start();
+  });
+
+  document.addEventListener('flipcard:toggle', (e) => {
+    flipped = e.detail.flipped;
+    if(flipped) stop(); else start();
+  });
+
+  new IntersectionObserver((entries) => {
+    entries.forEach((entry) => { inView = entry.isIntersecting; if(inView) start(); else stop(); });
+  }, { threshold: 0.15 }).observe(scene);
 }
 
 // Contact form: only present on contact.html, and only wired up if the
@@ -380,11 +254,119 @@ function initContactForm(){
   });
 }
 
+// Approach intro: scroll-scrubbed. The section becomes a tall track (see
+// .approach.is-scrub in styles.css) with the composition pinned, and every
+// piece is driven from one progress value, so scrolling back up reverses it.
+// Order: "I like asking" writes on large, centred where WHY? will sit, then
+// shrinks and travels to its small resting place on the left -> WHY? pops
+// (0.5 -> slight overshoot -> 1) -> "before deciding" pops word by word,
+// then HOW. -> the closing line writes on letter by letter.
+// Reduced motion: left as the static layout.
+function initWhyIntro(){
+  const section = document.querySelector('.approach');
+  const intro = section && section.querySelector('.why-intro');
+  if(!intro) return;
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const lead = intro.querySelector('.wi-lead-text');
+  const why = intro.querySelector('.wi-why');
+  const midWords = [...intro.querySelectorAll('.wi-mid .wi-word')];
+  const how = intro.querySelector('.wi-how');
+  const closeWords = [...intro.querySelectorAll('.wi-close .wi-word')];
+  if(!lead || !why || !how || !midWords.length || !closeWords.length) return;
+
+  section.classList.add('is-scrub');
+
+  // "I like asking" and the closing line are "written" letter by letter, so
+  // split them into character spans (closing words stay intact for
+  // wrapping). Opacity only: no scaling, so nothing blurs while it reveals.
+  const splitChars = (el) => {
+    const out = [];
+    const text = el.textContent;
+    el.textContent = '';
+    for(const ch of text){
+      const span = document.createElement('span');
+      span.className = 'wi-char';
+      span.textContent = ch;
+      el.appendChild(span);
+      out.push(span);
+    }
+    return out;
+  };
+  const writeOn = (chars, t) => {
+    const k = t * (chars.length + 2);
+    chars.forEach((el, i) => { el.style.opacity = clamp01((k - i) / 2).toFixed(3); });
+  };
+  const leadChars = splitChars(lead);
+  const closeChars = closeWords.flatMap(splitChars);
+
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
+  const seg = (p, a, b) => clamp01((p - a) / (b - a));
+  const easeInOut = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  // Back-out: rises ~10% past 1 once, then settles. Used for every "pop".
+  const backOut = (t) => { const c = 1.70158; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+  const pop = (el, t, from) => {
+    el.style.opacity = clamp01(t * 4).toFixed(3);
+    el.style.transform = `scale(${(from + (1 - from) * backOut(t)).toFixed(4)})`;
+  };
+
+  // Where the lead starts: centred on WHY?'s spot, scaled up (capped so it
+  // never runs wider than the composition).
+  let dx = 0, dy = 0, big = 1;
+  const measure = () => {
+    lead.style.transform = 'none';
+    why.style.transform = 'none';
+    const l = lead.getBoundingClientRect();
+    const w = why.getBoundingClientRect();
+    const box = intro.getBoundingClientRect();
+    dx = (w.left + w.width / 2) - (l.left + l.width / 2);
+    dy = (w.top + w.height / 2) - (l.top + l.height / 2);
+    const fontRatio = parseFloat(getComputedStyle(why).fontSize) / parseFloat(getComputedStyle(lead).fontSize);
+    big = Math.max(1, Math.min(fontRatio * 0.51, (box.width * 0.76) / l.width));
+  };
+
+  let ticking = false;
+  const render = () => {
+    ticking = false;
+    const rect = section.getBoundingClientRect();
+    const track = section.offsetHeight - window.innerHeight;
+    // Unclamped so the first pop can begin while the section is still
+    // scrolling into view, before it pins.
+    const p = track > 0 ? -rect.top / track : 1;
+
+    // 1. Lead: writes on large at WHY?'s spot, holds, then shrinks to the left.
+    writeOn(leadChars, seg(p, -0.16, 0.05));
+    const settle = easeInOut(seg(p, 0.09, 0.28));
+    const scale = big * (1 - settle) + 1 * settle;
+    lead.style.transform =
+      `translate(${(dx * (1 - settle)).toFixed(1)}px, ${(dy * (1 - settle)).toFixed(1)}px) scale(${scale.toFixed(4)})`;
+
+    // 2. WHY? pop.
+    const w = seg(p, 0.29, 0.44);
+    why.style.opacity = seg(p, 0.29, 0.33).toFixed(3);
+    why.style.transform = `scale(${(0.5 + 0.5 * backOut(w)).toFixed(4)})`;
+
+    // 3. "before" / "deciding", then HOW.
+    midWords.forEach((el, i) => pop(el, seg(p, 0.45 + i * 0.05, 0.53 + i * 0.05), 0));
+    pop(how, seg(p, 0.55, 0.65), 0);
+
+    // 4. Closing line writes itself on, left to right, one letter at a time.
+    writeOn(closeChars, seg(p, 0.66, 0.92));
+  };
+  const request = () => { if(!ticking){ ticking = true; requestAnimationFrame(render); } };
+
+  measure();
+  render();
+  window.addEventListener('scroll', request, { passive: true });
+  window.addEventListener('resize', () => { measure(); request(); });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); request(); });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  initWhyIntro();
   initHeroFade();
-  initProjectStage();
   initFlipCard();
   initFlipTilt();
-  initCharacterVideo();
+  initCharacterPoses();
   initContactForm();
 });
