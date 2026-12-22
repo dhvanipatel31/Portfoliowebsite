@@ -387,6 +387,15 @@
   .spoke-transition-arrow path{transition:stroke-dashoffset 1.1s ease .2s;}
   .spoke-transition.in .spoke-transition-arrow path{stroke-dashoffset:0;}
 
+  /* ---------- INTERVIEWS ----------
+     Styles travel with the markup (scoped to .si). This only fits it to the page:
+     wherever the section pill shows, lift the career path (and the text above it) clear of it. */
+  @media (max-width:1099px), (hover:none){
+    #spoke-to{--pill-room:calc(max(14px, env(safe-area-inset-bottom)) + 58px);}
+    #spoke-to .si-path{bottom:var(--pill-room);}
+    #spoke-to .si-one{bottom:calc(var(--pill-room) + 114px);}
+  }
+
   /* ---------- PROBLEM ----------
      The section's own styles travel with its markup (scoped to .sp). These only
      fit it to this page: on phones, leave room for the section pill under the tip. */
@@ -396,14 +405,14 @@
   /* The headline sits still just under the header while pinned, so keep the soft
      header fade above it instead of over the top of the letters. */
   .site-nav .site-nav__fade{transition:opacity .3s ease, height .3s ease;}
-  body:has(.sera-nav[data-section="problem"]) .site-nav__fade{height:96px;}
+  body:has(.sera-nav:is([data-section="problem"],[data-section="ai-balance"])) .site-nav__fade{height:96px;}
   @media (max-width:809px){
-    body:has(.sera-nav[data-section="problem"]) .site-nav__fade{height:80px;}
+    body:has(.sera-nav:is([data-section="problem"],[data-section="ai-balance"])) .site-nav__fade{height:80px;}
   }
-  /* On laptop widths the first comment lands where the current tick's label sits:
+  /* On laptop widths the first comment (and the designer's speech bubble in the AI section) lands where the current tick's label sits:
      show the tick alone there (hover or focus still opens every label). */
   @media (min-width:1380px) and (max-width:1519px){
-    .sera-nav[data-section="problem"]:not(:hover):not(:has(:focus-visible)) .sera-nav__link[aria-current="true"] .sera-nav__label{opacity:0; pointer-events:none;}
+    .sera-nav:is([data-section="problem"],[data-section="ai-balance"]):not(:hover):not(:has(:focus-visible)) .sera-nav__link[aria-current="true"] .sera-nav__label{opacity:0; pointer-events:none;}
   }
 
   /* Reserved #fragField animation (hidden for now) */
@@ -587,7 +596,8 @@
   .pr-feat__title:focus:not(:focus-visible){outline:none;}
 
   /* Laptop: sized from its own width (container units) so it scales as one object */
-  .pr-laptop{container-type:inline-size; width:min(100%, 860px); margin:clamp(36px,5vw,56px) auto 0; position:relative;}
+  /* the base is 114% of the lid: cap the laptop so it never pokes past the page edge */
+  .pr-laptop{container-type:inline-size; width:min(100%, 860px, (100% + 2*var(--gutter) - 2px)/1.14); margin:clamp(36px,5vw,56px) auto 0; position:relative;}
   .pr-lid{
     position:relative; padding:1.7cqw 1.7cqw 2.3cqw;
     background:linear-gradient(180deg,#2a3134,#1b2124);
@@ -779,29 +789,31 @@
   .pr--pinned .pr-slide img{width:100%; height:100%; object-fit:contain; object-position:center; box-shadow:none; border-radius:0;}
   .pr--pinned .pr-slides__bar{padding:8px 12px 10px;}
 
-  /* ---------- AI BALANCE ---------- */
-  #ai-balance{padding:clamp(110px,16vw,180px) 0;}
+  /* ---------- DESIGN DECISION ----------
+     Styles travel with the markup (scoped to .sg). These only fit it to the page:
+     room for the section pill under the scale, and tighter spacing on short phones
+     so the verdict and scale stay on screen while pinned. */
+  @media (max-width:1099px), (hover:none){
+    #ai-balance .sg-pin{padding-bottom:calc(max(14px, env(safe-area-inset-bottom)) + 52px);}
+  }
+  @media (max-width:860px) and (max-height:830px){
+    #ai-balance .sg-pin{padding-top:80px; gap:10px;}
+    #ai-balance .sg-head h2{font-size:clamp(24px, 7vw, 34px);}
+    #ai-balance .sg-row{gap:10px 14px;}
+    #ai-balance .sg-she svg, #ai-balance .sg-orbbox{width:64px;}
+    #ai-balance .sg-doc{height:256px;}
+    #ai-balance .sg-bar{height:38px;}
+    #ai-balance .sg-page{inset:38px 0 0; padding:8px 16px; gap:7px; font-size:15px;}
+    #ai-balance .sg-verdict{margin-bottom:14px;}
+    #ai-balance .sg-ends{margin-top:14px;}
+  }
+
   /* The pinned stage ends with empty space under the cards; pull this section up into it */
   .pr--pinned + #journey{margin-top:-18vh;}
-  .ai-q{font-family:var(--serif); font-weight:600; font-size:clamp(24px,3.6vw,40px); text-align:center; margin-bottom:56px; letter-spacing:-0.01em;}
-  .contrast{display:grid; grid-template-columns:1fr 1fr; gap:2px; background:var(--line); border:1px solid var(--line); margin-bottom:56px; border-radius:18px; overflow:hidden;}
-  .contrast > div{background:var(--bg); padding:44px 32px; text-align:center;}
-  /* icons: Lucide file-check, signpost, puzzle, hand, footprints (ISC) */
-  .contrast__icon{display:inline-grid; place-items:center; width:48px; height:48px; border-radius:14px; margin-bottom:20px;
-    border:1px solid var(--line-strong); color:var(--muted-dim);}
-  .contrast__icon svg, .worked-card__icon svg{width:22px; height:22px;}
+  /* icons: Lucide puzzle, hand, footprints (ISC) */
+  .worked-card__icon svg{width:22px; height:22px;}
   .worked-card__icon{display:grid; place-items:center; width:48px; height:48px; border-radius:14px; margin-bottom:22px;
     border:1px solid rgba(18,138,103,0.25); background:rgba(18,138,103,0.08); color:var(--accent);}
-  .contrast .yes .contrast__icon{border-color:rgba(18,138,103,0.25); background:rgba(18,138,103,0.08); color:var(--accent);}
-  .contrast h3{font-family:var(--sans); font-weight:600; font-size:13px; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:16px; color:var(--muted);}
-  .contrast p{font-size:14.5px; color:var(--muted-dim); max-width:280px; margin:0 auto;}
-  .contrast .no p{color:var(--muted-dim);}
-  .contrast .yes{background:rgba(18,138,103,0.06);}
-  .contrast .yes h3{color:var(--accent);}
-  .contrast .yes p{color:var(--fg);}
-  .principle{text-align:center;}
-  .principle .big{font-family:var(--serif); font-weight:600; font-size:clamp(22px,3.2vw,34px); margin-bottom:20px; letter-spacing:-0.01em;}
-  .principle p{max-width:640px; margin:0 auto; color:var(--muted); font-size:15.5px; line-height:1.6;}
 
   /* ---------- AI integration + worked well ---------- */
   #ai-integration{padding:0 0 60px;}
@@ -952,10 +964,6 @@
      is hidden without JS or with reduced motion). Cards keep their quick hover lift. */
   .worked-card.reveal-el{transition:opacity .7s ease, transform .7s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease, border-color .35s ease;}
   .worked-card.reveal-el.in:hover{transition:transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease, border-color .35s ease;}
-  /* "Guide the designer" lights up just after the comparison appears */
-  .contrast.reveal-el .yes .contrast__icon, .contrast.reveal-el .yes h3{transition:color .8s ease .6s, background-color .8s ease .6s, border-color .8s ease .6s;}
-  .contrast.reveal-el:not(.in) .yes .contrast__icon{border-color:var(--line-strong); background-color:transparent; color:var(--muted-dim);}
-  .contrast.reveal-el:not(.in) .yes h3{color:var(--muted);}
 
   /* ---------- click-to-expand affordance ---------- */
   .zoomable{position:relative; cursor:zoom-in;}
@@ -2320,23 +2328,139 @@ if(document.fonts)document.fonts.ready.then(layout);tick();
   </div>
 </section>
 
-<!-- 11 DESIGNING WITH AI -->
-<section id="ai-balance">
-  <div class="wrap">
-    <div class="section-head" style="margin:0 auto 48px; text-align:center;">
-      <span class="eyebrow" style="justify-content:center; width:100%;">The Design Question</span>
+<!-- 11 DESIGN DECISION - pasted unchanged from sera-decision.html -->
+<!-- ============ SERA DECISION: START (copy from here to END) ============
+     Everything is scoped to .sg. Parents must not use overflow:hidden, or the pinning stops. -->
+<style>
+.sg{--ink:#0e2027;--soft:#56706a;--accent:#128a67;--ai:linear-gradient(100deg,#e6d8fb,#cdebf6 55%,#d3f3e4);--e:cubic-bezier(.2,.8,.2,1);position:relative;height:380vh;background:#f6faf8;color:var(--ink);font:400 17px/1.5 Inter,-apple-system,sans-serif;color-scheme:light}
+.sg *,.sg *::before,.sg *::after{box-sizing:border-box;min-width:0}
+.sg h2,.sg p{margin:0;font-family:inherit;text-wrap:balance}
+.sg-pin{position:sticky;top:0;height:100vh;height:100svh;min-height:640px;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:clamp(18px,3.4vh,34px);padding:96px max(4vw,20px) 34px}
+.sg-head{display:grid;width:100%;text-align:center}
+.sg-head h2{grid-area:1/1;font-size:clamp(34px,min(5vw,7.4vh),66px);line-height:1.04;font-weight:600;letter-spacing:-.045em;transition:opacity .4s,transform .6s var(--e)}
+.sg-head h2+h2{opacity:0;transform:translateY(20px)}
+.sg.won .sg-head h2{opacity:0;transform:translateY(-20px)}.sg.won .sg-head h2+h2{opacity:1;transform:none}
+
+.sg-row{flex:1;width:100%;max-width:1160px;display:grid;grid-template-columns:200px minmax(0,1fr) 200px;gap:clamp(20px,3vw,44px);align-items:center}
+.sg-she{position:relative;justify-self:end;width:100%}
+.sg-she svg{display:block;width:100%;overflow:visible}
+.sg-headg{transform-origin:150px 235px;transition:transform .7s var(--e)}
+.sg[data-s="0"] .sg-headg{transform:rotate(4deg)}.sg[data-s="1"] .sg-headg{transform:rotate(-5deg) translateY(4px)}
+.sg-eyes{transition:transform .5s var(--e)}.sg-eyes ellipse{transform-box:fill-box;transform-origin:center;animation:sg-blink 4.4s infinite}
+@keyframes sg-blink{0%,95%,100%{transform:none}97.5%{transform:scaleY(.08)}}
+.sg[data-s="0"] .sg-eyes{transform:translate(6px,-2px)}.sg[data-s="1"] .sg-eyes{transform:translate(4px,5px)}
+.sg .f{opacity:0;transition:opacity .25s}.sg[data-s="0"] .f0,.sg[data-s="1"] .f1,.sg[data-s="2"] .f2{opacity:1}
+.sg-says{display:grid;margin-top:14px}
+.sg-says p{grid-area:1/1;justify-self:center;align-self:start;padding:10px 16px;border-radius:18px;background:var(--ink);color:#fff;font-size:16px;line-height:1.3;font-weight:500;text-align:center}
+.sg .st{opacity:0;transform:translateY(12px);transition:opacity .3s,transform .5s var(--e);pointer-events:none}
+.sg[data-s="0"] .st0,.sg[data-s="1"] .st1,.sg[data-s="2"] .st2{opacity:1;transform:none;transition-delay:.12s;pointer-events:auto}
+
+.sg-doc{position:relative;align-self:stretch;max-height:400px;margin:auto 0;width:100%;height:100%;border-radius:18px;background:#fff;box-shadow:0 0 0 1px #0e20271a,0 34px 60px -38px #0e202766;overflow:hidden}
+.sg-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;height:46px;padding:0 22px;border-bottom:1px solid #0e202714;font-size:14px;font-weight:500}
+.sg-key{display:flex;gap:16px;color:var(--soft);font-weight:400}.sg-key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px;background:var(--ink)}.sg-key .ai::before{background:var(--ai);box-shadow:0 0 0 1px #0e202726}
+.sg-page{position:absolute;inset:46px 0 0;padding:clamp(18px,2.4vw,32px);display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,1.7vh,16px);font-size:clamp(18px,1.65vw,24px);line-height:1.45}
+.sg-page mark{color:inherit;background:var(--ai) no-repeat 0 0/0 100%;border-radius:5px;padding:3px 7px;margin-left:-7px;box-decoration-break:clone;-webkit-box-decoration-break:clone;transition:background-size .9s .15s var(--e)}
+.sg[data-s="0"] mark{background-size:100% 100%}
+.sg-gap{height:15px;border-radius:8px;border:1.5px dashed #0e202738}
+.sg-ask{align-self:flex-start;border-radius:4px 16px 16px 16px;padding:8px 15px;background:var(--ai);font-size:.86em;font-weight:500;line-height:1.35}
+.sg-note{background:none;box-shadow:inset 0 0 0 1.5px #0e202738;color:var(--soft)}
+.sg-ans{padding-left:16px;border-left:3px solid var(--accent)}
+.sg-page>*{opacity:0;transform:translateY(10px);transition:opacity .4s,transform .5s var(--e)}
+.sg[data-s="0"] .st0>*,.sg[data-s="1"] .st1>*,.sg[data-s="2"] .st2>*{opacity:1;transform:none}
+.sg[data-s] .sg-page>*:nth-child(2){transition-delay:.18s}.sg[data-s] .sg-page>*:nth-child(3){transition-delay:.36s}.sg[data-s] .sg-page>*:nth-child(4){transition-delay:.54s}
+
+.sg-ai{display:flex;flex-direction:column;align-items:center}
+.sg-orbbox{width:100%;aspect-ratio:1;display:grid;place-items:center}
+.sg-orb{position:relative;width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:conic-gradient(#e2cff5,#c4ecf3,#f7f1da,#c8f0dd,#cfd6fa,#f3d3ea,#e2cff5);will-change:transform}
+.sg-orb::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 33% 26%,#fff 0,#fff0 44%),radial-gradient(circle,#fff9 0,#fff0 60%,#b9a2e680 98%)}
+.sg-orb::after{content:"";position:absolute;inset:0;border-radius:50%;background:#dfe7e4;opacity:0;transition:opacity .5s}.sg[data-s="1"] .sg-orb::after{opacity:.85}
+.sg-ai p{margin-top:14px;font-size:16px;font-weight:500;text-align:center}
+.sg-ai .sg-says{margin:0}.sg-ai .sg-says p{margin:14px 0 0;padding:0;background:none;color:var(--ink)}
+
+.sg-foot{width:100%;max-width:760px}
+.sg-verdict{display:grid;text-align:center;margin-bottom:20px}
+.sg-verdict p{grid-area:1/1;font-size:clamp(19px,1.8vw,25px);line-height:1.25;font-weight:600;letter-spacing:-.022em}
+.sg-scale{position:relative;height:6px;border-radius:3px;background:#0e20271a}
+.sg-zone{position:absolute;left:36%;width:28%;top:0;bottom:0;border-radius:3px;background:var(--accent);transform:scaleX(0);transition:transform .7s .1s var(--e)}.sg.won .sg-zone{transform:none}
+.sg-knob{position:absolute;top:50%;left:0;width:26px;height:26px;margin:-13px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 5px #f6faf8;will-change:transform}
+.sg-ends{display:grid;grid-template-columns:1fr auto 1fr;margin-top:18px;font-size:15px;color:var(--soft)}
+.sg-ends span{transition:color .3s}.sg-ends span:last-child{text-align:right}.sg[data-s="1"] .sg-ends span:nth-child(1),.sg[data-s="2"] .sg-ends span:nth-child(2),.sg[data-s="0"] .sg-ends span:nth-child(3){color:var(--ink);font-weight:500}
+
+@media(max-width:860px){
+ .sg-pin{padding:88px 20px 24px;gap:16px}
+ .sg-row{grid-template-columns:1fr 1fr;gap:14px;align-content:center}
+ .sg-she{justify-self:center;width:96px}.sg-ai{order:1}.sg-orbbox{width:96px}
+ .sg-she{display:flex;flex-direction:column;width:100%;align-items:center}.sg-she svg{width:96px}
+ .sg-says{margin-top:8px}.sg-says p{font-size:14px;padding:7px 12px}.sg-ai .sg-says p{margin-top:8px;font-size:14px}
+ .sg-doc{grid-column:1/-1;order:2;height:300px}.sg-page{padding:16px 18px;gap:9px;font-size:16px;line-height:1.42}.sg-ask{font-size:14.5px;padding:6px 12px}
+ .sg-key{gap:10px;font-size:13px}.sg-bar{padding:0 16px}.sg-name{display:none}.sg-bar{justify-content:flex-end}
+ .sg-ends{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.sg{height:auto}.sg-pin{position:relative}.sg *{transition:none!important;animation:none!important}}
+</style>
+
+<section class="sg" id="ai-balance" data-s="0" aria-label="Design decision">
+  <div class="sg-pin">
+    <div class="sg-head"><h2>How much should AI do?</h2><h2>Guidance over replacement</h2></div>
+    <div class="sg-row">
+      <div class="sg-she"><svg viewBox="0 0 300 300"><defs><clipPath id="sgClip"><path d="M-20-60h340v210h-30a140 140 0 0 1-280 0h-30z"/></clipPath></defs>
+      <circle cx="150" cy="150" r="140" fill="#12876a"/>
+      <g clip-path="url(#sgClip)"><path d="M36 310q2-74 78-80h72q76 6 78 80z" fill="#ffc94d"/>
+      <g class="sg-headg"><circle cx="150" cy="34" r="31" fill="#4a2621"/><path d="M80 196V122q0-62 70-62t70 62v74q-14 12-28 4H108q-14 8-28-4z" fill="#4a2621"/><path d="M128 190h44v46q-22 26-44 0z" fill="#dd9f78"/><path d="M98 116q0-34 34-34h36q34 0 34 34v46q0 54-52 54t-52-54z" fill="#f3bf98"/><circle cx="116" cy="172" r="11" fill="#ee8f7c" opacity=".55"/><circle cx="184" cy="172" r="11" fill="#ee8f7c" opacity=".55"/><g class="f f0"><path d="M114 124h20M166 116q10-5 20 3" stroke="#4a2621" stroke-width="6" fill="none" stroke-linecap="round"/></g><g class="f f1"><path d="M114 127l20-9M186 127l-20-9" stroke="#4a2621" stroke-width="6" fill="none" stroke-linecap="round"/></g><g class="f f2"><path d="M114 121q10-9 20-3M166 118q10-6 20 3" stroke="#4a2621" stroke-width="6" fill="none" stroke-linecap="round"/></g><g class="sg-eyes" fill="#0e2027"><ellipse cx="126" cy="146" rx="7.5" ry="7.5"/><ellipse cx="174" cy="146" rx="7.5" ry="7.5"/></g><path d="M150 150l-6 18h9" fill="none" stroke="#c98762" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g class="f f0"><path d="M138 192q12-5 24 1" stroke="#8c2f35" stroke-width="6" fill="none" stroke-linecap="round"/></g><g class="f f1"><path d="M134 194q8-9 17 0t17-1" stroke="#8c2f35" stroke-width="6" fill="none" stroke-linecap="round"/></g><g class="f f2"><path d="M131 184q19 25 38 0z" fill="#8c2f35"/><path d="M135 187h30l-3 5h-24z" fill="#fff"/></g><path d="M94 142V110q0-38 56-38t56 38v32q-8-26-26-38-34 12-60-4-20 14-26 42z" fill="#4a2621"/><path d="M129 58q21 9 42 0" stroke="#ffc94d" stroke-width="9" fill="none" stroke-linecap="round"/></g><path d="M108 230q42 44 84 0l10 10q-52 62-104 0z" fill="#f0ae1f"/><path d="M132 262v30M168 262v30" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M76 244l-8 60M224 244l8 60" stroke="#e2604a" stroke-width="20"/></g></svg>
+        <div class="sg-says"><p class="st st0">Wow. What does it mean?</p><p class="st st1">Stronger how?</p><p class="st st2">Oh. That’s why I did it.</p></div>
+      </div>
+      <div class="sg-doc">
+        <div class="sg-bar"><span class="sg-name">Checkout case study</span><span class="sg-key"><span>Her words</span><span class="ai">AI’s words</span></span></div>
+        <div class="sg-page st st0">
+          <p><mark>Cart abandonment was rising because shoppers were surprised by late fees.</mark></p>
+          <p><mark>I restructured the pricing layout within legacy constraints.</mark></p>
+          <p><mark>This reduced abandonment and delivered measurable business value.</mark></p>
+        </div>
+        <div class="sg-page st st1">
+          <p>I moved the order list to the top and polished the pricing layout.</p>
+          <p class="sg-ask sg-note">Make the story stronger.</p>
+          <div class="sg-gap"></div><div class="sg-gap" style="width:62%"></div>
+        </div>
+        <div class="sg-page st st2">
+          <p class="sg-ask">What was going wrong before you started?</p>
+          <p class="sg-ans">People left when fees showed up at the last step.</p>
+          <p class="sg-ask">What changed, and how do you know?</p>
+          <p class="sg-ans">Fees now show earlier. I still need to test it.</p>
+        </div>
+      </div>
+      <div class="sg-ai">
+        <div class="sg-orbbox"><div class="sg-orb" aria-hidden="true"></div></div>
+        <div class="sg-says"><p class="st st0">Writes it for her</p><p class="st st1">Leaves her to it</p><p class="st st2">Asks, then steps back</p></div>
+      </div>
     </div>
-    <p class="ai-q">How much should AI do?</p>
-    <div class="contrast">
-      <div class="no"><span class="contrast__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/></svg></span><h3>Do Everything</h3><p>The designer stops thinking. Little is left to learn.</p></div>
-      <div class="yes"><span class="contrast__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8"/><path d="M12 3v3"/><path d="M18 6a2 2 0 0 1 1.387.56l2.307 2.22a1 1 0 0 1 0 1.44l-2.307 2.22A2 2 0 0 1 18 13H6a2 2 0 0 1-1.387-.56l-2.306-2.22a1 1 0 0 1 0-1.44l2.306-2.22A2 2 0 0 1 6 6z"/></svg></span><h3>Guide the Designer</h3><p>SERA prompts, questions and coaches; the designer still does the work.</p></div>
-    </div>
-    <div class="principle">
-      <p class="big">Guidance over replacement.</p>
-      <p>One of the hardest decisions I faced was where AI should step back. If SERA solved every problem for the user, there would be very little learning left, so I designed it to guide thinking, not replace it.</p>
+    <div class="sg-foot">
+      <div class="sg-verdict"><p class="st st0">It’s polished, but she can’t explain it.</p><p class="st st1">It’s hers, but she’s stuck.</p><p class="st st2">It’s hers, and she can defend it.</p></div>
+      <div class="sg-scale" aria-hidden="true"><div class="sg-zone"></div><div class="sg-knob"></div></div>
+      <div class="sg-ends"><span>AI does nothing</span><span>SERA</span><span>AI does everything</span></div>
     </div>
   </div>
 </section>
+
+<script>
+{
+const root=document.getElementById('ai-balance'),pin=root.querySelector('.sg-pin'),knob=root.querySelector('.sg-knob'),orb=root.querySelector('.sg-orb'),scale=root.querySelector('.sg-scale');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// scroll 0..1 → how much AI: everything, then nothing, then the middle. It rests at each one so people can read.
+const KEYS=[[0,1],[.26,1],[.42,0],[.6,0],[.74,.5],[1,.5]];
+const amount=p=>{for(let i=1;i<KEYS.length;i++)if(p<=KEYS[i][0]){const [a,x]=KEYS[i-1],[b,y]=KEYS[i],k=(p-a)/(b-a);return x+(y-x)*k*k*(3-2*k)}return .5};
+let now=null,last=0,busy=false;
+function draw(p){
+  const a=amount(p),s=p<.34?0:p<.67?1:2;
+  if(root.dataset.s!=s)root.dataset.s=s;root.classList.toggle('won',s===2);
+  knob.style.transform=`translateX(${(a*scale.clientWidth).toFixed(1)}px)`;
+  orb.style.transform=`scale(${(.3+a*.7).toFixed(3)})`}
+const goal=()=>calm?1:Math.max(0,Math.min(1,-root.getBoundingClientRect().top/Math.max(1,root.offsetHeight-pin.offsetHeight)));
+function tick(n){const g=goal(),dt=Math.min(.05,Math.max(0,(n-last)/1000))||1/60;last=n;now+=(g-now)*(1-Math.exp(-dt/.12));if(Math.abs(g-now)<.0003)now=g;draw(now);if(now!==g)requestAnimationFrame(tick);else busy=false}
+addEventListener('scroll',()=>{if(busy||calm)return;busy=true;last=performance.now();requestAnimationFrame(tick)},{passive:true});
+new ResizeObserver(()=>draw(now=goal())).observe(pin);draw(now=goal());
+}
+</script>
+<!-- ============ SERA DECISION: END ============ -->
 
 <!-- 12 AI INTEGRATION + 13 WHAT WORKED -->
 <section id="ai-integration">
@@ -2831,7 +2955,6 @@ if(document.fonts)document.fonts.ready.then(layout);tick();
     var sel = [
       '#hook .hook-eyebrow', '#hook .hook-statement', '#hook .hook-support',
       '#journey .ia-head > *', '#journey .ia-map',
-      '#ai-balance .section-head', '#ai-balance .ai-q', '#ai-balance .contrast', '#ai-balance .principle > *',
       '#ai-integration .worked-card', '#worked .worked-card', '#worked .pq', '#future .worked-card',
       '#ending .final-word', '#ending .final-statement', '#ending .footer-credit'
     ];
