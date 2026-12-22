@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SERA intro prototype</title>
+<meta name="claude:search" content="An interactive opening for a UX case study about SERA, an AI career companion for designers. It opens on the product interface, then a hard question knocks the screens away, its letters spiral into the blinking cursor, and a liquid pearl orb is born. The visitor answers three rounds of why and gets a stronger answer back. Pale mint, large Inter type. Also a hero section, landing intro or portfolio opener.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>html,body{margin:0;background:#e4f9f2}</style>
+</head><body>
+
+<!-- ============ SERA INTRO: START (copy from here to END) ============
+     Everything is scoped to .sx, so it won't affect the rest of the page. -->
+<style>
+.sx{--ink:#0e2027;--soft:#466059;--accent:#0f7d5e;color-scheme:light;position:relative;display:grid;min-height:max(100vh,660px);min-height:max(100svh,660px);overflow:hidden;isolation:isolate;background:#e4f9f2;color:var(--ink);font:400 17px/1.5 Inter,-apple-system,sans-serif}
+.sx *{box-sizing:border-box;min-width:0}
+.sx h1,.sx h2,.sx p{margin:0;text-wrap:balance;font-family:inherit}
+.sx button{font:inherit;color:inherit;cursor:pointer}
+.sx button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.sx canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.sx-scene{grid-area:1/1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:92px max(5vw,20px) 88px;opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s}
+.sx[data-step=hero] .sx-hero,.sx[data-step=doubt] .sx-doubt,.sx[data-step=ask] .sx-ask,.sx[data-step=result] .sx-result,.sx[data-step=end] .sx-end{opacity:1;visibility:visible}
+.sx-slot{flex:1 1 0;align-self:stretch;min-height:120px}
+.sx-w{display:inline-block;white-space:nowrap}
+.sx-l{display:inline-block;will-change:transform}
+
+/* opening: the product */
+.sx .sx-hero{gap:12px;padding-bottom:0;transition:opacity .3s,visibility .3s}
+.sx-hero h1{font-size:clamp(32px,4.9vw,66px);line-height:1.04;font-weight:600;letter-spacing:-.042em;max-width:15em}
+.sx-hero>p{font-size:clamp(16px,1.5vw,19px);color:var(--soft);max-width:34em}
+.sx-deck{--rx:0deg;--ry:0deg;flex:1 1 0;align-self:stretch;position:relative;min-height:300px;perspective:1700px}
+.sx-tilt{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.sx-dev{--w:min(84vw,1000px,(max(100vh,660px) - 350px)*1.6);position:absolute;left:50%;top:47%;width:var(--w);margin-left:calc(var(--w)/-2);margin-top:calc(var(--w)*-.3125);transform:translate3d(calc(var(--w)*var(--tx)),calc(var(--w)*var(--ty)),var(--tz)) rotateY(var(--r)) rotateZ(var(--rz,0deg))}
+.sx-dev>div{position:relative;border-radius:14px;box-shadow:0 26px 60px -18px #0e202747,0 0 0 1px #0e20271a}
+.sx-dev.main>div{border:clamp(5px,.75vw,11px) solid #17262d;border-radius:clamp(12px,1.5vw,22px);background:#17262d}
+.sx-dev.main>div::after{content:"";position:absolute;left:-9%;right:-9%;top:calc(100% + clamp(5px,.75vw,11px));height:clamp(8px,1.1vw,16px);border-radius:2px 2px 16px 16px;background:linear-gradient(#e9eff0,#aebcc0)}
+.sx-scr{container-type:inline-size;position:relative;aspect-ratio:1.6;overflow:hidden;border-radius:inherit;background:linear-gradient(135deg,#f4fdf4,#e9f7f3 45%,#e4effc);text-align:left;color:#14202e}
+.main .sx-scr{border-radius:clamp(6px,.8vw,11px)}
+.sx-scr>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sx-ui{position:absolute;inset:0;font-size:1.15cqw;line-height:1.4}
+.sx-ui b{font-weight:600}
+.u-side{position:absolute;inset:0 auto 0 0;width:4.9cqw;background:#ffffff80;border-right:1px solid #0e20270f;display:flex;flex-direction:column;align-items:center;gap:2.4cqw;padding-top:1.7cqw}
+.u-side i{width:1.2cqw;height:1.2cqw;border-radius:.3cqw;background:#48556a}.u-side i:first-child{width:2.8cqw;height:2.8cqw;border-radius:50%;background:#4fb593}
+.u-orb{position:absolute;left:47.6%;top:11%;width:9.8cqw;height:9.8cqw;border-radius:50%;background:radial-gradient(circle at 32% 26%,#fff,#fff0 45%),radial-gradient(circle at 50% 50%,#fff9 0,#fff0 60%,#cdb7ea99 95%),conic-gradient(#e6d7f6,#d5effa,#f6f3dc,#d8f3e6,#e6d7f6)}
+.u-hi{position:absolute;left:4.9cqw;right:0;top:30%;text-align:center;font-weight:600;font-size:1.9cqw;line-height:1.34}
+.u-cards{position:absolute;left:7.1cqw;right:2.2cqw;top:47.7%;height:20cqw;display:grid;grid-template-columns:repeat(4,1fr);gap:1.3cqw}
+.u-cards div{background:#fff;border-radius:1.5cqw;padding:1.6cqw;font-size:.98cqw;color:#3d4a59;display:flex;flex-direction:column;box-shadow:0 .6cqw 1.6cqw #0e20270f}
+.u-cards b{font-size:1.14cqw;color:#14202e;margin-bottom:.7cqw}
+.u-cards span{margin-top:auto;display:flex;flex-wrap:wrap;gap:.7cqw;justify-content:center}
+.u-cards em,.u-tag{font-style:normal;font-size:.82cqw;color:#1d5a3c;background:#effbf3;border:1px solid #d6f0df;border-radius:2cqw;padding:.45cqw 1cqw;white-space:nowrap}
+.u-in{position:absolute;left:17.9cqw;right:12.9cqw;bottom:2.8cqw;height:4.2cqw;border-radius:2.1cqw;background:#fff;display:flex;align-items:center;padding:0 1.4cqw 0 2cqw;color:#8792a0;font-size:.98cqw}
+.u-in::after{content:"";margin-left:auto;width:2.6cqw;height:2.6cqw;border-radius:50%;background:#4fb585}
+.u-top{height:4.7cqw;border-bottom:1px solid #0e202712;background:#ffffff8c;display:flex;align-items:center;gap:1cqw;padding:0 2cqw;font-weight:600;font-size:1.35cqw}
+.u-top i{width:2.3cqw;height:2.3cqw;border-radius:.6cqw;background:var(--c)}
+.u-chat{position:absolute;left:0;top:4.7cqw;bottom:0;width:27cqw;border-right:1px solid #0e202712;background:#ffffff80;padding:1.6cqw;display:flex;flex-direction:column;gap:1.3cqw;font-size:1.12cqw}
+.u-chat p{margin:0;padding:.9cqw 1.2cqw;border-radius:1cqw;background:#f0eefb;max-width:88%;align-self:flex-start;text-wrap:wrap}.u-chat p.me{align-self:flex-end;background:#e1eefb}
+.u-body{position:absolute;left:29.5cqw;right:2.4cqw;top:7.2cqw}
+.u-body>b{display:block;font-size:1.6cqw;padding-bottom:1.3cqw;border-bottom:1px solid #0e202712;margin-bottom:2cqw}
+.u-box{background:#fff;border-radius:1.2cqw;padding:1.8cqw;box-shadow:0 .5cqw 1.6cqw #0e202712}
+.u-row{display:grid;grid-template-columns:1fr 1fr;gap:1.6cqw;padding:1.15cqw .4cqw;border-top:1px solid #0e20270f}.u-row b{font-weight:600}
+.u-opt{padding:1.05cqw 1.2cqw;border:1px solid #0e202714;border-radius:.5cqw;margin-top:1.1cqw;background:#fafbfc}.u-opt.on{border-color:#58c9a2;background:#e5f9f0}
+.u-wave{display:flex;justify-content:center;align-items:center;gap:.6cqw;height:6cqw;margin:1cqw 0}.u-wave i{width:.5cqw;border-radius:1cqw;background:#4aa8dd;height:40%;animation:sx-wave .9s ease-in-out infinite alternate}
+@keyframes sx-wave{to{height:90%}}
+.sx-ping{position:absolute;z-index:3;left:50%;bottom:26px;translate:-50% 0;display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 24px 10px 12px;border:0;border-radius:28px;background:var(--ink);color:#fff!important;font-weight:500;white-space:nowrap;box-shadow:0 18px 40px -12px #0e202780}
+.sx-ping i{width:36px;height:36px;border-radius:50%;background:#e4f9f2;color:var(--ink);font-style:normal;font-weight:600;display:grid;place-items:center}
+.sx-ping[hidden]{display:none}
+
+.sx .sx-doubt{align-items:flex-start;text-align:left;justify-content:center;width:100%;max-width:1240px;margin:auto;gap:clamp(22px,4vh,42px)}
+.sx-doubt small{font-size:16px;color:var(--soft);transition:opacity .4s}
+.sx-doubt h2{font-size:clamp(56px,10.6vw,156px);line-height:.98;font-weight:600;letter-spacing:-.045em}
+.sx-try{font-size:clamp(21px,2.7vw,36px);line-height:1.3;color:var(--accent);min-height:2.7em;letter-spacing:-.02em}
+.sx-caret{display:inline-block;width:.1em;height:1.05em;margin-left:.08em;vertical-align:-.16em;background:currentColor;animation:sx-blink 1s steps(1) infinite}
+.sx.eat .sx-caret,.sx.eat small{opacity:0;animation:none}
+@keyframes sx-blink{50%{opacity:0}}
+
+.sx-ask{gap:24px}
+.sx-ask h2{font-size:clamp(28px,4.2vw,54px);line-height:1.08;font-weight:600;letter-spacing:-.035em;max-width:18em;outline:0}
+.sx-ask>p{color:var(--soft)}
+.sx-picks{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.sx-picks button,.sx-go{min-height:54px;padding:12px 26px;border:0;border-radius:27px;background:#fff;font-weight:500;transition:background .2s,color .2s}
+.sx-picks button:hover,.sx-go{background:var(--ink);color:#fff!important}
+
+.sx-result{gap:18px}
+.sx-result .was{font-size:clamp(18px,2vw,24px);color:var(--soft)}
+.sx-result .now{font-size:clamp(27px,3.9vw,50px);line-height:1.12;font-weight:600;letter-spacing:-.035em;max-width:20em;min-height:2.3em}
+.sx-go{margin-top:10px}
+
+.sx .sx-end{justify-content:center;gap:26px}
+.sx-end h2{font-size:clamp(36px,6.2vw,84px);line-height:1.03;font-weight:600;letter-spacing:-.045em;max-width:13em}
+.sx-end h2>span{display:block}
+.sx-end>p{font-size:clamp(17px,1.6vw,20px);max-width:36em}
+.sx dl{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 44px;margin:76px 0 0}
+.sx dt{font-size:14px;color:var(--soft)}.sx dd{margin:0;font-weight:500}
+.sx-end>p,.sx dl{transition:opacity .7s .7s}.sx:not([data-step=end]) .sx-end>*{opacity:0}
+
+.sx-ctl{position:absolute;z-index:2;bottom:22px;right:max(5vw,20px);display:flex;gap:8px}
+.sx-ctl button{min-height:44px;padding:8px 18px;border:1px solid #0e202733;border-radius:22px;background:#ffffffb3}
+@media(max-width:560px){.sx-picks{flex-direction:column;align-self:stretch}.sx-scene{padding-top:80px}.sx dl{gap:12px 28px}.sx-ask{gap:18px}.sx-dev{--w:86vw;top:55%}.sx-ping{bottom:84px}
+ .sx-dev.a{--tx:-.16!important;--ty:-.47!important}.sx-dev.b{--tx:.2!important;--ty:.62!important}.sx-dev.c,.sx-dev.d{display:none}}
+@media(prefers-reduced-motion:reduce){.sx *{animation:none!important;transition:none!important}}
+</style>
+
+<section class="sx" id="seraIntro" data-step="hero" aria-label="SERA introduction">
+  <canvas aria-hidden="true"></canvas>
+
+  <div class="sx-scene sx-hero" data-s="hero">
+    <h1>SERA, an AI career companion for designers</h1>
+    <p>Portfolio feedback, interview practice, career planning and an aptitude test, all in one place.</p>
+    <div class="sx-deck" aria-hidden="true"><div class="sx-tilt"></div></div>
+    <button class="sx-ping" type="button" hidden><i>?</i>Wait, one question…</button>
+  </div>
+
+  <div class="sx-scene sx-doubt" data-s="doubt">
+    <small>A question from my mock jury</small>
+    <h2 class="sx-big" data-split>Why not just use ChatGPT?</h2>
+    <p class="sx-try"><span data-typed></span><i class="sx-caret"></i></p>
+  </div>
+
+  <div class="sx-scene sx-ask" data-s="ask">
+    <div class="sx-slot"></div>
+    <p data-hint></p>
+    <h2 data-q tabindex="-1" aria-live="polite"></h2>
+    <div class="sx-picks"></div>
+  </div>
+
+  <div class="sx-scene sx-result" data-s="result">
+    <div class="sx-slot"></div>
+    <p class="was" data-was></p>
+    <p class="now" data-now aria-live="polite"></p>
+    <button class="sx-go" type="button">That's what SERA does</button>
+  </div>
+
+  <div class="sx-scene sx-end" data-s="end">
+    <h2><span data-split>AI can give you an answer.</span><span data-split>SERA makes sure you have one.</span></h2>
+    <p>An AI career companion that questions designers the way a good mentor would, so they can explain their work when it counts.</p>
+    <dl><div><dt>My role</dt><dd>Research to UI</dd></div><div><dt>Team</dt><dd>3 members</dd></div><div><dt>Focus</dt><dd>Career growth for designers</dd></div></dl>
+  </div>
+
+  <div class="sx-ctl"><button type="button" data-replay>Replay</button><button type="button" data-skip>Skip intro</button></div>
+</section>
+
+<script>
+{
+/* ---------- EDIT THE WORDS HERE ---------- */
+const TRIES=["Because it's more personal.","Because it has four workspaces.","Because it's made for designers."];
+const GIVE_UP="I didn't have a good answer.";
+const FIRST="Think of the last thing you designed. Why did you do it that way?";
+const WHY=[ // [their answer, SERA's next question, how the final sentence starts]
+  ["It looked cleaner","Cleaner for whom?","I simplified the screen"],
+  ["Users were confused","Which users, exactly?","I redesigned the flow"],
+  ["Someone asked me to","Who were they worried about?","I changed the design"]];
+const WHO=["New users","People in a hurry","Honestly, just me"];
+const KNOW=["I watched them get stuck","They told me","I was guessing"];
+const CHECK=["Watch someone use it","Ask a few users","Test two versions"];
+const sentence=(what,who,how)=>{
+  const w=WHO[who].toLowerCase();
+  if(who===2)return `${what} because I preferred it. Next, I'll ${CHECK[how].toLowerCase()} to see if it works.`;
+  return [`${what} because I watched ${w} get stuck.`,`${what} because ${w} told me they were stuck.`,`${what} because I think ${w} get stuck. Next, I'll test that.`][how];
+};
+/* ----------------------------------------- */
+
+const root=document.getElementById('seraIntro'),$=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const real=ms=>new Promise(r=>setTimeout(r,ms)),wait=ms=>real(calm?0:ms);
+let run=0,round=0,ans=[];
+
+// split headings into letters, keeping them readable for screen readers
+$$('[data-split]').forEach(h=>{const t=h.textContent;h.innerHTML=`<span aria-hidden="true">${t.split(' ').map(w=>`<span class="sx-w">${[...w].map(c=>`<span class="sx-l">${c}</span>`).join('')}</span>`).join(' ')}</span>`;
+  const r=document.createElement('span');r.textContent=t;r.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)';h.append(r)});
+const qLetters=$$('.sx-doubt .sx-l'),aLetters=$$('.sx-end .sx-l');
+
+/* ---------- the liquid orb ---------- */
+const cv=$('canvas'),gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false});
+const o={x:0,y:0,r:0,vx:0,vy:0,vr:0,tx:0,ty:0,tr:0,w:1,kick:0,lx:-.3,ly:.35,hue:0,thue:0},ptr={x:-1e4,y:-1e4};
+let U={},ctx2=null;
+if(gl){
+  const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x},p=gl.createProgram();
+  gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+  gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`precision highp float;
+uniform vec2 c,look,sq;uniform float r,t,w,hue,px,glow;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){return n(p)*.6+n(p*2.1+7.)*.3+n(p*4.3+3.)*.1;}
+void main(){
+  vec2 p=(gl_FragCoord.xy-c)/r;
+  float l=length(sq);if(l>.001){vec2 d=sq/l;float a=dot(p,d);p+=d*a*(1./(1.+l)-1.);p-=(p-d*dot(p,d))*-l*.5;}
+  vec2 dir=normalize(p+1e-5);
+  float e=1.+w*(n(dir*1.5+t*.55+9.)-.5)+w*.45*(n(dir*3.2-t*.8+30.)-.5);
+  float d=length(p)/e,aa=clamp((1.-d)*r/(1.6*px)+.5,0.,1.);
+  if(aa<=0.){gl_FragColor=vec4(0.);return;}
+  float z=sqrt(max(0.,1.-min(d,1.)*min(d,1.)));
+  vec2 q=p*1.15;q+=1.1*vec2(fbm(q+t*.13),fbm(q+5.2-t*.11));
+  float f=fbm(q*1.2+t*.08);
+  vec3 col=.9+.095*cos(6.283*(f*1.5+d*.28+hue+vec3(.0,.36,.62)));
+  col=mix(col,vec3(1.),(.3+.45*glow)*smoothstep(.95,.0,length(p-look)));
+  col=mix(col,vec3(.76,.68,.93),.6*pow(1.-z,2.4));
+  col+=.3*glow*smoothstep(.3,.0,length(p-look*1.35));
+  gl_FragColor=vec4(min(col,1.)*aa,aa);
+}`));
+  gl.linkProgram(p);gl.useProgram(p);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);gl.useProgram(p);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  for(const k of['c','look','sq','r','t','w','hue','px','glow'])U[k]=gl.getUniformLocation(p,k);
+}else ctx2=cv.getContext('2d');
+
+let W=1,H=1,D=1;
+function size(){W=root.clientWidth;H=root.clientHeight;D=Math.min(devicePixelRatio||1,W>1500?1.25:1.75);cv.width=W*D;cv.height=H*D;if(gl)gl.viewport(0,0,cv.width,cv.height)}
+let last=0,seen=true;
+function frame(now){
+  requestAnimationFrame(frame);if(!seen||document.hidden){last=now;return}
+  let dt=Math.min(.05,(now-last)/1000||.016);last=now;
+  if(calm){o.x=o.tx;o.y=o.ty;o.r=o.tr}
+  else for(let s=0;s<4;s++){const k=dt/4;   // springs give the jelly overshoot
+    o.vx+=((o.tx-o.x)*46-o.vx*9)*k;o.vy+=((o.ty-o.y)*46-o.vy*9)*k;o.vr+=((o.tr-o.r)*70-o.vr*9.5)*k;
+    o.x+=o.vx*k;o.y+=o.vy*k;o.r+=o.vr*k}
+  o.kick*=Math.exp(-dt*2.6);o.hue+=(o.thue-o.hue)*dt*2;
+  const far=ptr.x<-999,ax=far?-.3:Math.max(-.42,Math.min(.42,(ptr.x-o.x)/W)),ay=far?.35:Math.max(-.42,Math.min(.42,(o.y-ptr.y)/H));
+  o.lx+=(ax-o.lx)*dt*5;o.ly+=(ay-o.ly)*dt*5;
+  const r=Math.max(o.r,0),big=Math.min(1,170/Math.max(r,1));
+  if(gl){gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+    if(r>.5){gl.uniform2f(U.c,o.x*D,(H-o.y)*D);gl.uniform1f(U.r,r*D);gl.uniform1f(U.px,1);
+      gl.uniform1f(U.t,calm?3:now/1000%1000);gl.uniform1f(U.w,(.13+o.kick*.5)*big*big);gl.uniform1f(U.hue,o.hue);gl.uniform1f(U.glow,big*big);gl.uniform2f(U.look,o.lx,o.ly);
+      const m=Math.min(.32,Math.hypot(o.vx,o.vy)/5200)*big,v=Math.hypot(o.vx,o.vy)||1;gl.uniform2f(U.sq,o.vx/v*m,-o.vy/v*m);
+      gl.drawArrays(gl.TRIANGLES,0,3)}
+  }else if(ctx2){ctx2.setTransform(D,0,0,D,0,0);ctx2.clearRect(0,0,W,H);if(r>.5){const g=ctx2.createRadialGradient(o.x-r*.3,o.y-r*.35,0,o.x,o.y,r);g.addColorStop(0,'#fff');g.addColorStop(.6,'#d3eef3');g.addColorStop(1,'#dcccf3');ctx2.fillStyle=g;ctx2.beginPath();ctx2.arc(o.x,o.y,r,0,7);ctx2.fill()}}
+}
+
+/* ---------- the product screens ----------
+   Drawn in code. If your real screenshot exists at the path below, it is shown instead. */
+const SHOTS='sera_assets/product/';
+const app=(c,name,chat,title,body)=>`<div class="sx-ui"><div class="u-top" style="--c:${c}"><i></i>${name}</div><div class="u-chat">${chat.map(t=>t[0]==='>'?`<p class="me">${t.slice(1)}</p>`:`<p>${t}</p>`).join('')}</div><div class="u-body"><b>${title}</b>${body}</div></div>`;
+const card=(t,d,k)=>`<div><b>${t}</b>${d}<span>${k.map(x=>`<em>${x}</em>`).join('')}</span></div>`;
+const SCREENS=[ // class, x, y, depth, turn, screenshot, drawing
+ ['c',-1.2,.05,'-420px','34deg','cg-app-gap.webp',app('#4fb593','Career Growth',['Let\'s evaluate the gap between you today and a Senior Designer.','>Show the Promotion Gap','To bridge this, focus on one growth opportunity.'],'The Promotion Gap',`<div class="u-box"><div class="u-row" style="border:0"><b>You today</b><b>Senior designers</b></div>${[['Designing assigned layouts','Owning the core product metric'],['Receiving feature specs','Influencing the roadmap'],['Presenting mockups','Presenting trade-offs']].map(x=>`<div class="u-row"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div>`)],
+ ['d',1.2,.05,'-420px','-34deg','at-app-question.webp',app('#4fb593','Career aptitude test',['Earlier we explored your portfolio. This will help me understand your working style.','>Which assessment are we taking?'],'Question 8 of 13',`<div class="u-box"><b style="font-size:1.5cqw">You are managing multiple priorities with limited time. What is your approach?</b>${['Focus on high-impact tasks first','Try to balance everything equally','Re-negotiate scope or timelines','Extend your working time'].map((x,i)=>`<div class="u-opt${i?'':' on'}">${x}</div>`).join('')}</div>`)],
+ ['a',-.72,-.02,'-210px','24deg','ps-app-input.webp',app('#5b6fe0','Portfolio Synthesis',['Awesome! Please paste your portfolio link below.','>Here is my portfolio link','Your visual hierarchy is clean, but the storytelling is a bit weak.'],'Portfolio Diagnostics',`<div style="display:grid;grid-template-columns:1fr 1.7fr;gap:1.6cqw;align-items:start"><div class="u-box" style="text-align:center">Portfolio health<b style="display:block;font-size:4cqw;line-height:1.3">72%</b><span class="u-tag" style="color:#b93a3a;background:#fdecec;border-color:#f8d0d0">Needs better storytelling</span></div><div>${[['Strong visual hierarchy','Clear vertical rhythm on screens.'],['Clean interface layouts','Gives assets space to breathe.'],['Jumps directly to final mockups','Hiring managers want to see your process.']].map(x=>`<div class="u-box" style="padding:1.2cqw 1.5cqw;margin-bottom:1.1cqw"><b>${x[0]}</b><br>${x[1]}</div>`).join('')}</div></div>`)],
+ ['b',.72,-.02,'-210px','-24deg','iv-app-practice.webp',app('#3d8fe0','Interview Prep',['Ready to start a live practice round for this stage?','>Start Live Practice','Hi, thanks for taking the time to chat today. Could you tell me about your background?'],'Live Interview Simulation',`<div class="u-box" style="width:62%;margin:2cqw auto 0;text-align:center;padding:3cqw"><b style="font-size:1.5cqw">Design Hiring Manager Mode</b><br>The coach is evaluating your live responses.<div class="u-wave">${Array.from({length:9},(_,i)=>`<i style="animation-delay:-${i*.23}s"></i>`).join('')}</div>Timer: 01:24</div>`)],
+ ['main',0,0,'0px','0deg','sera-home.webp',`<div class="sx-ui"><div class="u-side"><i></i><i></i><i></i><i></i></div><div class="u-orb"></div><div class="u-hi">Hello, I am Sera.<br>I\u2019m here to help you excel in your design career.<br>Let's begin.</div><div class="u-cards">${card('Portfolio Synthesis','Transform your portfolio by refining existing projects and building the ones that truly showcase your potential.',['Start Journey','Identify Gaps','Build Project'])}${card('Interview Prep','Practice how you present, think, and respond.',['Mock interview','Questions','Storytelling'])}${card('Career Growth','Map your trajectory, identify gaps, and build a roadmap to senior roles.',['Assess gaps','Growth plan','Target skills'])}${card('Career aptitude test','Evaluate your decision-making style, core design strengths, and cognitive gaps.',['Start test','Growth advice'])}</div><div class="u-in">Type your response or upload your portfolio...</div></div>`]];
+$('.sx-tilt').innerHTML=SCREENS.map(([c,x,y,z,t,,ui])=>`<div class="sx-dev ${c}" style="--tx:${x};--ty:${y};--tz:${z};--r:${t}"><div><div class="sx-scr">${ui}</div></div></div>`).join('');
+const devs=$$('.sx-dev>div');
+SCREENS.forEach((sc,i)=>{const im=new Image();im.alt='';im.onload=()=>devs[i].querySelector('.sx-scr').append(im);im.src=SHOTS+sc[5]});
+
+// screens fan out from behind the laptop
+function open_(){if(calm)return;const b=mid($('.sx-dev.main'));
+  devs.forEach((d,i)=>{const m=i===4,[x]=mid(d);
+    d.animate(m?[{transform:'translateY(70vh) scale(.9)'},{transform:'none'}]:[{transform:`translateX(${(b[0]-x)*1.2}px) scale(.8)`,opacity:0},{opacity:1,offset:.4},{transform:'none',opacity:1}],{duration:m?1100:1200,delay:m?100:900+(i<2?170:0),easing:'cubic-bezier(.16,.9,.2,1)',fill:'backwards'})});
+  [$('.sx-hero h1'),$('.sx-hero>p')].forEach((e,i)=>e.animate([{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'none'}],{duration:800,delay:150+i*120,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}))}
+// the question lands and knocks every screen out of the way
+async function crash(){if(calm)return;
+  [$('.sx-hero h1'),$('.sx-hero>p'),$('.sx-ping')].forEach(e=>e.animate([{opacity:1},{opacity:0}],{duration:220,fill:'forwards'}));
+  const a=devs.map((d,i)=>{const side=[-1,1,-1,1,.25][i];
+    return d.animate([{transform:'none',easing:'cubic-bezier(.2,.8,.4,1)'},{transform:`translate(${side*26}px,-46px) rotate(${side*5}deg)`,offset:.24,easing:'cubic-bezier(.6,0,.95,.55)'},{transform:`translate(${side*340}px,130vh) rotate(${side*58}deg)`}],{duration:1050,delay:[90,120,40,60,0][i],fill:'both'}).finished});
+  await Promise.all(a).catch(()=>{})}
+function slam(){if(calm)return;qLetters.forEach((l,i)=>l.animate([{transform:`translateY(-60vh) rotate(${Math.random()*70-35}deg) scale(1.5)`,opacity:0},{opacity:1,offset:.35},{transform:'translateY(9px) scaleY(.86)',offset:.72},{transform:'none',opacity:1}],{duration:620,delay:i*26,easing:'cubic-bezier(.5,0,.6,1)',fill:'backwards'}))}
+
+/* ---------- movement ---------- */
+const mid=el=>{const a=el.getBoundingClientRect(),b=root.getBoundingClientRect();return[a.left+a.width/2-b.left,a.top+a.height/2-b.top]};
+const jump=(x,y,r)=>{Object.assign(o,{x,y,r,tx:x,ty:y,tr:r,vx:0,vy:0,vr:0})};
+function place(){
+  const s=root.dataset.step;
+  if(s==='ask'||s==='result'){const el=$(`[data-s=${s}] .sx-slot`),[x,y]=mid(el);o.tx=x;o.ty=y;o.tr=Math.min(el.clientHeight*.42,W*.3,105+round*16)}
+  if(s==='end'){const R=Math.max(W,900)*.62;o.tx=W/2;o.tr=R;o.ty=$('dl').getBoundingClientRect().top-root.getBoundingClientRect().top-56+R}
+}
+function show(step){root.dataset.step=step;$$('.sx-scene').forEach(s=>s.inert=s.dataset.s!==step);$('[data-skip]').hidden=step==='end';place()}
+const clearFx=()=>root.getAnimations({subtree:true}).forEach(a=>a instanceof CSSTransition||a instanceof CSSAnimation||a.cancel());
+
+// the orb swallows every letter of the question
+async function eat(me){
+  const [cx,cy]=mid($('.sx-caret'));jump(cx,cy,3);root.classList.add('eat');$('[data-typed]').textContent='';
+  o.tx=W/2;o.ty=H/2;o.tr=34;await real(420);if(me!==run)return;
+  let got=0;
+  await Promise.all(qLetters.map((l,i)=>{
+    const [x,y]=mid(l),dx=W/2-x,dy=H/2-y,sw=.55+Math.random()*.4,dist=Math.hypot(dx,dy);l.style.transform='';
+    return l.animate([{transform:'none',opacity:1},
+      {transform:`translate(${-dx*.06}px,${-dy*.06}px) rotate(${Math.random()*30-15}deg)`,offset:.18},
+      {transform:`translate(${dx*.5-dy*sw}px,${dy*.5+dx*sw}px) rotate(${160+Math.random()*120}deg) scale(.7)`,offset:.62,opacity:1},
+      {transform:`translate(${dx}px,${dy}px) rotate(520deg) scale(.08)`,opacity:.6}],
+      {duration:1050+Math.random()*250,delay:dist*.75+Math.random()*260,easing:'cubic-bezier(.5,0,.75,.4)',fill:'both'}).finished
+      .then(()=>{l.style.opacity=0;if(me===run){got++;o.tr=34+got*104/qLetters.length;o.kick=Math.min(.6,o.kick+.09);o.thue+=.006}}).catch(()=>{})}));
+}
+// the headline comes back out of the orb
+function spit(){
+  if(calm)return;const x0=W/2,y0=H*.62;
+  aLetters.forEach((l,i)=>{const [x,y]=mid(l),dx=x0-x,dy=y0-y;
+    l.animate([{transform:`translate(${dx}px,${dy}px) rotate(${Math.random()*360-180}deg) scale(.05)`,opacity:0},
+      {transform:`translate(${dx*.35+(Math.random()-.5)*260}px,${dy*.2-70}px) rotate(${Math.random()*80-40}deg) scale(1.25)`,opacity:1,offset:.5},
+      {transform:'none',opacity:1}],{duration:1150,delay:260+i*13,easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards'})});
+}
+function finish(){run++;clearFx();round=3;if(!o.r)jump(W/2,H/2,20);
+  if(!calm){o.tx=W/2;o.ty=H/2;o.vr=Math.hypot(W,H)*5}
+  o.thue+=.25;show('end');spit()}
+
+/* ---------- the conversation ---------- */
+async function type(el,t,me,ms){for(let i=1;i<=t.length;i++){if(me!==run)return;el.textContent=t.slice(0,i);await wait(ms)}}
+function ask(q,opts,hint){
+  $('[data-hint]').textContent=hint;$('[data-q]').textContent=q;
+  $('.sx-picks').innerHTML=opts.map((t,i)=>`<button type="button" data-i="${i}">${t}</button>`).join('');
+  show('ask');
+  if(!calm)[$('[data-q]'),...$$('.sx-picks button')].forEach((e,i)=>e.animate([{opacity:0,transform:'translateY(26px)'},{opacity:1,transform:'none'}],{duration:600,delay:120+i*70,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));
+}
+let busy=false;
+$('.sx-picks').onclick=async e=>{
+  const b=e.target.closest('button');if(!b||busy)return;busy=true;const me=run,i=+b.dataset.i;
+  ans[round]=i;
+  if(!calm){const [x,y]=mid(b);$$('.sx-picks button').forEach(z=>z!==b&&z.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'}));
+    await b.animate([{transform:'none'},{transform:`translate(${(o.x-x)*.3}px,${(o.y-y)*.35}px) scale(1.06)`,offset:.4},{transform:`translate(${o.x-x}px,${o.y-y}px) scale(.05)`}],{duration:560,easing:'cubic-bezier(.5,0,.8,.5)',fill:'forwards'}).finished.catch(()=>{})}
+  busy=false;if(me!==run)return;
+  o.kick=.75;o.vr+=420;o.thue+=.16;round++;
+  if(round===1)ask(WHY[i][1],WHO,'Okay.');
+  else if(round===2)i===2?ask("How could you check it works for anyone else?",CHECK,'Points for honesty.'):ask('And how do you know?',KNOW,'Getting closer.');
+  else{$('[data-was]').textContent=`You started with “${WHY[ans[0]][0]}.”`;$('[data-now]').textContent='';show('result');await wait(500);
+    type($('[data-now]'),sentence(WHY[ans[0]][2],ans[1],ans[2]),me,24);return}
+  $('[data-q]').focus({preventScroll:true});
+};
+$('.sx-go').onclick=finish;$('[data-skip]').onclick=finish;$('[data-replay]').onclick=()=>play();
+
+async function play(){
+  const me=++run,T=$('[data-typed]');busy=false;round=0;ans=[];clearFx();root.classList.remove('eat');
+  qLetters.forEach(l=>{l.style.opacity='';l.style.transform=''});jump(W/2,H/2,0);o.hue=o.thue=0;T.textContent='';$('.sx-ping').hidden=true;show('hero');open_();
+  const go=new Promise(f=>$('.sx-ping').onclick=f);
+  await Promise.race([go,real(calm?3000:4700)]);if(me!==run)return;
+  $('.sx-ping').hidden=false;if(!calm)$('.sx-ping').animate([{transform:'translateY(120px)'},{transform:'none'}],{duration:650,easing:'cubic-bezier(.2,1.4,.4,1)'});
+  await Promise.race([go,real(3000)]);if(me!==run)return;
+  await crash();if(me!==run)return;
+  clearFx();show('doubt');slam();
+  if(calm){T.textContent=GIVE_UP;await real(4000);if(me!==run)return;ask(FIRST,WHY.map(w=>w[0]),'Now you try.');return}
+  await wait(1300);
+  for(const t of TRIES){await type(T,t,me,28);await wait(400);
+    while(T.textContent&&me===run){T.textContent=T.textContent.slice(0,-2);await wait(13)}await wait(150);if(me!==run)return}
+  await type(T,GIVE_UP,me,45);await wait(1200);if(me!==run)return;
+  await eat(me);if(me!==run)return;
+  o.kick=1;o.vr+=500;await wait(380);if(me!==run)return;
+  ask(FIRST,WHY.map(w=>w[0]),'Now you try.');
+}
+
+/* ---------- pointer: letters lean away, the orb looks at you, poke it ---------- */
+root.addEventListener('pointermove',e=>{const b=root.getBoundingClientRect();ptr.x=e.clientX-b.left;ptr.y=e.clientY-b.top;
+  if(!calm&&e.pointerType!=='touch'&&root.dataset.step==='hero'){const d=$('.sx-deck').style;d.setProperty('--ry',(ptr.x/W-.5)*9+'deg');d.setProperty('--rx',(.5-ptr.y/H)*7+'deg')}
+  if(calm||e.pointerType==='touch'||root.dataset.step!=='doubt'||root.classList.contains('eat'))return;
+  qLetters.map(l=>{const w=l.parentNode;return[l,l.offsetLeft+l.offsetWidth/2,l.offsetTop+l.offsetHeight/2]}).forEach(([l,x,y])=>{
+    const dx=x-ptr.x,dy=y-ptr.y,d=Math.hypot(dx,dy),f=Math.max(0,1-d/210);l.style.transition='transform .25s';
+    l.style.transform=f?`translate(${dx/(d||1)*f*30}px,${dy/(d||1)*f*30}px) rotate(${dx/170*f*22}deg)`:''})});
+root.addEventListener('pointerleave',()=>{ptr.x=ptr.y=-1e4;if(!root.classList.contains('eat'))qLetters.forEach(l=>l.style.transform='')});
+root.addEventListener('pointerdown',e=>{const b=root.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
+  if(e.target.closest('button')||Math.hypot(x-o.x,y-o.y)>o.r)return;o.kick=1;o.vx+=(o.x-x)*7;o.vy+=(o.y-y)*7;o.thue+=.12});
+
+new ResizeObserver(()=>{size();place()}).observe(root);
+new IntersectionObserver(e=>seen=e[0].isIntersecting).observe(root);
+size();requestAnimationFrame(frame);
+(document.fonts?Promise.race([document.fonts.ready,real(1200)]):real(0)).then(play);
+}
+</script>
+<!-- ============ SERA INTRO: END ============ -->
+</body></html>

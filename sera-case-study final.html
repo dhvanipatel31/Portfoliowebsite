@@ -60,7 +60,7 @@
     font-size:16px;
     line-height:1.5;
     -webkit-font-smoothing:antialiased;
-    overflow-x:hidden;
+    overflow-x:clip;   /* clip, not hidden, so the problem section can pin */
   }
   ::selection{background:var(--accent); color:#fff;}
 
@@ -172,330 +172,6 @@
     .sera-nav__link[aria-current="true"]::before{background:var(--accent);}
   }
 
-  /* ---------- SERA INTRO (opening screen) ----------
-     Everything here is scoped to .sera-intro so nothing leaks into the
-     rest of the case study.
-     Desktop: orb + greeting centred, compact project details on the right.
-     Mobile: orb + greeting fill the first screen; details follow. */
-  .sera-intro{
-    --intro-bg:#e4f9f2;            /* sampled from the orb reference */
-    --intro-ink:#0f2029;
-    --intro-muted:#4f6661;         /* 5.6:1 on the bubble, 5.2:1 on --intro-bg */
-    --intro-label:#5d7570;         /* 4.7:1 on --intro-bg */
-    /* the orb image has a soft glow margin: the visible orb is ~70% of the box */
-    --orb:clamp(220px, min(70vw, calc((100svh - 380px) / .86)), 640px);
-    position:relative;
-    background:
-      radial-gradient(ellipse 60% 55% at 50% 40%, #f3fdf9 0%, rgba(243,253,249,0) 70%),
-      var(--intro-bg);
-    color:var(--intro-ink);
-    overflow:hidden;
-    isolation:isolate;
-  }
-
-  /* first screen: orb, greeting and scroll cue */
-  .sera-intro__main{
-    position:relative;
-    min-height:100vh; min-height:100svh;
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    padding:72px var(--gutter) 128px;
-  }
-  .sera-intro__orbcell{
-    width:100%;
-    display:flex; justify-content:center;   /* lets the glow margin overflow evenly */
-    will-change:transform;
-  }
-  .sera-intro__orbwrap{ position:relative; flex-shrink:0; width:var(--orb); height:var(--orb); }
-
-  /* Orb: nested layers so each motion stays a pure transform/opacity */
-  .sera-intro__halo{
-    position:absolute; inset:-14%;
-    border-radius:50%;
-    background:radial-gradient(circle at 50% 50%,
-      rgba(255,255,255,.75) 0%,
-      rgba(214,240,255,.45) 32%,
-      rgba(226,214,250,.28) 48%,
-      rgba(228,249,242,0) 68%);
-    opacity:0;
-    animation:
-      seraFade 1.6s ease .1s forwards,
-      seraHalo 4.2s cubic-bezier(.45,0,.55,1) 2.14s infinite;
-    pointer-events:none;
-    will-change:transform, opacity;
-  }
-  .sera-intro__float{
-    position:absolute; inset:0;
-    animation:seraFloat 11s ease-in-out infinite;
-    will-change:transform;
-  }
-  .sera-intro__breathe{
-    width:100%; height:100%;
-    animation:seraBreathe 4.2s cubic-bezier(.45,0,.55,1) infinite;
-    /* grow mostly upward so the breathing never crowds the greeting below */
-    transform-origin:50% 68%;
-    will-change:transform;
-  }
-  .sera-intro__breathe{ position:relative; }
-
-  /* Living colour, inspired by the reference: the orb's own image slowly turns
-     and wobbles like liquid, a pastel colour wash flows the other way inside it,
-     and a soft highlight travels across the surface. All layers sit inside the
-     orb's visible area and only use transform/opacity animations. */
-  .sera-intro__swirl{
-    position:absolute; inset:0;
-    animation:seraSpin 28s linear infinite;
-    will-change:transform;
-  }
-  .sera-intro__jelly{
-    width:100%; height:100%;
-    animation:seraJelly 5.6s ease-in-out infinite;
-    will-change:transform;
-  }
-  .sera-intro__flow, .sera-intro__glint{
-    position:absolute; inset:0; border-radius:50%; pointer-events:none;
-    /* confine to the visible orb (~70% of the box), fading out before the edge */
-    -webkit-mask-image:radial-gradient(circle closest-side, #000 0%, #000 52%, transparent 68%);
-            mask-image:radial-gradient(circle closest-side, #000 0%, #000 52%, transparent 68%);
-    opacity:0;
-  }
-  .sera-intro__flow{
-    /* mid-tone hues: soft-light shifts the orb's colour without whitening it */
-    background:conic-gradient(from 0deg,
-      rgba(232,128,196,.5), rgba(96,176,240,.5), rgba(88,212,176,.42),
-      rgba(236,200,96,.38), rgba(152,124,236,.5), rgba(232,128,196,.5));
-    mix-blend-mode:soft-light;
-    animation:
-      seraFade 1.6s ease .6s forwards,
-      seraSpinBack 14s linear infinite;
-    will-change:transform, opacity;
-  }
-  .sera-intro__glint{
-    animation:
-      seraFade 1.6s ease .9s forwards,
-      seraSpin 9.5s linear infinite;
-    will-change:transform, opacity;
-  }
-  .sera-intro__glint::before{
-    content:''; position:absolute;
-    left:30%; top:20%; width:36%; height:30%;
-    border-radius:50%;
-    background:radial-gradient(ellipse at center, rgba(255,255,255,.42) 0%, rgba(255,255,255,0) 70%);
-    mix-blend-mode:screen;
-    animation:seraGlint 4.7s ease-in-out infinite;
-  }
-  @keyframes seraSpin{ to{ transform:rotate(360deg); } }
-  @keyframes seraSpinBack{ to{ transform:rotate(-360deg); } }
-  @keyframes seraJelly{
-    0%,100%{ transform:scale(1, 1); }
-    25%{ transform:scale(1.025, .975); }
-    50%{ transform:scale(.99, 1.01); }
-    75%{ transform:scale(.975, 1.025); }
-  }
-  @keyframes seraGlint{
-    0%,100%{ opacity:.55; transform:scale(1); }
-    50%{ opacity:1; transform:scale(1.15); }
-  }
-
-  .sera-intro__orb{
-    width:100%; height:100%;
-    object-fit:contain;
-    /* fade the square edges of the reference into the page background */
-    -webkit-mask-image:radial-gradient(circle closest-side, #000 72%, transparent 100%);
-            mask-image:radial-gradient(circle closest-side, #000 72%, transparent 100%);
-    opacity:0;
-    animation:seraFade 1.4s ease .15s forwards;
-  }
-  /* Breathing (orb + halo together, 4.2s) is the visible pulse; the slower 11s float
-     runs on a non-multiple cycle so the combined motion never repeats mechanically. */
-  @keyframes seraFloat{
-    0%,100%{ transform:translate3d(0,0,0); }
-    25%{ transform:translate3d(0,-15px,0); }
-    50%{ transform:translate3d(0,-26px,0); }
-    75%{ transform:translate3d(0,-13px,0); }
-  }
-  @keyframes seraBreathe{
-    0%,100%{ transform:scale(.985); }
-    48%,54%{ transform:scale(1.085); }   /* brief hold at the top of the breath */
-  }
-  @keyframes seraHalo{                 /* begins at the top of the breath to stay in sync */
-    0%,3%,97%,100%{ opacity:1; transform:scale(1.1); }
-    51%{ opacity:.55; transform:scale(.96); }
-  }
-
-  /* Greeting: centred directly under the orb, revealed once.
-     .sera-intro__say carries the scroll fade; the bubble carries the entrance. */
-  .sera-intro__say{
-    display:flex; justify-content:center;
-    /* visible orb edge sits ~14% above the box bottom; pull up to leave a ~26px gap */
-    margin-top:calc(26px - var(--orb) * .14);
-    will-change:transform, opacity;
-  }
-  .sera-intro__bubble{
-    position:relative;
-    /* sized relative to the orb so the two read as a pair */
-    width:min(clamp(300px, calc(var(--orb) * .68), 440px), calc(100vw - 2 * var(--gutter)));
-    padding:clamp(18px, calc(var(--orb) * .04), 26px) clamp(24px, calc(var(--orb) * .055), 36px) clamp(20px, calc(var(--orb) * .044), 28px);
-    border-radius:clamp(22px, calc(var(--orb) * .042), 28px);
-    text-align:center;
-    background:rgba(255,255,255,.72);
-    border:1px solid rgba(15,32,41,.06);
-    box-shadow:0 1px 2px rgba(15,32,41,.03), 0 14px 32px -20px rgba(37,92,80,.30);
-    -webkit-backdrop-filter:blur(12px) saturate(140%);
-            backdrop-filter:blur(12px) saturate(140%);
-    opacity:0;
-    transform:translateY(10px);
-    animation:seraRise .8s cubic-bezier(.22,1,.36,1) 1.1s forwards;
-  }
-  /* quiet connector toward the orb: a hairline and a small dot, no speech tail */
-  .sera-intro__bubble::before{
-    content:''; position:absolute; left:50%; bottom:100%;
-    width:1px; height:16px; margin-left:-.5px;
-    background:linear-gradient(to top, rgba(18,163,126,.35), rgba(18,163,126,0));
-  }
-  .sera-intro__bubble::after{
-    content:''; position:absolute; left:50%; top:-3px;
-    width:5px; height:5px; margin-left:-2.5px; border-radius:50%;
-    background:rgba(18,163,126,.45);
-  }
-  .sera-intro__bubble p{ opacity:0; transform:translateY(6px); animation:seraRise .7s cubic-bezier(.22,1,.36,1) forwards; }
-  .sera-intro__hello{
-    font-weight:600; font-size:clamp(19px, calc(var(--orb) * .041), 27px); line-height:1.25;
-    letter-spacing:-0.01em; color:var(--intro-ink);
-    animation-delay:1.35s !important;
-  }
-  .sera-intro__line{
-    margin:8px auto 0; max-width:30ch;
-    font-size:clamp(15px, calc(var(--orb) * .028), 18px); line-height:1.55; color:var(--intro-muted);
-    animation-delay:1.75s !important;
-  }
-  @keyframes seraRise{ to{ opacity:1; transform:none; } }
-  @keyframes seraFade{ to{ opacity:1; } }
-
-  /* Scroll cue */
-  .sera-intro__cue{
-    position:absolute; left:50%; bottom:28px;
-    transform:translateX(-50%);
-    display:flex; flex-direction:column; align-items:center; gap:10px;
-    font-size:11px; letter-spacing:.22em; text-transform:uppercase; font-weight:500;
-    color:var(--intro-muted); text-decoration:none; white-space:nowrap;
-    opacity:0;
-    animation:seraCueIn .8s ease 2.4s forwards;
-    transition:color .25s ease;
-  }
-  .sera-intro__cue:hover{ color:var(--intro-ink); }
-  .sera-intro__cue:focus-visible{ outline:2px solid var(--sera-accent); outline-offset:6px; border-radius:4px; }
-  .sera-intro__cue svg{ width:12px; height:18px; animation:seraNudge 2.6s ease-in-out 3.2s infinite; }
-  @keyframes seraCueIn{ to{ opacity:.85; } }
-  @keyframes seraNudge{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(4px); } }
-
-  /* ---- Side information (quiet, no cards) ---- */
-  .sera-intro__meta{ list-style:none; margin:0; padding:0; }
-
-  /* Left column: short project introduction */
-  .sera-intro__about{ max-width:240px; }
-  .sera-intro__label{
-    font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; font-weight:500;
-    color:var(--intro-label);
-  }
-  .sera-intro__title{
-    margin-top:10px;
-    font-family:var(--sans); font-weight:600;
-    font-size:clamp(19px, 1.5vw, 22px); line-height:1.25; letter-spacing:-0.015em;
-    color:var(--intro-ink);
-  }
-  .sera-intro__text{
-    margin-top:12px;
-    font-size:14px; line-height:1.6; color:var(--intro-muted);
-  }
-  .sera-intro__about > *{ opacity:0; animation:seraFade .9s ease 2s forwards; }
-
-  .sera-intro__meta dt{
-    font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; font-weight:500;
-    color:var(--intro-label);
-  }
-  .sera-intro__meta dd{
-    margin:5px 0 0;
-    font-size:14px; line-height:1.45; color:var(--intro-ink);
-  }
-  .sera-intro__meta div + div{ margin-top:24px; }
-
-  /* entrance for side info: after the greeting */
-  /* (animated on the children so the scroll fade on the column itself isn't overridden) */
-  .sera-intro__meta > div{ opacity:0; animation:seraFade .9s ease 2s forwards; }
-
-  /* Desktop: details sit to the right of the centred orb */
-  @media (min-width:1100px){
-    .sera-intro{
-      display:grid;
-      grid-template-columns:minmax(0,1fr) calc(var(--orb) * .8) minmax(0,1fr);
-      grid-template-areas:"about main meta";   /* equal side columns keep the orb centred */
-    }
-    .sera-intro__main{ grid-area:main; padding-left:0; padding-right:0; }
-    .sera-intro__main .sera-intro__cue{ bottom:28px; }
-    /* details centre on the orb's centre line, not the whole group */
-    .sera-intro__meta, .sera-intro__about{ align-self:center; will-change:transform, opacity; }
-    .sera-intro.is-aligned .sera-intro__about{ align-self:start; margin-top:calc(var(--orb-center) - var(--about-h) / 2); }
-    .sera-intro__about{ grid-area:about; justify-self:start; margin-left:var(--gutter); }
-    .sera-intro.is-aligned .sera-intro__meta{ align-self:start; margin-top:calc(var(--orb-center) - var(--meta-h) / 2); }
-    .sera-intro__meta{ grid-area:meta; justify-self:end; width:200px; margin-right:var(--gutter); }
-  }
-
-  /* Tablet & phone: details follow the first screen */
-  @media (max-width:1099px){
-    .sera-intro__details{
-      display:grid; gap:40px;
-      padding:8px var(--gutter) 72px;
-      max-width:560px; margin:0 auto;
-    }
-    .sera-intro__meta{ display:grid; grid-template-columns:1fr 1fr; gap:24px 28px; }
-    .sera-intro__meta div + div{ margin-top:0; }
-    .sera-intro__meta > div, .sera-intro__about > *{ opacity:1; animation:none; }
-    .sera-intro__about{ max-width:34ch; }
-  }
-  @media (min-width:1100px){ .sera-intro__details{ display:contents; } }
-
-  /* Phones: a little more orb width, compact bubble */
-  @media (max-width:600px){
-    .sera-intro{ --orb:clamp(240px, min(94vw, calc((100svh - 320px) / .86)), 440px); }
-    .sera-intro__main{ padding-bottom:110px; }
-    .sera-intro__bubble{ padding:16px 22px 18px; }
-  }
-  /* Short landscape screens: shrink the orb so the greeting stays on screen */
-  @media (max-height:520px) and (orientation:landscape){
-    .sera-intro{ --orb:clamp(150px, calc((100svh - 230px) / .86), 300px); }
-    .sera-intro__main{ padding:48px var(--gutter) 56px; }
-    .sera-intro__bubble{ padding:12px 22px 14px; }
-    .sera-intro__cue{ bottom:12px; }
-  }
-
-  /* Reduced motion: everything visible immediately, no floating, breathing, halo or scroll effects */
-  @media (prefers-reduced-motion: reduce){
-    .sera-intro__halo, .sera-intro__float, .sera-intro__breathe, .sera-intro__orb,
-    .sera-intro__swirl, .sera-intro__jelly, .sera-intro__flow, .sera-intro__glint, .sera-intro__glint::before,
-    .sera-intro__bubble, .sera-intro__bubble p, .sera-intro__cue, .sera-intro__cue svg,
-    .sera-intro__meta > div, .sera-intro__about > *{
-      animation:none !important; opacity:1 !important;
-    }
-    .sera-intro__bubble, .sera-intro__bubble p{ transform:none !important; }
-    .sera-intro__cue{ transform:translateX(-50%) !important; opacity:.85 !important; }
-  }
-
-  /* Opening → "What is Sera?": the intro's mint melts into the page background at
-     its lower edge, so the next section reads as a continuation of the same
-     surface. Sits behind the content (the section is its own stacking context). */
-  .sera-intro::after{
-    content:''; position:absolute; left:0; right:0; bottom:0; z-index:-1;
-    height:clamp(120px, 24vh, 260px);
-    background:linear-gradient(to bottom, rgba(246,250,248,0), var(--bg));
-    pointer-events:none;
-  }
-  /* Phones/tablets: the details follow the first screen, so they ease in as they
-     arrive (the script adds .reveal-el only at these widths, only with motion on) */
-  @media (max-width:1099px){
-    .sera-intro__details .reveal-el{ opacity:0; transform:translateY(14px); }
-    .sera-intro__details .reveal-el.in{ opacity:1; transform:none; }
-  }
-
   /* ---------- HERO (overview: title, chips, laptop) ---------- */
   #hero-overview{
     min-height:100vh;
@@ -576,7 +252,13 @@
   }
 
   /* ---------- HOOK ---------- */
-  #hook{padding:clamp(60px,9vw,110px) 0; background:var(--bg);}
+  /* same mint as the end of the intro and the start of the problem section */
+  #hook{padding:clamp(60px,9vw,110px) 0; background:#e4f9f2;}
+  /* the intro's closing orb melts into that mint instead of ending in a straight cut */
+  #seraIntro canvas{
+    -webkit-mask-image:linear-gradient(#000 calc(100% - 180px), transparent);
+            mask-image:linear-gradient(#000 calc(100% - 180px), transparent);
+  }
   .hook-eyebrow{display:flex; justify-content:center; margin-bottom:36px;}
   .hook-statement{
     font-family:var(--serif); font-weight:600;
@@ -600,7 +282,7 @@
   .section-head h2{font-size:clamp(28px,4.2vw,46px); line-height:1.15;}
 
   /* ---------- RESEARCH ---------- */
-  #research{padding:clamp(50px,8vw,90px) 0 clamp(50px,7vw,80px); background:var(--bg-raised); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+  #research{padding:clamp(50px,8vw,90px) 0 clamp(50px,7vw,80px); background:linear-gradient(var(--bg), var(--bg-raised) 420px); border-bottom:1px solid var(--line);}
   .research-head{margin-bottom:56px;}
   .research-support{max-width:520px; color:var(--muted); font-size:16px; line-height:1.6; margin-top:18px;}
 
@@ -626,7 +308,8 @@
   }
   /* Research slideshow: one platform per slide - its website screenshot
      beside the audit notes, sized to fit on screen without scrolling.
-     Autoplays while in view; once an arrow is used it stays manual. */
+     Autoplays while in view; every slide shares one grid cell, so the
+     card is always as tall as the longest slide and never jumps. */
   .research-video-wrap{
     overflow:visible; background:none; width:min(100%, 1120px);
     display:grid; grid-template-columns:44px minmax(0, 1fr) 44px;
@@ -634,7 +317,7 @@
   }
   .rs-controls{display:contents;}
   .rs-status{grid-column:2; grid-row:1;}
-  .rs-viewport{grid-column:2; grid-row:2; display:grid;}
+  .rs-viewport{grid-column:2; grid-row:2; display:grid; touch-action:pan-y pinch-zoom;}
   .rs-btn{grid-row:2; align-self:center;}
   #rsPrev{grid-column:1;}
   #rsNext{grid-column:3;}
@@ -643,10 +326,9 @@
     display:grid; grid-template-columns:minmax(0, 1.08fr) minmax(0, 1fr); gap:clamp(18px, 2.6vw, 36px); align-items:center;
     padding:clamp(16px, 2vw, 26px); border-radius:14px;
     background:var(--bg); border:1px solid var(--line);
-    opacity:0; visibility:hidden;
-    transition:opacity .6s ease, visibility 0s linear .6s;
+    opacity:0; visibility:hidden;   /* the slide-and-fade itself runs from the script */
   }
-  .rs-slide.is-active{opacity:1; visibility:visible; transition:opacity .6s ease, visibility 0s;}
+  .rs-slide.is-active{opacity:1; visibility:visible;}
   .rs-shot{border-radius:6px; overflow:hidden; border:1px solid var(--line);}
   .rs-shot img{display:block; width:100%; height:auto;}
   .rs-title{font-size:clamp(18px, 1.6vw, 21px); line-height:1.25; letter-spacing:-0.01em; color:var(--fg);}
@@ -665,7 +347,15 @@
   .rs-btn:active{transform:scale(0.94);}
   .rs-btn:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
   .rs-btn svg{width:18px; height:18px;}
-  .rs-status{display:flex; align-items:baseline; justify-content:center; gap:12px; margin:0; min-width:0; text-align:center;}
+  .rs-status{display:grid; grid-template-columns:1fr auto 1fr; align-items:center; column-gap:12px; min-width:0;}
+  .rs-counter{grid-column:2; display:grid; row-gap:6px; text-align:center;}
+  .rs-line{height:2px; border-radius:2px; overflow:hidden; background:var(--line-strong);}
+  .rs-line-fill{display:block; height:100%; background:var(--accent); transform:scaleX(0); transform-origin:0 50%;}
+  .rs-status .rs-toggle{grid-column:3; grid-row:1; justify-self:start; position:relative; width:32px; height:32px;}
+  .rs-toggle::after{content:''; position:absolute; inset:-7px;}   /* 44px touch target */
+  .rs-toggle svg{width:14px; height:14px;}
+  .rs-toggle .rs-play, .rs-toggle.is-paused .rs-pause{display:none;}
+  .rs-toggle.is-paused .rs-play{display:block;}
   .rs-count{font-size:12px; letter-spacing:.12em; color:var(--muted); font-variant-numeric:tabular-nums;}
 
   .reveal-el{opacity:0; transform:translateY(14px); transition:opacity .7s ease, transform .7s ease;}
@@ -678,54 +368,13 @@
     .research-annotation{margin-left:0; max-width:100%;}
     .research-video-wrap{width:100%; column-gap:12px;}
     .rs-viewport{grid-column:1 / -1; grid-row:1;}
-    .rs-status{grid-row:2; flex-direction:column; align-items:center; gap:2px;}
+    .rs-status{grid-row:2;}
     .rs-btn{grid-row:2;}
     .rs-slide{grid-template-columns:1fr; align-items:start; gap:16px; padding:14px;}
     .rs-copy li{font-size:13.5px;}
   }
 
-  /* ---------- WHO WE SPOKE TO ---------- */
-  #spoke-to{padding:clamp(40px,6vw,60px) 0 clamp(60px,9vw,100px);}
-  .spoke-head{margin-bottom:56px;}
-
-  .spoke-cards{display:grid; grid-template-columns:repeat(3, 1fr); gap:20px;}
-  .spoke-card{
-    display:flex; flex-direction:column;
-    border:1px solid var(--line); border-radius:6px; background:var(--bg);
-    padding:clamp(28px,2.6vw,40px) clamp(24px,2.4vw,34px);
-    transition:transform .35s cubic-bezier(.2,.8,.2,1), border-color .35s ease, opacity .35s ease;
-  }
-  .spoke-card .idx{
-    font-family:var(--sans); font-size:13px; letter-spacing:0.04em;
-    color:var(--muted-dim); margin-bottom:28px;
-  }
-  .spoke-card h3{
-    font-size:clamp(21px,2vw,25px); line-height:1.2; margin-bottom:10px;
-    transition:color .35s ease;
-  }
-  .spoke-card:nth-child(2) h3{font-size:clamp(18px,1.7vw,22px); white-space:nowrap;}
-  @media (max-width:400px){ .spoke-card:nth-child(2) h3{white-space:normal;} }
-  .spoke-card .descriptor{
-    font-family:var(--sans); font-weight:500; font-size:14px; color:var(--muted); margin-bottom:20px;
-  }
-  .spoke-card .desc{color:var(--muted); font-size:15px; line-height:1.65; margin-bottom:28px;}
-  .spoke-card .spoke-divider{
-    margin-top:auto; padding-top:22px; border-top:1px solid var(--line);
-  }
-  .spoke-card .spoke-label{
-    display:block; font-size:10px; letter-spacing:0.1em; text-transform:uppercase;
-    color:var(--accent); margin-bottom:10px;
-  }
-  .spoke-card .spoke-question{
-    font-family:var(--serif); font-weight:500; font-style:italic; font-size:15.5px; line-height:1.5; color:var(--fg);
-  }
-
-  .spoke-cards:hover .spoke-card{opacity:0.6;}
-  .spoke-cards .spoke-card:hover{
-    opacity:1; transform:translateY(-4px); border-color:var(--line-strong);
-  }
-  .spoke-cards .spoke-card:hover h3{color:var(--accent);}
-
+  /* ---------- CLOSING LINE + ARROW (insights, iterations) ---------- */
   .spoke-transition{
     text-align:center; max-width:520px; margin:clamp(48px,6vw,72px) auto 0;
     display:flex; flex-direction:column; align-items:center; gap:20px;
@@ -738,21 +387,26 @@
   .spoke-transition-arrow path{transition:stroke-dashoffset 1.1s ease .2s;}
   .spoke-transition.in .spoke-transition-arrow path{stroke-dashoffset:0;}
 
-  @media (max-width:980px){
-    .spoke-cards{grid-template-columns:1fr 1fr;}
-    .spoke-cards .spoke-card:nth-child(3){grid-column:1 / -1;}
+  /* ---------- PROBLEM ----------
+     The section's own styles travel with its markup (scoped to .sp). These only
+     fit it to this page: on phones, leave room for the section pill under the tip. */
+  @media (max-width:700px){
+    #problem .sp-pin{padding-bottom:70px;}
   }
-  @media (max-width:680px){
-    .spoke-cards{grid-template-columns:1fr; gap:16px;}
-    .spoke-cards .spoke-card:nth-child(3){grid-column:auto;}
+  /* The headline sits still just under the header while pinned, so keep the soft
+     header fade above it instead of over the top of the letters. */
+  .site-nav .site-nav__fade{transition:opacity .3s ease, height .3s ease;}
+  body:has(.sera-nav[data-section="problem"]) .site-nav__fade{height:96px;}
+  @media (max-width:809px){
+    body:has(.sera-nav[data-section="problem"]) .site-nav__fade{height:80px;}
+  }
+  /* On laptop widths the first comment lands where the current tick's label sits:
+     show the tick alone there (hover or focus still opens every label). */
+  @media (min-width:1380px) and (max-width:1519px){
+    .sera-nav[data-section="problem"]:not(:hover):not(:has(:focus-visible)) .sera-nav__link[aria-current="true"] .sera-nav__label{opacity:0; pointer-events:none;}
   }
 
-  /* ---------- PROBLEM (signature) ---------- */
-  #problem{padding:clamp(60px,8vw,90px) 0 clamp(50px,7vw,75px); position:relative;}
-  /* hidden tooltips near the right edge widened the page on phones (sideways scroll);
-     clip, unlike hidden, adds no scroll container, and open tips already stay on screen */
-  #problem{overflow-x:clip;}
-  .problem-inner{width:100%;}
+  /* Reserved #fragField animation (hidden for now) */
   .frag-field{
     position:relative; height:clamp(220px,32vw,340px); margin-bottom:56px;
   }
@@ -770,177 +424,6 @@
   }
   .frag-field.merged .frag-word{opacity:1;}
   .frag-field.merged .frag-item{opacity:0;}
-
-  /* Problem section: the fragmented parts of a designer's career fall into
-     a loose scatter around one typographic anchor, with small interface
-     fragments behind them for context. Uses the page's light palette;
-     the tokens below only add fragment/accent shades for this section. */
-  #problem{
-    --sage:var(--accent);
-    --sage-soft:rgba(18,138,103,0.1);
-    --frag-ink:rgba(14,32,39,0.16);    /* placeholder bars inside fragments */
-    --frag-bg:#ffffff;
-  }
-
-  .pfield{
-    position:relative; width:min(100%, 1080px); margin:0 auto;
-    height:clamp(600px, 54vw, 680px);
-  }
-
-  /* typographic anchor (no enclosing circle) */
-  .pfield-anchor{
-    position:absolute; top:50%; left:50%; z-index:2;
-    width:min(330px, 60%); text-align:center;
-    opacity:0; transform:translate(-50%,-46%);
-    transition:opacity .9s ease, transform .9s cubic-bezier(.2,.8,.2,1);
-  }
-  .pfield.in .pfield-anchor{opacity:1; transform:translate(-50%,-50%);}
-  .pfield-title{
-    font-family:var(--serif); font-weight:700; font-size:clamp(26px,2.9vw,36px);
-    line-height:1.12; letter-spacing:-0.025em; color:var(--fg); margin-bottom:14px;
-  }
-  .pfield-support{font-size:13px; line-height:1.6; color:var(--muted);}
-
-  /* pill labels: the wrapper falls and settles, the button carries the tilt */
-  .pchip{
-    position:absolute; z-index:3; left:var(--x); top:var(--y);
-    opacity:0; transform:translateY(calc(var(--fall, 90px) * -1)) rotate(var(--spin, 0deg));
-    transition:opacity .55s ease var(--d, 0ms), transform 1.25s cubic-bezier(.2,.72,.25,1) var(--d, 0ms);
-  }
-  .pfield.in .pchip{opacity:1; transform:none;}
-  .pchip.is-open{z-index:6;}
-  .pchip-btn{
-    display:inline-flex; align-items:center; gap:9px;
-    font-family:var(--sans); font-size:12.5px; font-weight:500; letter-spacing:0.06em; text-transform:uppercase;
-    color:var(--muted); background:var(--bg); border:1px solid var(--line-strong); border-radius:100px;
-    padding:10px 18px; white-space:nowrap; cursor:pointer;
-    transform:rotate(var(--r, 0deg));
-    transition:transform .3s cubic-bezier(.2,.8,.2,1), color .25s ease, border-color .25s ease, background-color .25s ease, box-shadow .3s ease;
-  }
-  .pchip-btn::before{content:''; width:5px; height:5px; border-radius:50%; background:var(--sage); opacity:.65; transition:opacity .25s ease;}
-  .pchip.is-open .pchip-btn{
-    color:var(--fg); background:#ffffff; border-color:rgba(18,138,103,0.45);
-    transform:translateY(-3px) rotate(var(--r, 0deg));
-    box-shadow:0 12px 26px rgba(14,32,39,0.10);
-  }
-  .pchip.is-open .pchip-btn::before{opacity:1;}
-  .pchip-btn:focus-visible{outline:2px solid var(--sage); outline-offset:3px;}
-
-  .pchip-tip{
-    position:absolute; top:calc(100% + 12px); left:0; z-index:1;
-    width:max-content; max-width:232px;
-    padding:12px 14px; border-radius:12px;
-    background:#ffffff; border:1px solid var(--line-strong);
-    color:var(--fg); font-size:13px; line-height:1.5; text-transform:none; letter-spacing:0;
-    box-shadow:0 16px 36px rgba(14,32,39,0.12);
-    opacity:0; visibility:hidden; pointer-events:none;
-    transform:translate(var(--tx, 0px), 4px);
-    transition:opacity .2s ease, transform .25s ease, visibility 0s linear .25s;
-  }
-  .pchip.tip-up .pchip-tip{top:auto; bottom:calc(100% + 12px);}
-  .pchip.is-open .pchip-tip{opacity:1; visibility:visible; transform:translate(var(--tx, 0px), 0); transition-delay:0s;}
-
-  /* visual fragments: decorative only, never intercept pointer or focus.
-     Everything inside is sized in em so one font-size scales a fragment. */
-  .pfrag{
-    position:absolute; z-index:1; left:var(--x); top:var(--y);
-    font-size:10px; pointer-events:none; user-select:none;
-    opacity:0; transform:translate(var(--fx, 0px), var(--fy, 16px)) rotate(var(--r, 0deg));
-    transition:opacity 1s ease var(--d, 0ms), transform 1.4s cubic-bezier(.2,.8,.2,1) var(--d, 0ms);
-  }
-  .pfield.in .pfrag{opacity:var(--o, 1); transform:rotate(var(--r, 0deg));}
-  .pfrag p{margin:0;}
-  .fb{display:block; height:.5em; border-radius:1em; background:var(--frag-ink);}
-
-  .pf-portfolio{
-    width:17em; height:13.5em; padding:1.2em 1.2em 0; overflow:hidden;
-    background:var(--frag-bg); border:1px solid var(--line-strong); border-radius:.8em;
-    -webkit-mask-image:linear-gradient(#000 62%, transparent); mask-image:linear-gradient(#000 62%, transparent);
-  }
-  .pfp-nav{display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5em;}
-  .pfp-nav span{display:flex; gap:.5em;}
-  .pfp-title{height:.9em; width:9.5em; background:rgba(14,32,39,0.28); margin-bottom:.6em;}
-  .pf-portfolio .pfp-sub{width:6em; margin-bottom:1.3em;}
-  .pfp-grid{display:grid; grid-template-columns:1fr 1fr; gap:.6em;}
-  .pfp-grid span{aspect-ratio:4/3; border-radius:.4em; border:1px solid var(--line); background:rgba(14,32,39,0.03);}
-  .pfp-grid .is-sage{background:var(--sage-soft); border-color:rgba(18,138,103,0.25);}
-
-  .pf-feedback{width:20em; height:13em;}
-  .pnote{
-    position:absolute; left:var(--nx); top:var(--ny); transform:rotate(var(--nr));
-    width:11.5em; padding:.9em 1em 1em;
-    background:#ffffff; border:1px solid var(--line-strong); border-radius:.7em .7em .7em .2em;
-  }
-  .pnote-who{display:flex; align-items:center; gap:.5em; margin-bottom:.6em;}
-  .pnote-who b{width:1.4em; height:1.4em; border-radius:50%; border:1px solid var(--line-strong);}
-  .pnote-who b.is-sage{background:var(--sage-soft); border-color:rgba(18,138,103,0.35);}
-  .pnote p{font-size:1.15em; line-height:1.35; color:var(--muted);}
-
-  .pf-skills{width:16em; padding:1.3em 1.4em; border:1px solid var(--line); border-radius:.8em;}
-  .pf-skills > .fb{width:5em; margin-bottom:1.3em;}
-  .psk{display:grid; grid-template-columns:3.6em 1fr; gap:.9em; align-items:center;}
-  .psk + .psk{margin-top:.8em;}
-  .psk span{display:block; height:.6em; border-radius:1em; background:rgba(14,32,39,0.06); overflow:hidden;}
-  .psk span b{display:block; height:100%; border-radius:inherit; background:rgba(14,32,39,0.22);}
-  .psk span b.is-sage{background:var(--sage); opacity:.8;}
-  .psk span.is-gap{background:none; border:1px dashed var(--line-strong);}
-
-  .pf-interview{width:19em;}
-  .piq-tag{
-    display:inline-block; font-size:1em; letter-spacing:.14em; color:var(--sage);
-    border:1px solid rgba(18,138,103,0.3); border-radius:1em; padding:.25em .8em; margin-bottom:.9em;
-  }
-  .piq-q{font-size:1.6em; line-height:1.3; font-weight:500; letter-spacing:-0.01em; color:rgba(14,32,39,0.62);}
-  .piq-a{display:block; border-top:1px dashed var(--line-strong); margin-top:1.2em;}
-
-  .pf-path{width:18em;}
-  .pf-path svg{display:block; width:100%; height:auto; overflow:visible;}
-  .pp-line{fill:none; stroke:rgba(14,32,39,0.28); stroke-width:1.2; stroke-linecap:round;}
-  .pp-dash{stroke-dasharray:3 5;}
-  .pp-node{fill:var(--bg); stroke:rgba(14,32,39,0.35); stroke-width:1.2;}
-  .pp-node.is-sage{fill:var(--sage); stroke:none;}
-  .pp-node.is-open{stroke-dasharray:2.5 3;}
-
-  .pf-mentor{display:flex; align-items:flex-end; gap:.8em; width:17em;}
-  .pm-av{flex:none; width:2.4em; height:2.4em; border-radius:50%; background:var(--sage-soft); border:1px solid rgba(18,138,103,0.3);}
-  .pm-bubble{background:#ffffff; border:1px solid var(--line); border-radius:1.2em 1.2em 1.2em .3em; padding:1em 1.2em .9em;}
-  .pm-bubble p{font-size:1.2em; line-height:1.4; color:var(--muted); margin-bottom:.6em;}
-  .pm-bubble .fb{width:2.4em; height:.4em; margin-left:auto; opacity:.7;}
-
-  .pf-tools{width:20em; height:14em;}
-  .pwin{
-    position:absolute; left:var(--wx); top:var(--wy); width:var(--ww); overflow:hidden;
-    background:var(--frag-bg); border:1px solid var(--line-strong); border-radius:.6em;
-  }
-  .pwin-bar{display:flex; gap:.35em; padding:.6em .7em; border-bottom:1px solid var(--line);}
-  .pwin-bar i{width:.45em; height:.45em; border-radius:50%; background:var(--frag-ink);}
-  .pwin-body{padding:.8em;}
-  .pw-list .fb + .fb{margin-top:.6em;}
-  .pw-grid, .pw-cols{display:grid; grid-template-columns:repeat(3,1fr); gap:.4em;}
-  .pw-grid span{aspect-ratio:1; border-radius:.25em; background:rgba(14,32,39,0.06);}
-  .pw-grid span:nth-child(2){background:var(--sage-soft);}
-  .pw-cols span{height:3.2em; border-radius:.25em; border:1px solid var(--line);}
-
-  @media (max-width:1100px){
-    .pfrag{font-size:8.5px;}
-  }
-  @media (max-width:760px){
-    .pfield{height:var(--mh, 920px);}
-    .pchip, .pfrag{left:var(--mx); top:var(--my);}
-    .pfrag{font-size:7.5px;}
-    .pf-path, .pf-mentor{display:none;}
-    .pfield-anchor{width:84%;}
-    .pchip-btn{font-size:11.5px; padding:9px 15px;}
-    .pchip-tip{max-width:220px;}
-  }
-
-  @media (prefers-reduced-motion: reduce){
-    .pchip, .pfrag, .pfield-anchor{transition:none !important;}
-    .pfield .pchip{opacity:1; transform:none;}
-    .pfield .pfrag{opacity:var(--o, 1); transform:rotate(var(--r, 0deg));}
-    .pfield .pfield-anchor{opacity:1; transform:translate(-50%,-50%);}
-  }
-
 
   .problem-copy h2{font-size:clamp(26px,4vw,42px); max-width:760px; margin-bottom:36px; line-height:1.2;}
   .ps-grid{display:grid; grid-template-columns:1fr 1fr; gap:72px; position:relative; align-items:start;}
@@ -1238,7 +721,7 @@
     position:sticky; top:0; height:100vh; max-width:none; padding:0; overflow:hidden;
   }
   .pr--pinned .pr-head{position:absolute; left:50%; top:var(--pr-head-top,15vh); width:min(640px,90vw); transform:translateX(-50%); will-change:opacity,transform;}
-  .pr--pinned .pr-nav{position:absolute; top:64px; left:50%; transform:translateX(-50%); margin:0; z-index:6; white-space:nowrap; flex-wrap:nowrap;
+  .pr--pinned .pr-nav{position:absolute; top:100px; left:50%; transform:translateX(-50%); margin:0; z-index:6; white-space:nowrap; flex-wrap:nowrap;
     background:rgba(246,250,248,0.82); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-radius:100px; padding:4px;}
   .pr--pinned .pr-nav__btn, .pr--pinned .pr-nav__skip{border-color:transparent; padding:8px 13px;}
   .pr--pinned .pr-nav__btn[aria-current="true"]{border-color:var(--line);}
@@ -1253,10 +736,15 @@
   .pr--pinned .pr-dock span{width:var(--pr-dock-w,66px); height:calc(var(--pr-dock-w,66px) * 290 / 315); border-radius:6px; border:1px dashed var(--line-strong);}
 
   .pr--pinned .pr-feat{
-    position:absolute; inset:0; margin:0; padding:112px var(--gutter) 40px;
+    position:absolute; inset:0; margin:0; padding:148px var(--gutter) 40px;
     display:grid; grid-template-columns:300px var(--pr-win-w,820px); column-gap:48px;
     justify-content:center; align-content:center; align-items:start;
     pointer-events:none; z-index:3;
+  }
+  /* short windows: start the workspace right under the tabs so its text clears the dock */
+  @media (max-height:700px){
+    .pr--pinned .pr-nav{top:92px;}
+    .pr--pinned .pr-feat{align-content:start; padding-top:138px;}
   }
   .pr--pinned .pr-feat.is-current{pointer-events:auto;}
   .pr--pinned .pr-feat__info{position:static; opacity:0; will-change:opacity,transform;}
@@ -1510,6 +998,49 @@
   .site-nav, .site-back{ --site-nav-ink: var(--fg); --site-nav-light: #eef5f2; }
 </style>
 <link rel="stylesheet" href="site-nav.css?v=11">
+<style id="pr-smooth">
+.pr--measuring *{transition:none!important}
+.pr--pinned .pr-nav{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(246,250,248,.96)}
+.pr--pinned .pr-steps li{grid-template-rows:auto 0fr;gap:0;transition:grid-template-rows .5s cubic-bezier(.3,.7,.2,1),gap .5s,border-color .4s}
+.pr--pinned .pr-steps li .pr-steps__cap{display:block!important;min-height:0;overflow:hidden;opacity:0;animation:none!important;transition:opacity .35s}
+.pr--pinned .pr-feat[data-state="0"] .pr-steps li[data-k="0"],.pr--pinned .pr-feat[data-state="1"] .pr-steps li[data-k="1"],.pr--pinned .pr-feat[data-state="2"] .pr-steps li[data-k="2"]{grid-template-rows:auto 1fr;gap:4px}
+.pr--pinned .pr-feat[data-state="0"] .pr-steps li[data-k="0"] .pr-steps__cap,.pr--pinned .pr-feat[data-state="1"] .pr-steps li[data-k="1"] .pr-steps__cap,.pr--pinned .pr-feat[data-state="2"] .pr-steps li[data-k="2"] .pr-steps__cap{opacity:1;transition-delay:.12s}
+</style>
+<style id="ia-polish">
+/* circles: the line stops just before each one and starts again just after it */
+#journey .ia-steps li::before{box-sizing:border-box;width:11px;height:11px;left:-29.5px;top:11px}
+#journey .ia-steps li:not(:last-child)::after{box-sizing:border-box;width:0;left:-24.75px;top:26px;bottom:-7px}
+#journey .ia-steps::before{height:37px}
+/* hover a workspace: it stays, the others step back */
+#journey .ia-node,#journey .ia-steps{transition:opacity .3s,border-color .3s}
+#journey .ia-map.is-focus .ia-node:not(.is-hot),#journey .ia-map.is-focus .ia-steps:not(.is-hot){opacity:.4}
+#journey .ia-node.is-hot{border-color:var(--accent)}
+#journey .ia-steps li::before{transition:background .3s,transform .4s cubic-bezier(.2,.8,.2,1)}
+#journey .ia-steps.is-hot li:not(.is-end)::before{background:color-mix(in srgb,var(--accent) 30%,var(--bg))}
+/* the map draws itself as it scrolls into view (class added by script, so nothing is hidden without it) */
+.ia-anim .ia-side,.ia-anim .ia-home{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .8s cubic-bezier(.2,.8,.2,1)}
+.ia-anim .ia-side{transition-delay:.45s}
+.ia-anim .ia-side::before{transform:scaleX(0);transition:transform .45s .3s ease-out}
+.ia-anim .ia-side--left::before{transform-origin:right}.ia-anim .ia-side--right::before{transform-origin:left}
+.ia-anim .ia-on .ia-side,.ia-anim .ia-on .ia-home{opacity:1;transform:none}.ia-anim .ia-on .ia-side::before{transform:none}
+.ia-anim .ia-bus::before{transform:scaleY(0);transform-origin:top;transition:transform .3s ease-in}
+.ia-anim .ia-bus::after{transform:scaleX(0);transition:transform .55s .28s cubic-bezier(.4,0,.2,1)}
+.ia-anim .ia-bus i::before{transform:scaleY(0);transform-origin:top;transition:transform .35s .75s ease-out}
+.ia-anim .ia-bus i::after{opacity:0;transition:opacity .25s 1.02s}
+.ia-anim .ia-bus.ia-on::before,.ia-anim .ia-bus.ia-on::after,.ia-anim .ia-bus.ia-on i::before{transform:none}.ia-anim .ia-bus.ia-on i::after{opacity:1}
+.ia-anim .ia-node:not(.ia-on){opacity:0;transform:translateY(22px)}
+.ia-anim .ia-node{transition:opacity .55s var(--d,0s),transform .75s var(--d,0s) cubic-bezier(.2,.8,.2,1),border-color .3s}
+.ia-anim .ia-node.ia-done{transition:opacity .3s,border-color .3s}
+.ia-anim .ia-steps::before{transform:scaleY(0);transform-origin:top;transition:transform .35s var(--d,0s) ease-out}
+.ia-anim .ia-steps.ia-on::before{transform:none}
+.ia-anim .ia-steps li::after{transform:scaleY(0);transform-origin:top;transition:transform .35s calc(var(--d,0s) + .22s) ease-out}
+.ia-anim .ia-steps li.ia-on::after{transform:none}
+.ia-anim .ia-steps li:not(.ia-on)::before{transform:scale(0)}
+.ia-anim .ia-steps li::before{transition:background .3s,transform .4s var(--d,0s) cubic-bezier(.2,.8,.2,1)}
+.ia-anim .ia-steps li{transition:color .4s var(--d,0s)}
+.ia-anim .ia-steps li:not(.ia-on){color:transparent}
+.ia-anim .ia-steps li>*{transition:opacity .4s var(--d,0s)}.ia-anim .ia-steps li:not(.ia-on)>*{opacity:0}
+</style>
 </head>
 <body>
 
@@ -1534,7 +1065,7 @@
     <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5 6 4l3.5 3.5"/></svg>
   </button>
   <ol class="sera-nav__list" id="seraNavList">
-    <li><a class="sera-nav__link" href="#hero"><span class="sera-nav__label">Intro</span></a></li>
+    <li><a class="sera-nav__link" href="#seraIntro"><span class="sera-nav__label">Intro</span></a></li>
     <li><a class="sera-nav__link" href="#hook"><span class="sera-nav__label">Overview</span></a></li>
     <li><a class="sera-nav__link" href="#problem"><span class="sera-nav__label">Problem</span></a></li>
     <li><a class="sera-nav__link" href="#research"><span class="sera-nav__label">Research</span></a></li>
@@ -1548,52 +1079,349 @@
   </ol>
 </nav>
 
-<!-- 00 OPENING - SERA introduces itself -->
-<section id="hero" class="sera-intro" aria-label="SERA introduction">
-  <div class="sera-intro__main">
-    <div class="sera-intro__orbcell">
-      <div class="sera-intro__orbwrap" aria-hidden="true">
-        <div class="sera-intro__halo"></div>
-        <div class="sera-intro__float">
-          <div class="sera-intro__breathe">
-            <div class="sera-intro__swirl">
-              <div class="sera-intro__jelly">
-                <img class="sera-intro__orb" src="sera_assets/sera-orb.webp" width="924" height="924" alt="" fetchpriority="high">
-              </div>
-            </div>
-            <div class="sera-intro__flow"></div>
-            <div class="sera-intro__glint"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="sera-intro__say">
-      <div class="sera-intro__bubble">
-        <p class="sera-intro__hello">Hello, I&rsquo;m SERA.</p>
-        <p class="sera-intro__line">Here to help you grow into the designer you want to become.</p>
-      </div>
-    </div>
-    <a class="sera-intro__cue" href="#hook">
-      Scroll to explore
-      <svg viewBox="0 0 12 18" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 1v15M1.5 11.5 6 16l4.5-4.5"/></svg>
-    </a>
+<!-- 00 OPENING - pasted unchanged from sera-intro.html; its section id is #seraIntro -->
+<!-- ============ SERA INTRO: START (copy from here to END) ============
+     Everything is scoped to .sx, so it won't affect the rest of the page. -->
+<style>
+.sx{--ink:#0e2027;--soft:#466059;--accent:#0f7d5e;color-scheme:light;position:relative;display:grid;min-height:max(100vh,660px);min-height:max(100svh,660px);overflow:hidden;isolation:isolate;background:#e4f9f2;color:var(--ink);font:400 17px/1.5 Inter,-apple-system,sans-serif}
+.sx *{box-sizing:border-box;min-width:0}
+.sx h1,.sx h2,.sx p{margin:0;text-wrap:balance;font-family:inherit}
+.sx button{font:inherit;color:inherit;cursor:pointer}
+.sx button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.sx canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.sx-scene{grid-area:1/1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:92px max(5vw,20px) 88px;opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s}
+.sx[data-step=hero] .sx-hero,.sx[data-step=doubt] .sx-doubt,.sx[data-step=ask] .sx-ask,.sx[data-step=result] .sx-result,.sx[data-step=end] .sx-end{opacity:1;visibility:visible}
+.sx-slot{flex:1 1 0;align-self:stretch;min-height:120px}
+.sx-w{display:inline-block;white-space:nowrap}
+.sx-l{display:inline-block;will-change:transform}
+
+/* opening: the product */
+.sx .sx-hero{gap:12px;padding-bottom:0;transition:opacity .3s,visibility .3s}
+.sx-hero h1{font-size:clamp(32px,4.9vw,66px);line-height:1.04;font-weight:600;letter-spacing:-.042em;max-width:15em}
+.sx-hero>p{font-size:clamp(16px,1.5vw,19px);color:var(--soft);max-width:34em}
+.sx-deck{--rx:0deg;--ry:0deg;flex:1 1 0;align-self:stretch;position:relative;min-height:300px;perspective:1700px}
+.sx-tilt{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.sx-dev{--w:min(84vw,1000px,(max(100vh,660px) - 350px)*1.6);position:absolute;left:50%;top:47%;width:var(--w);margin-left:calc(var(--w)/-2);margin-top:calc(var(--w)*-.3125);transform:translate3d(calc(var(--w)*var(--tx)),calc(var(--w)*var(--ty)),var(--tz)) rotateY(var(--r)) rotateZ(var(--rz,0deg))}
+.sx-dev>div{position:relative;border-radius:14px;box-shadow:0 26px 60px -18px #0e202747,0 0 0 1px #0e20271a}
+.sx-dev.main>div{border:clamp(5px,.75vw,11px) solid #17262d;border-radius:clamp(12px,1.5vw,22px);background:#17262d}
+.sx-dev.main>div::after{content:"";position:absolute;left:-9%;right:-9%;top:calc(100% + clamp(5px,.75vw,11px));height:clamp(8px,1.1vw,16px);border-radius:2px 2px 16px 16px;background:linear-gradient(#e9eff0,#aebcc0)}
+.sx-scr{container-type:inline-size;position:relative;aspect-ratio:1.6;overflow:hidden;border-radius:inherit;background:linear-gradient(135deg,#f4fdf4,#e9f7f3 45%,#e4effc);text-align:left;color:#14202e}
+.main .sx-scr{border-radius:clamp(6px,.8vw,11px)}
+.sx-scr>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sx-ui{position:absolute;inset:0;font-size:1.15cqw;line-height:1.4}
+.sx-ui b{font-weight:600}
+.u-side{position:absolute;inset:0 auto 0 0;width:4.9cqw;background:#ffffff80;border-right:1px solid #0e20270f;display:flex;flex-direction:column;align-items:center;gap:2.4cqw;padding-top:1.7cqw}
+.u-side i{width:1.2cqw;height:1.2cqw;border-radius:.3cqw;background:#48556a}.u-side i:first-child{width:2.8cqw;height:2.8cqw;border-radius:50%;background:#4fb593}
+.u-orb{position:absolute;left:47.6%;top:11%;width:9.8cqw;height:9.8cqw;border-radius:50%;background:radial-gradient(circle at 32% 26%,#fff,#fff0 45%),radial-gradient(circle at 50% 50%,#fff9 0,#fff0 60%,#cdb7ea99 95%),conic-gradient(#e6d7f6,#d5effa,#f6f3dc,#d8f3e6,#e6d7f6)}
+.u-hi{position:absolute;left:4.9cqw;right:0;top:30%;text-align:center;font-weight:600;font-size:1.9cqw;line-height:1.34}
+.u-cards{position:absolute;left:7.1cqw;right:2.2cqw;top:47.7%;height:20cqw;display:grid;grid-template-columns:repeat(4,1fr);gap:1.3cqw}
+.u-cards div{background:#fff;border-radius:1.5cqw;padding:1.6cqw;font-size:.98cqw;color:#3d4a59;display:flex;flex-direction:column;box-shadow:0 .6cqw 1.6cqw #0e20270f}
+.u-cards b{font-size:1.14cqw;color:#14202e;margin-bottom:.7cqw}
+.u-cards span{margin-top:auto;display:flex;flex-wrap:wrap;gap:.7cqw;justify-content:center}
+.u-cards em,.u-tag{font-style:normal;font-size:.82cqw;color:#1d5a3c;background:#effbf3;border:1px solid #d6f0df;border-radius:2cqw;padding:.45cqw 1cqw;white-space:nowrap}
+.u-in{position:absolute;left:17.9cqw;right:12.9cqw;bottom:2.8cqw;height:4.2cqw;border-radius:2.1cqw;background:#fff;display:flex;align-items:center;padding:0 1.4cqw 0 2cqw;color:#8792a0;font-size:.98cqw}
+.u-in::after{content:"";margin-left:auto;width:2.6cqw;height:2.6cqw;border-radius:50%;background:#4fb585}
+.u-top{height:4.7cqw;border-bottom:1px solid #0e202712;background:#ffffff8c;display:flex;align-items:center;gap:1cqw;padding:0 2cqw;font-weight:600;font-size:1.35cqw}
+.u-top i{width:2.3cqw;height:2.3cqw;border-radius:.6cqw;background:var(--c)}
+.u-chat{position:absolute;left:0;top:4.7cqw;bottom:0;width:27cqw;border-right:1px solid #0e202712;background:#ffffff80;padding:1.6cqw;display:flex;flex-direction:column;gap:1.3cqw;font-size:1.12cqw}
+.u-chat p{margin:0;padding:.9cqw 1.2cqw;border-radius:1cqw;background:#f0eefb;max-width:88%;align-self:flex-start;text-wrap:wrap}.u-chat p.me{align-self:flex-end;background:#e1eefb}
+.u-body{position:absolute;left:29.5cqw;right:2.4cqw;top:7.2cqw}
+.u-body>b{display:block;font-size:1.6cqw;padding-bottom:1.3cqw;border-bottom:1px solid #0e202712;margin-bottom:2cqw}
+.u-box{background:#fff;border-radius:1.2cqw;padding:1.8cqw;box-shadow:0 .5cqw 1.6cqw #0e202712}
+.u-row{display:grid;grid-template-columns:1fr 1fr;gap:1.6cqw;padding:1.15cqw .4cqw;border-top:1px solid #0e20270f}.u-row b{font-weight:600}
+.u-opt{padding:1.05cqw 1.2cqw;border:1px solid #0e202714;border-radius:.5cqw;margin-top:1.1cqw;background:#fafbfc}.u-opt.on{border-color:#58c9a2;background:#e5f9f0}
+.u-wave{display:flex;justify-content:center;align-items:center;gap:.6cqw;height:6cqw;margin:1cqw 0}.u-wave i{width:.5cqw;border-radius:1cqw;background:#4aa8dd;height:40%;animation:sx-wave .9s ease-in-out infinite alternate}
+@keyframes sx-wave{to{height:90%}}
+.sx-ping{position:absolute;z-index:3;left:50%;bottom:26px;translate:-50% 0;display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 24px 10px 12px;border:0;border-radius:28px;background:var(--ink);color:#fff!important;font-weight:500;white-space:nowrap;box-shadow:0 18px 40px -12px #0e202780}
+.sx-ping i{width:36px;height:36px;border-radius:50%;background:#e4f9f2;color:var(--ink);font-style:normal;font-weight:600;display:grid;place-items:center}
+.sx-ping[hidden]{display:none}
+
+.sx .sx-doubt{align-items:flex-start;text-align:left;justify-content:center;width:100%;max-width:1240px;margin:auto;gap:clamp(22px,4vh,42px)}
+.sx-doubt small{font-size:16px;color:var(--soft);transition:opacity .4s}
+.sx-doubt h2{font-size:clamp(56px,10.6vw,156px);line-height:.98;font-weight:600;letter-spacing:-.045em}
+.sx-try{font-size:clamp(21px,2.7vw,36px);line-height:1.3;color:var(--accent);min-height:2.7em;letter-spacing:-.02em}
+.sx-caret{display:inline-block;width:.1em;height:1.05em;margin-left:.08em;vertical-align:-.16em;background:currentColor;animation:sx-blink 1s steps(1) infinite}
+.sx.eat .sx-caret,.sx.eat small{opacity:0;animation:none}
+@keyframes sx-blink{50%{opacity:0}}
+
+.sx-ask{gap:24px}
+.sx-ask h2{font-size:clamp(28px,4.2vw,54px);line-height:1.08;font-weight:600;letter-spacing:-.035em;max-width:18em;outline:0}
+.sx-ask>p{color:var(--soft)}
+.sx-picks{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.sx-picks button,.sx-go{min-height:54px;padding:12px 26px;border:0;border-radius:27px;background:#fff;font-weight:500;transition:background .2s,color .2s}
+.sx-picks button:hover,.sx-go{background:var(--ink);color:#fff!important}
+
+.sx-result{gap:18px}
+.sx-result .was{font-size:clamp(18px,2vw,24px);color:var(--soft)}
+.sx-result .now{font-size:clamp(27px,3.9vw,50px);line-height:1.12;font-weight:600;letter-spacing:-.035em;max-width:20em;min-height:2.3em}
+.sx-go{margin-top:10px}
+
+.sx .sx-end{justify-content:center;gap:26px}
+.sx-end h2{font-size:clamp(36px,6.2vw,84px);line-height:1.03;font-weight:600;letter-spacing:-.045em;max-width:13em}
+.sx-end h2>span{display:block}
+.sx-end>p{font-size:clamp(17px,1.6vw,20px);max-width:36em}
+.sx dl{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 44px;margin:76px 0 0}
+.sx dt{font-size:14px;color:var(--soft)}.sx dd{margin:0;font-weight:500}
+.sx-end>p,.sx dl{transition:opacity .7s .7s}.sx:not([data-step=end]) .sx-end>*{opacity:0}
+
+.sx-ctl{position:absolute;z-index:2;bottom:22px;right:max(5vw,20px);display:flex;gap:8px}
+.sx-ctl button{min-height:44px;padding:8px 18px;border:1px solid #0e202733;border-radius:22px;background:#ffffffb3}
+@media(max-width:560px){.sx-picks{flex-direction:column;align-self:stretch}.sx-scene{padding-top:80px}.sx dl{gap:12px 28px}.sx-ask{gap:18px}.sx-dev{--w:86vw;top:55%}.sx-ping{bottom:84px}
+ .sx-dev.a{--tx:-.16!important;--ty:-.47!important}.sx-dev.b{--tx:.2!important;--ty:.62!important}.sx-dev.c,.sx-dev.d{display:none}}
+@media(prefers-reduced-motion:reduce){.sx *{animation:none!important;transition:none!important}}
+</style>
+
+<section class="sx" id="seraIntro" data-step="hero" aria-label="SERA introduction">
+  <canvas aria-hidden="true"></canvas>
+
+  <div class="sx-scene sx-hero" data-s="hero">
+    <h1>SERA, an AI career companion for designers</h1>
+    <p>Portfolio feedback, interview practice, career planning and an aptitude test, all in one place.</p>
+    <div class="sx-deck" aria-hidden="true"><div class="sx-tilt"></div></div>
+    <button class="sx-ping" type="button" hidden><i>?</i>Wait, one question…</button>
   </div>
 
-  <div class="sera-intro__details">
-    <div class="sera-intro__about">
-      <p class="sera-intro__label">Overview</p>
-      <h2 class="sera-intro__title">A career companion for designers.</h2>
-      <p class="sera-intro__text">SERA brings portfolio feedback, interview preparation, skill assessment and career planning into one guided experience.</p>
-    </div>
-
-    <dl class="sera-intro__meta">
-      <div><dt>Duration</dt><dd>3 months</dd></div>
-      <div><dt>Team</dt><dd>3 members</dd></div>
-      <div><dt>My role</dt><dd>Research, ideation, iterations &amp; UX/UI</dd></div>
-      <div><dt>Focus</dt><dd>Career growth for designers</dd></div>
-    </dl>
+  <div class="sx-scene sx-doubt" data-s="doubt">
+    <small>A question from my mock jury</small>
+    <h2 class="sx-big" data-split>Why not just use ChatGPT?</h2>
+    <p class="sx-try"><span data-typed></span><i class="sx-caret"></i></p>
   </div>
+
+  <div class="sx-scene sx-ask" data-s="ask">
+    <div class="sx-slot"></div>
+    <p data-hint></p>
+    <h2 data-q tabindex="-1" aria-live="polite"></h2>
+    <div class="sx-picks"></div>
+  </div>
+
+  <div class="sx-scene sx-result" data-s="result">
+    <div class="sx-slot"></div>
+    <p class="was" data-was></p>
+    <p class="now" data-now aria-live="polite"></p>
+    <button class="sx-go" type="button">That's what SERA does</button>
+  </div>
+
+  <div class="sx-scene sx-end" data-s="end">
+    <h2><span data-split>AI can give you an answer.</span><span data-split>SERA makes sure you have one.</span></h2>
+    <p>An AI career companion that questions designers the way a good mentor would, so they can explain their work when it counts.</p>
+    <dl><div><dt>My role</dt><dd>Research to UI</dd></div><div><dt>Team</dt><dd>3 members</dd></div><div><dt>Focus</dt><dd>Career growth for designers</dd></div></dl>
+  </div>
+
+  <div class="sx-ctl"><button type="button" data-replay>Replay</button><button type="button" data-skip>Skip intro</button></div>
 </section>
+
+<script>
+{
+/* ---------- EDIT THE WORDS HERE ---------- */
+const TRIES=["Because it's more personal.","Because it has four workspaces.","Because it's made for designers."];
+const GIVE_UP="I didn't have a good answer.";
+const FIRST="Think of the last thing you designed. Why did you do it that way?";
+const WHY=[ // [their answer, SERA's next question, how the final sentence starts]
+  ["It looked cleaner","Cleaner for whom?","I simplified the screen"],
+  ["Users were confused","Which users, exactly?","I redesigned the flow"],
+  ["Someone asked me to","Who were they worried about?","I changed the design"]];
+const WHO=["New users","People in a hurry","Honestly, just me"];
+const KNOW=["I watched them get stuck","They told me","I was guessing"];
+const CHECK=["Watch someone use it","Ask a few users","Test two versions"];
+const sentence=(what,who,how)=>{
+  const w=WHO[who].toLowerCase();
+  if(who===2)return `${what} because I preferred it. Next, I'll ${CHECK[how].toLowerCase()} to see if it works.`;
+  return [`${what} because I watched ${w} get stuck.`,`${what} because ${w} told me they were stuck.`,`${what} because I think ${w} get stuck. Next, I'll test that.`][how];
+};
+/* ----------------------------------------- */
+
+const root=document.getElementById('seraIntro'),$=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const real=ms=>new Promise(r=>setTimeout(r,ms)),wait=ms=>real(calm?0:ms);
+let run=0,round=0,ans=[];
+
+// split headings into letters, keeping them readable for screen readers
+$$('[data-split]').forEach(h=>{const t=h.textContent;h.innerHTML=`<span aria-hidden="true">${t.split(' ').map(w=>`<span class="sx-w">${[...w].map(c=>`<span class="sx-l">${c}</span>`).join('')}</span>`).join(' ')}</span>`;
+  const r=document.createElement('span');r.textContent=t;r.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)';h.append(r)});
+const qLetters=$$('.sx-doubt .sx-l'),aLetters=$$('.sx-end .sx-l');
+
+/* ---------- the liquid orb ---------- */
+const cv=$('canvas'),gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false});
+const o={x:0,y:0,r:0,vx:0,vy:0,vr:0,tx:0,ty:0,tr:0,w:1,kick:0,lx:-.3,ly:.35,hue:0,thue:0},ptr={x:-1e4,y:-1e4};
+let U={},ctx2=null;
+if(gl){
+  const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x},p=gl.createProgram();
+  gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+  gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`precision highp float;
+uniform vec2 c,look,sq;uniform float r,t,w,hue,px,glow;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){return n(p)*.6+n(p*2.1+7.)*.3+n(p*4.3+3.)*.1;}
+void main(){
+  vec2 p=(gl_FragCoord.xy-c)/r;
+  float l=length(sq);if(l>.001){vec2 d=sq/l;float a=dot(p,d);p+=d*a*(1./(1.+l)-1.);p-=(p-d*dot(p,d))*-l*.5;}
+  vec2 dir=normalize(p+1e-5);
+  float e=1.+w*(n(dir*1.5+t*.55+9.)-.5)+w*.45*(n(dir*3.2-t*.8+30.)-.5);
+  float d=length(p)/e,aa=clamp((1.-d)*r/(1.6*px)+.5,0.,1.);
+  if(aa<=0.){gl_FragColor=vec4(0.);return;}
+  float z=sqrt(max(0.,1.-min(d,1.)*min(d,1.)));
+  vec2 q=p*1.15;q+=1.1*vec2(fbm(q+t*.13),fbm(q+5.2-t*.11));
+  float f=fbm(q*1.2+t*.08);
+  vec3 col=.9+.095*cos(6.283*(f*1.5+d*.28+hue+vec3(.0,.36,.62)));
+  col=mix(col,vec3(1.),(.3+.45*glow)*smoothstep(.95,.0,length(p-look)));
+  col=mix(col,vec3(.76,.68,.93),.6*pow(1.-z,2.4));
+  col+=.3*glow*smoothstep(.3,.0,length(p-look*1.35));
+  gl_FragColor=vec4(min(col,1.)*aa,aa);
+}`));
+  gl.linkProgram(p);gl.useProgram(p);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);gl.useProgram(p);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  for(const k of['c','look','sq','r','t','w','hue','px','glow'])U[k]=gl.getUniformLocation(p,k);
+}else ctx2=cv.getContext('2d');
+
+let W=1,H=1,D=1;
+function size(){W=root.clientWidth;H=root.clientHeight;D=Math.min(devicePixelRatio||1,W>1500?1.25:1.75);cv.width=W*D;cv.height=H*D;if(gl)gl.viewport(0,0,cv.width,cv.height)}
+let last=0,seen=true;
+function frame(now){
+  requestAnimationFrame(frame);if(!seen||document.hidden){last=now;return}
+  let dt=Math.min(.05,(now-last)/1000||.016);last=now;
+  if(calm){o.x=o.tx;o.y=o.ty;o.r=o.tr}
+  else for(let s=0;s<4;s++){const k=dt/4;   // springs give the jelly overshoot
+    o.vx+=((o.tx-o.x)*46-o.vx*9)*k;o.vy+=((o.ty-o.y)*46-o.vy*9)*k;o.vr+=((o.tr-o.r)*70-o.vr*9.5)*k;
+    o.x+=o.vx*k;o.y+=o.vy*k;o.r+=o.vr*k}
+  o.kick*=Math.exp(-dt*2.6);o.hue+=(o.thue-o.hue)*dt*2;
+  const far=ptr.x<-999,ax=far?-.3:Math.max(-.42,Math.min(.42,(ptr.x-o.x)/W)),ay=far?.35:Math.max(-.42,Math.min(.42,(o.y-ptr.y)/H));
+  o.lx+=(ax-o.lx)*dt*5;o.ly+=(ay-o.ly)*dt*5;
+  const r=Math.max(o.r,0),big=Math.min(1,170/Math.max(r,1));
+  if(gl){gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+    if(r>.5){gl.uniform2f(U.c,o.x*D,(H-o.y)*D);gl.uniform1f(U.r,r*D);gl.uniform1f(U.px,1);
+      gl.uniform1f(U.t,calm?3:now/1000%1000);gl.uniform1f(U.w,(.13+o.kick*.5)*big*big);gl.uniform1f(U.hue,o.hue);gl.uniform1f(U.glow,big*big);gl.uniform2f(U.look,o.lx,o.ly);
+      const m=Math.min(.32,Math.hypot(o.vx,o.vy)/5200)*big,v=Math.hypot(o.vx,o.vy)||1;gl.uniform2f(U.sq,o.vx/v*m,-o.vy/v*m);
+      gl.drawArrays(gl.TRIANGLES,0,3)}
+  }else if(ctx2){ctx2.setTransform(D,0,0,D,0,0);ctx2.clearRect(0,0,W,H);if(r>.5){const g=ctx2.createRadialGradient(o.x-r*.3,o.y-r*.35,0,o.x,o.y,r);g.addColorStop(0,'#fff');g.addColorStop(.6,'#d3eef3');g.addColorStop(1,'#dcccf3');ctx2.fillStyle=g;ctx2.beginPath();ctx2.arc(o.x,o.y,r,0,7);ctx2.fill()}}
+}
+
+/* ---------- the product screens ----------
+   Drawn in code. If your real screenshot exists at the path below, it is shown instead. */
+const SHOTS='sera_assets/product/';
+const app=(c,name,chat,title,body)=>`<div class="sx-ui"><div class="u-top" style="--c:${c}"><i></i>${name}</div><div class="u-chat">${chat.map(t=>t[0]==='>'?`<p class="me">${t.slice(1)}</p>`:`<p>${t}</p>`).join('')}</div><div class="u-body"><b>${title}</b>${body}</div></div>`;
+const card=(t,d,k)=>`<div><b>${t}</b>${d}<span>${k.map(x=>`<em>${x}</em>`).join('')}</span></div>`;
+const SCREENS=[ // class, x, y, depth, turn, screenshot, drawing
+ ['c',-1.2,.05,'-420px','34deg','cg-app-gap.webp',app('#4fb593','Career Growth',['Let\'s evaluate the gap between you today and a Senior Designer.','>Show the Promotion Gap','To bridge this, focus on one growth opportunity.'],'The Promotion Gap',`<div class="u-box"><div class="u-row" style="border:0"><b>You today</b><b>Senior designers</b></div>${[['Designing assigned layouts','Owning the core product metric'],['Receiving feature specs','Influencing the roadmap'],['Presenting mockups','Presenting trade-offs']].map(x=>`<div class="u-row"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div>`)],
+ ['d',1.2,.05,'-420px','-34deg','at-app-question.webp',app('#4fb593','Career aptitude test',['Earlier we explored your portfolio. This will help me understand your working style.','>Which assessment are we taking?'],'Question 8 of 13',`<div class="u-box"><b style="font-size:1.5cqw">You are managing multiple priorities with limited time. What is your approach?</b>${['Focus on high-impact tasks first','Try to balance everything equally','Re-negotiate scope or timelines','Extend your working time'].map((x,i)=>`<div class="u-opt${i?'':' on'}">${x}</div>`).join('')}</div>`)],
+ ['a',-.72,-.02,'-210px','24deg','ps-app-input.webp',app('#5b6fe0','Portfolio Synthesis',['Awesome! Please paste your portfolio link below.','>Here is my portfolio link','Your visual hierarchy is clean, but the storytelling is a bit weak.'],'Portfolio Diagnostics',`<div style="display:grid;grid-template-columns:1fr 1.7fr;gap:1.6cqw;align-items:start"><div class="u-box" style="text-align:center">Portfolio health<b style="display:block;font-size:4cqw;line-height:1.3">72%</b><span class="u-tag" style="color:#b93a3a;background:#fdecec;border-color:#f8d0d0">Needs better storytelling</span></div><div>${[['Strong visual hierarchy','Clear vertical rhythm on screens.'],['Clean interface layouts','Gives assets space to breathe.'],['Jumps directly to final mockups','Hiring managers want to see your process.']].map(x=>`<div class="u-box" style="padding:1.2cqw 1.5cqw;margin-bottom:1.1cqw"><b>${x[0]}</b><br>${x[1]}</div>`).join('')}</div></div>`)],
+ ['b',.72,-.02,'-210px','-24deg','iv-app-practice.webp',app('#3d8fe0','Interview Prep',['Ready to start a live practice round for this stage?','>Start Live Practice','Hi, thanks for taking the time to chat today. Could you tell me about your background?'],'Live Interview Simulation',`<div class="u-box" style="width:62%;margin:2cqw auto 0;text-align:center;padding:3cqw"><b style="font-size:1.5cqw">Design Hiring Manager Mode</b><br>The coach is evaluating your live responses.<div class="u-wave">${Array.from({length:9},(_,i)=>`<i style="animation-delay:-${i*.23}s"></i>`).join('')}</div>Timer: 01:24</div>`)],
+ ['main',0,0,'0px','0deg','sera-home.webp',`<div class="sx-ui"><div class="u-side"><i></i><i></i><i></i><i></i></div><div class="u-orb"></div><div class="u-hi">Hello, I am Sera.<br>I\u2019m here to help you excel in your design career.<br>Let's begin.</div><div class="u-cards">${card('Portfolio Synthesis','Transform your portfolio by refining existing projects and building the ones that truly showcase your potential.',['Start Journey','Identify Gaps','Build Project'])}${card('Interview Prep','Practice how you present, think, and respond.',['Mock interview','Questions','Storytelling'])}${card('Career Growth','Map your trajectory, identify gaps, and build a roadmap to senior roles.',['Assess gaps','Growth plan','Target skills'])}${card('Career aptitude test','Evaluate your decision-making style, core design strengths, and cognitive gaps.',['Start test','Growth advice'])}</div><div class="u-in">Type your response or upload your portfolio...</div></div>`]];
+$('.sx-tilt').innerHTML=SCREENS.map(([c,x,y,z,t,,ui])=>`<div class="sx-dev ${c}" style="--tx:${x};--ty:${y};--tz:${z};--r:${t}"><div><div class="sx-scr">${ui}</div></div></div>`).join('');
+const devs=$$('.sx-dev>div');
+SCREENS.forEach((sc,i)=>{const im=new Image();im.alt='';im.onload=()=>devs[i].querySelector('.sx-scr').append(im);im.src=SHOTS+sc[5]});
+
+// screens fan out from behind the laptop
+function open_(){if(calm)return;const b=mid($('.sx-dev.main'));
+  devs.forEach((d,i)=>{const m=i===4,[x]=mid(d);
+    d.animate(m?[{transform:'translateY(70vh) scale(.9)'},{transform:'none'}]:[{transform:`translateX(${(b[0]-x)*1.2}px) scale(.8)`,opacity:0},{opacity:1,offset:.4},{transform:'none',opacity:1}],{duration:m?1100:1200,delay:m?100:900+(i<2?170:0),easing:'cubic-bezier(.16,.9,.2,1)',fill:'backwards'})});
+  [$('.sx-hero h1'),$('.sx-hero>p')].forEach((e,i)=>e.animate([{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'none'}],{duration:800,delay:150+i*120,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}))}
+// the question lands and knocks every screen out of the way
+async function crash(){if(calm)return;
+  [$('.sx-hero h1'),$('.sx-hero>p'),$('.sx-ping')].forEach(e=>e.animate([{opacity:1},{opacity:0}],{duration:220,fill:'forwards'}));
+  const a=devs.map((d,i)=>{const side=[-1,1,-1,1,.25][i];
+    return d.animate([{transform:'none',easing:'cubic-bezier(.2,.8,.4,1)'},{transform:`translate(${side*26}px,-46px) rotate(${side*5}deg)`,offset:.24,easing:'cubic-bezier(.6,0,.95,.55)'},{transform:`translate(${side*340}px,130vh) rotate(${side*58}deg)`}],{duration:1050,delay:[90,120,40,60,0][i],fill:'both'}).finished});
+  await Promise.all(a).catch(()=>{})}
+function slam(){if(calm)return;qLetters.forEach((l,i)=>l.animate([{transform:`translateY(-60vh) rotate(${Math.random()*70-35}deg) scale(1.5)`,opacity:0},{opacity:1,offset:.35},{transform:'translateY(9px) scaleY(.86)',offset:.72},{transform:'none',opacity:1}],{duration:620,delay:i*26,easing:'cubic-bezier(.5,0,.6,1)',fill:'backwards'}))}
+
+/* ---------- movement ---------- */
+const mid=el=>{const a=el.getBoundingClientRect(),b=root.getBoundingClientRect();return[a.left+a.width/2-b.left,a.top+a.height/2-b.top]};
+const jump=(x,y,r)=>{Object.assign(o,{x,y,r,tx:x,ty:y,tr:r,vx:0,vy:0,vr:0})};
+function place(){
+  const s=root.dataset.step;
+  if(s==='ask'||s==='result'){const el=$(`[data-s=${s}] .sx-slot`),[x,y]=mid(el);o.tx=x;o.ty=y;o.tr=Math.min(el.clientHeight*.42,W*.3,105+round*16)}
+  if(s==='end'){const R=Math.max(W,900)*.62;o.tx=W/2;o.tr=R;o.ty=$('dl').getBoundingClientRect().top-root.getBoundingClientRect().top-56+R}
+}
+function show(step){root.dataset.step=step;$$('.sx-scene').forEach(s=>s.inert=s.dataset.s!==step);$('[data-skip]').hidden=step==='end';place()}
+const clearFx=()=>root.getAnimations({subtree:true}).forEach(a=>a instanceof CSSTransition||a instanceof CSSAnimation||a.cancel());
+
+// the orb swallows every letter of the question
+async function eat(me){
+  const [cx,cy]=mid($('.sx-caret'));jump(cx,cy,3);root.classList.add('eat');$('[data-typed]').textContent='';
+  o.tx=W/2;o.ty=H/2;o.tr=34;await real(420);if(me!==run)return;
+  let got=0;
+  await Promise.all(qLetters.map((l,i)=>{
+    const [x,y]=mid(l),dx=W/2-x,dy=H/2-y,sw=.55+Math.random()*.4,dist=Math.hypot(dx,dy);l.style.transform='';
+    return l.animate([{transform:'none',opacity:1},
+      {transform:`translate(${-dx*.06}px,${-dy*.06}px) rotate(${Math.random()*30-15}deg)`,offset:.18},
+      {transform:`translate(${dx*.5-dy*sw}px,${dy*.5+dx*sw}px) rotate(${160+Math.random()*120}deg) scale(.7)`,offset:.62,opacity:1},
+      {transform:`translate(${dx}px,${dy}px) rotate(520deg) scale(.08)`,opacity:.6}],
+      {duration:1050+Math.random()*250,delay:dist*.75+Math.random()*260,easing:'cubic-bezier(.5,0,.75,.4)',fill:'both'}).finished
+      .then(()=>{l.style.opacity=0;if(me===run){got++;o.tr=34+got*104/qLetters.length;o.kick=Math.min(.6,o.kick+.09);o.thue+=.006}}).catch(()=>{})}));
+}
+// the headline comes back out of the orb
+function spit(){
+  if(calm)return;const x0=W/2,y0=H*.62;
+  aLetters.forEach((l,i)=>{const [x,y]=mid(l),dx=x0-x,dy=y0-y;
+    l.animate([{transform:`translate(${dx}px,${dy}px) rotate(${Math.random()*360-180}deg) scale(.05)`,opacity:0},
+      {transform:`translate(${dx*.35+(Math.random()-.5)*260}px,${dy*.2-70}px) rotate(${Math.random()*80-40}deg) scale(1.25)`,opacity:1,offset:.5},
+      {transform:'none',opacity:1}],{duration:1150,delay:260+i*13,easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards'})});
+}
+function finish(){run++;clearFx();round=3;if(!o.r)jump(W/2,H/2,20);
+  if(!calm){o.tx=W/2;o.ty=H/2;o.vr=Math.hypot(W,H)*5}
+  o.thue+=.25;show('end');spit()}
+
+/* ---------- the conversation ---------- */
+async function type(el,t,me,ms){for(let i=1;i<=t.length;i++){if(me!==run)return;el.textContent=t.slice(0,i);await wait(ms)}}
+function ask(q,opts,hint){
+  $('[data-hint]').textContent=hint;$('[data-q]').textContent=q;
+  $('.sx-picks').innerHTML=opts.map((t,i)=>`<button type="button" data-i="${i}">${t}</button>`).join('');
+  show('ask');
+  if(!calm)[$('[data-q]'),...$$('.sx-picks button')].forEach((e,i)=>e.animate([{opacity:0,transform:'translateY(26px)'},{opacity:1,transform:'none'}],{duration:600,delay:120+i*70,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));
+}
+let busy=false;
+$('.sx-picks').onclick=async e=>{
+  const b=e.target.closest('button');if(!b||busy)return;busy=true;const me=run,i=+b.dataset.i;
+  ans[round]=i;
+  if(!calm){const [x,y]=mid(b);$$('.sx-picks button').forEach(z=>z!==b&&z.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'}));
+    await b.animate([{transform:'none'},{transform:`translate(${(o.x-x)*.3}px,${(o.y-y)*.35}px) scale(1.06)`,offset:.4},{transform:`translate(${o.x-x}px,${o.y-y}px) scale(.05)`}],{duration:560,easing:'cubic-bezier(.5,0,.8,.5)',fill:'forwards'}).finished.catch(()=>{})}
+  busy=false;if(me!==run)return;
+  o.kick=.75;o.vr+=420;o.thue+=.16;round++;
+  if(round===1)ask(WHY[i][1],WHO,'Okay.');
+  else if(round===2)i===2?ask("How could you check it works for anyone else?",CHECK,'Points for honesty.'):ask('And how do you know?',KNOW,'Getting closer.');
+  else{$('[data-was]').textContent=`You started with “${WHY[ans[0]][0]}.”`;$('[data-now]').textContent='';show('result');await wait(500);
+    type($('[data-now]'),sentence(WHY[ans[0]][2],ans[1],ans[2]),me,24);return}
+  $('[data-q]').focus({preventScroll:true});
+};
+$('.sx-go').onclick=finish;$('[data-skip]').onclick=finish;$('[data-replay]').onclick=()=>play();
+
+async function play(){
+  const me=++run,T=$('[data-typed]');busy=false;round=0;ans=[];clearFx();root.classList.remove('eat');
+  qLetters.forEach(l=>{l.style.opacity='';l.style.transform=''});jump(W/2,H/2,0);o.hue=o.thue=0;T.textContent='';$('.sx-ping').hidden=true;show('hero');open_();
+  const go=new Promise(f=>$('.sx-ping').onclick=f);
+  await Promise.race([go,real(calm?3000:4700)]);if(me!==run)return;
+  $('.sx-ping').hidden=false;if(!calm)$('.sx-ping').animate([{transform:'translateY(120px)'},{transform:'none'}],{duration:650,easing:'cubic-bezier(.2,1.4,.4,1)'});
+  await Promise.race([go,real(3000)]);if(me!==run)return;
+  await crash();if(me!==run)return;
+  clearFx();show('doubt');slam();
+  if(calm){T.textContent=GIVE_UP;await real(4000);if(me!==run)return;ask(FIRST,WHY.map(w=>w[0]),'Now you try.');return}
+  await wait(1300);
+  for(const t of TRIES){await type(T,t,me,28);await wait(400);
+    while(T.textContent&&me===run){T.textContent=T.textContent.slice(0,-2);await wait(13)}await wait(150);if(me!==run)return}
+  await type(T,GIVE_UP,me,45);await wait(1200);if(me!==run)return;
+  await eat(me);if(me!==run)return;
+  o.kick=1;o.vr+=500;await wait(380);if(me!==run)return;
+  ask(FIRST,WHY.map(w=>w[0]),'Now you try.');
+}
+
+/* ---------- pointer: letters lean away, the orb looks at you, poke it ---------- */
+root.addEventListener('pointermove',e=>{const b=root.getBoundingClientRect();ptr.x=e.clientX-b.left;ptr.y=e.clientY-b.top;
+  if(!calm&&e.pointerType!=='touch'&&root.dataset.step==='hero'){const d=$('.sx-deck').style;d.setProperty('--ry',(ptr.x/W-.5)*9+'deg');d.setProperty('--rx',(.5-ptr.y/H)*7+'deg')}
+  if(calm||e.pointerType==='touch'||root.dataset.step!=='doubt'||root.classList.contains('eat'))return;
+  qLetters.map(l=>{const w=l.parentNode;return[l,l.offsetLeft+l.offsetWidth/2,l.offsetTop+l.offsetHeight/2]}).forEach(([l,x,y])=>{
+    const dx=x-ptr.x,dy=y-ptr.y,d=Math.hypot(dx,dy),f=Math.max(0,1-d/210);l.style.transition='transform .25s';
+    l.style.transform=f?`translate(${dx/(d||1)*f*30}px,${dy/(d||1)*f*30}px) rotate(${dx/170*f*22}deg)`:''})});
+root.addEventListener('pointerleave',()=>{ptr.x=ptr.y=-1e4;if(!root.classList.contains('eat'))qLetters.forEach(l=>l.style.transform='')});
+root.addEventListener('pointerdown',e=>{const b=root.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
+  if(e.target.closest('button')||Math.hypot(x-o.x,y-o.y)>o.r)return;o.kick=1;o.vx+=(o.x-x)*7;o.vy+=(o.y-y)*7;o.thue+=.12});
+
+new ResizeObserver(()=>{size();place()}).observe(root);
+new IntersectionObserver(e=>seen=e[0].isIntersecting).observe(root);
+size();requestAnimationFrame(frame);
+(document.fonts?Promise.race([document.fonts.ready,real(1200)]):real(0)).then(play);
+}
+</script>
+<!-- ============ SERA INTRO: END ============ -->
 
 <!-- 01 HERO (title, chips, laptop) - hidden for now; remove the comment markers to restore.
 <section id="hero-overview" class="dark-section">
@@ -1636,108 +1464,123 @@
   </div>
 </section>
 
-<!-- 03 PROBLEM -->
-<section id="problem">
-  <div class="wrap problem-inner">
-    <div class="section-head">
-      <span class="eyebrow reveal-el">The problem</span>
-      <h2 class="reveal-el">Career growth shouldn&rsquo;t feel like piecing together a puzzle.</h2>
-      <p class="research-support reveal-el">Designers piece their growth together from scattered resources, which makes it feel fragmented and overwhelming.</p>
+<!-- 03 PROBLEM - pasted unchanged from sera-problem.html -->
+<!-- ============ SERA PROBLEM: START (copy from here to END) ============
+     Everything is scoped to .sp. Parents must not use overflow:hidden, or the pinning stops. -->
+<style>
+.sp{--ink:#0e2027;--n:0;position:relative;height:520vh;background:linear-gradient(#e4f9f2,#f6faf8 85%);color:var(--ink);font:400 17px/1.5 Inter,-apple-system,sans-serif;color-scheme:light}
+.sp *{box-sizing:border-box;min-width:0}
+.sp h2,.sp p{margin:0;font-family:inherit;text-wrap:balance}
+.sp-pin{position:sticky;top:0;height:100vh;height:100svh;min-height:600px;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:96px max(4vw,16px) 28px;gap:clamp(18px,3vh,34px)}
+.sp-head{display:grid;text-align:center;justify-items:center;width:100%}
+.sp-head>div{grid-area:1/1;transition:opacity .4s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.sp-head h2{font-size:clamp(34px,5.5vw,76px);line-height:1.02;font-weight:600;letter-spacing:-.045em}
+.sp .sp-head p{margin:14px auto 0;font-size:clamp(16px,1.4vw,19px);max-width:41em}
+.sp-b{opacity:0;transform:translateY(26px)}
+.sp.done .sp-a{opacity:0;transform:translateY(-26px)}.sp.done .sp-b{opacity:1;transform:none}
+
+.sp-board{position:relative;flex:1 1 0;width:100%;max-width:1240px;display:grid;place-items:center}
+/* the portfolio that everyone has an opinion about */
+.sp-pf{--w:min(100%,760px,calc((100vh - 350px)*1.5));width:var(--w);aspect-ratio:1.5;container-type:inline-size;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 40px 80px -30px #0e202752, 0 0 0 1px #0e202712;transition:transform .7s cubic-bezier(.3,1.5,.5,1),background .5s}
+.sp-pf *{transition:all .6s cubic-bezier(.3,1.35,.5,1)}
+.sp-nav{height:7cqw;padding:0 4cqw;display:flex;align-items:center;gap:3cqw;font-size:2cqw;border-bottom:1px solid #0e202714}.sp-nav b{margin-right:auto;font-weight:600}
+.sp-main{position:relative;height:calc(100% - 7cqw);padding:4cqw;display:flex;flex-direction:column;gap:2.2cqw}
+.sp-t{font-size:6cqw;line-height:1;font-weight:600;letter-spacing:-.04em}
+.sp-d{font-size:2cqw;line-height:1.45;max-width:46cqw;color:#46565c}
+.sp-pics{flex:1;display:grid;grid-template-columns:1.5fr 1fr;gap:2.4cqw}
+.sp-pics>i{position:relative;border-radius:1.4cqw;background:#bfeadb;overflow:hidden}.sp-pics>i+i{background:#f7cfa9}
+.sp-pics>i::before,.sp-pics>i::after{content:"";position:absolute;top:16%;width:26%;aspect-ratio:.5;border-radius:1.6cqw;background:linear-gradient(#0f7d5e 0 34%,#fff 34% 46%,#e6efe9 46% 56%,#fff 56% 82%,#0e2027 82% 92%,#fff 92%);border:.5cqw solid #0e2027}
+.sp-pics>i::before{left:20%}.sp-pics>i::after{left:54%;top:30%}
+.sp-pics>i+i::before{left:32%;width:40%;background:linear-gradient(#fff 0 12%,#e0693b 12% 50%,#fff 50% 58%,#f3dfcd 58% 68%,#fff 68%)}.sp-pics>i+i::after{display:none}
+.sp-proc{flex:none;display:flex;gap:1cqw;height:0;opacity:0}
+.sp-proc i{flex:1;border-radius:.5cqw;background:#ffe06b;box-shadow:0 .3cqw .6cqw #0002}.sp-proc i:nth-child(3n){background:#ffb3d1}.sp-proc i:nth-child(3n+1){background:#aee0ff}.sp-proc i:nth-child(even){transform:rotate(5deg)}.sp-proc i:nth-child(odd){transform:rotate(-4deg)}
+/* each comment changes the page */
+.sp.c1 .sp-proc{height:9cqw;opacity:1}
+.sp.c2 .sp-pics{flex:0 0 13cqw}.sp.c2 .sp-pics>i+i{transform:scale(.62) rotate(-5deg)}
+.sp.c3 .sp-t{font-size:12.5cqw;letter-spacing:-.06em;margin-right:-20cqw}
+.sp.c4 .sp-pf{background:#ff4fa0}.sp.c4 .sp-nav{background:#ffe13d}.sp.c4 .sp-t{color:#ffe13d}.sp.c4 .sp-pics>i{background:#3f6df6}.sp.c4 .sp-d{color:#fff}
+.sp.c5 .sp-d{opacity:0}.sp.c5 .sp-nav span{opacity:0}.sp.c5 .sp-pics>i:first-child{transform:translateX(-46%) scale(.8)}
+.sp.c6 .sp-pf{transform:rotate(-5deg) skewX(-3deg)}.sp.c6 .sp-t{transform:rotate(7deg) translate(2cqw,3cqw)}.sp.c6 .sp-nav{transform:rotate(-3deg)}.sp.c6 .sp-proc{transform:translate(9cqw,5cqw) rotate(-8deg)}
+
+/* live-cursor comments */
+.sp-c{position:absolute;left:var(--x);top:var(--y);z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:6px;opacity:0;pointer-events:none;transform:translate(var(--fx),var(--fy));transition:transform .85s cubic-bezier(.2,1.1,.3,1),opacity .25s}
+.sp-c.on{opacity:1;transform:none;pointer-events:auto}
+.sp-c.new{z-index:4}.sp-c:hover,.sp-c:focus-within{z-index:5}
+.sp-c svg{width:26px;height:26px;margin-bottom:-4px;filter:drop-shadow(0 3px 3px #0003)}
+.sp-c button{font:inherit;text-align:left;cursor:pointer;border:0;border-radius:4px 20px 20px 20px;padding:11px 18px 13px;background:var(--c);color:var(--k);box-shadow:0 14px 30px -12px #0e202766;transition:transform .2s}
+.sp-c button:hover{transform:translateY(-3px)}.sp-c button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.sp-c small{display:block;font-size:13px;font-weight:500}
+.sp-c strong{display:block;font-size:clamp(17px,1.65vw,22px);line-height:1.2;font-weight:600;letter-spacing:-.02em}
+.sp-r{margin-left:22px;border-radius:18px;padding:8px 15px;font-size:15px;font-weight:500;background:#fff;color:var(--ink);box-shadow:0 10px 22px -10px #0e202759;animation:sp-pop .35s cubic-bezier(.2,1.6,.4,1)}
+.sp-r.me{background:var(--ink);color:#fff}
+@keyframes sp-pop{from{transform:scale(.6);opacity:0}}
+.sp-tip{font-weight:500;font-size:16px;opacity:0;transition:opacity .4s;position:relative;z-index:3}.sp.c1 .sp-tip{opacity:1}
+
+@media(max-width:700px){
+ .sp-pin{padding-top:84px;padding-bottom:18px}
+ .sp-pf{--w:100%;aspect-ratio:1.02}.sp-pf .sp-t{font-size:8.6cqw}.sp-pf .sp-d{font-size:3.2cqw;max-width:75cqw}.sp-nav{font-size:3cqw}
+ .sp.c3 .sp-t{font-size:16cqw}
+ .sp-c{left:var(--mx);top:var(--my)}.sp-c button{padding:8px 14px 10px}.sp-c strong{font-size:16px}.sp-c svg{width:20px;height:20px}
+}
+@media(prefers-reduced-motion:reduce){.sp{height:auto}.sp *{transition:none!important;animation:none!important}.sp-pin{position:relative}}
+</style>
+
+<section class="sp" id="problem" aria-label="The problem">
+  <div class="sp-pin">
+    <div class="sp-head">
+      <div class="sp-a"><h2>“Is my portfolio good enough?”</h2><p>Every designer asks this. So they ask around.</p></div>
+      <div class="sp-b"><h2>Six opinions. Not one reason.</h2><p>Designers collect advice from everywhere. It conflicts, it rarely explains why, and nobody helps with what to do next.</p></div>
     </div>
-
-    <div class="pfield" id="problemField">
-      <!-- visual fragments (decorative) -->
-      <div class="pfrag pf-portfolio" style="--x:2%; --y:4%; --mx:0%; --my:1%; --r:-2deg; --fx:-18px; --fy:0px; --d:150ms" aria-hidden="true">
-        <div class="pfp-nav"><i class="fb" style="width:3.2em"></i><span><i class="fb" style="width:1.8em"></i><i class="fb" style="width:1.8em"></i><i class="fb" style="width:1.8em"></i></span></div>
-        <i class="fb pfp-title"></i>
-        <i class="fb pfp-sub"></i>
-        <div class="pfp-grid"><span class="is-sage"></span><span></span><span></span><span></span></div>
-      </div>
-
-      <div class="pfrag pf-feedback" style="--x:31%; --y:0%; --mx:52%; --my:0%; --r:0deg; --fy:-14px; --d:450ms" aria-hidden="true">
-        <div class="pnote" style="--nx:0em; --ny:1.4em; --nr:-4deg"><span class="pnote-who"><b></b><i class="fb" style="width:3.5em"></i></span><p>Show more process?</p></div>
-        <div class="pnote" style="--nx:8em; --ny:0em; --nr:3deg"><span class="pnote-who"><b class="is-sage"></b><i class="fb" style="width:2.6em"></i></span><p>Cut the intro.</p></div>
-        <div class="pnote" style="--nx:6.5em; --ny:6.6em; --nr:-1deg"><span class="pnote-who"><b></b><i class="fb" style="width:4em"></i></span><p>Too many screens.</p></div>
-      </div>
-
-      <div class="pfrag pf-skills" style="--x:81%; --y:6%; --mx:0%; --my:27%; --r:2deg; --fx:18px; --fy:0px; --d:700ms" aria-hidden="true">
-        <i class="fb"></i>
-        <div class="psk"><i class="fb"></i><span><b style="width:78%"></b></span></div>
-        <div class="psk"><i class="fb"></i><span><b style="width:34%"></b></span></div>
-        <div class="psk"><i class="fb"></i><span class="is-gap"></span></div>
-        <div class="psk"><i class="fb"></i><span><b class="is-sage" style="width:56%"></b></span></div>
-        <div class="psk"><i class="fb"></i><span><b style="width:14%"></b></span></div>
-      </div>
-
-      <div class="pfrag pf-interview" style="--x:80%; --y:43%; --mx:52%; --my:63%; --fx:20px; --fy:0px; --d:950ms" aria-hidden="true">
-        <span class="piq-tag">Q.04</span>
-        <p class="piq-q">&ldquo;Walk me through a design decision you&rsquo;d change.&rdquo;</p>
-        <i class="piq-a"></i><i class="piq-a" style="width:62%"></i>
-      </div>
-
-      <div class="pfrag pf-path" style="--x:1%; --y:43%; --fx:-18px; --fy:0px; --o:.9; --d:1150ms" aria-hidden="true">
-        <svg viewBox="0 0 180 90" focusable="false">
-          <path class="pp-line" d="M12 72 C 32 72, 38 48, 58 46"/>
-          <path class="pp-line pp-dash" d="M76 42 C 94 38, 98 22, 116 21"/>
-          <path class="pp-line pp-dash" d="M134 20 L 152 20"/>
-          <path class="pp-line pp-dash" d="M78 54 C 96 62, 108 72, 126 72"/>
-          <circle class="pp-node is-sage" cx="8" cy="72" r="4"/>
-          <circle class="pp-node" cx="67" cy="45" r="4"/>
-          <circle class="pp-node" cx="125" cy="20" r="4"/>
-          <circle class="pp-node" cx="135" cy="72" r="4"/>
-          <circle class="pp-node is-open" cx="166" cy="20" r="6"/>
-        </svg>
-      </div>
-
-      <div class="pfrag pf-mentor" style="--x:9%; --y:72%; --fy:18px; --d:1300ms" aria-hidden="true">
-        <b class="pm-av"></b>
-        <div class="pm-bubble"><p>Happy to take a look. Maybe next month?</p><i class="fb"></i></div>
-      </div>
-
-      <div class="pfrag pf-tools" style="--x:63%; --y:70%; --mx:0%; --my:81%; --r:-1deg; --fy:20px; --d:1500ms" aria-hidden="true">
-        <div class="pwin" style="--wx:0em; --wy:2.6em; --ww:12em"><span class="pwin-bar"><i></i><i></i><i></i></span><div class="pwin-body pw-list"><i class="fb" style="width:80%"></i><i class="fb" style="width:55%"></i><i class="fb" style="width:68%"></i></div></div>
-        <div class="pwin" style="--wx:7em; --wy:0em; --ww:12.5em"><span class="pwin-bar"><i></i><i></i><i></i></span><div class="pwin-body pw-grid"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
-        <div class="pwin" style="--wx:4.5em; --wy:7.4em; --ww:10.5em"><span class="pwin-bar"><i></i><i></i><i></i></span><div class="pwin-body pw-cols"><span></span><span></span><span></span></div></div>
-      </div>
-
-      <!-- typographic anchor -->
-      <div class="pfield-anchor">
-        <p class="pfield-title">Career growth is fragmented</p>
-        <p class="pfield-support">Designers are expected to manage portfolios, interviews, skill gaps, career direction, feedback, mentorship, and opportunities across disconnected resources.</p>
-      </div>
-
-      <!-- interactive labels -->
-      <div class="pchip" style="--x:17%; --y:29%; --mx:14%; --my:14%; --r:-4deg; --spin:-5deg; --fall:120px; --d:300ms">
-        <button type="button" class="pchip-btn" aria-describedby="ptip-portfolio">Portfolio</button>
-        <span class="pchip-tip" id="ptip-portfolio" role="tooltip">Portfolios get rebuilt in isolation, with little sense of what reviewers actually look for.</span>
-      </div>
-      <div class="pchip" style="--x:43%; --y:20%; --mx:34%; --my:21.5%; --r:3deg; --spin:4deg; --fall:150px; --d:520ms">
-        <button type="button" class="pchip-btn" aria-describedby="ptip-feedback">Scattered feedback</button>
-        <span class="pchip-tip" id="ptip-feedback" role="tooltip">Feedback is spread across mentors, peers and different platforms.</span>
-      </div>
-      <div class="pchip" style="--x:70%; --y:27%; --mx:52%; --my:32%; --r:-2deg; --spin:-3deg; --fall:90px; --d:740ms">
-        <button type="button" class="pchip-btn" aria-describedby="ptip-skills">Skill gaps</button>
-        <span class="pchip-tip" id="ptip-skills" role="tooltip">Designers struggle to identify which skills to develop next.</span>
-      </div>
-      <div class="pchip" style="--x:72%; --y:64%; --mx:0%; --my:67.5%; --r:4deg; --spin:5deg; --fall:130px; --d:960ms">
-        <button type="button" class="pchip-btn" aria-describedby="ptip-interview">Interview prep</button>
-        <span class="pchip-tip" id="ptip-interview" role="tooltip">Interview practice is generic and rarely tied to a designer&rsquo;s own work.</span>
-      </div>
-      <div class="pchip" style="--x:6%; --y:57%; --mx:28%; --my:76%; --r:-3deg; --spin:-4deg; --fall:110px; --d:1160ms">
-        <button type="button" class="pchip-btn" aria-describedby="ptip-career">Career direction</button>
-        <span class="pchip-tip" id="ptip-career" role="tooltip">Without a clear path, it&rsquo;s hard to know which next step is the right one.</span>
-      </div>
-      <div class="pchip" style="--x:24%; --y:86%; --mx:56%; --my:85%; --r:2deg; --spin:3deg; --fall:140px; --d:1360ms">
-        <button type="button" class="pchip-btn" aria-describedby="ptip-mentorship">Mentorship</button>
-        <span class="pchip-tip" id="ptip-mentorship" role="tooltip">Good mentors are hard to find, and their time is limited.</span>
-      </div>
-      <div class="pchip" style="--x:50%; --y:88%; --mx:30%; --my:94.5%; --r:-3deg; --spin:-4deg; --fall:100px; --d:1560ms">
-        <button type="button" class="pchip-btn" aria-describedby="ptip-tools">Too many tools</button>
-        <span class="pchip-tip" id="ptip-tools" role="tooltip">Career development involves switching between disconnected resources.</span>
+    <div class="sp-board">
+      <div class="sp-pf" aria-hidden="true">
+        <div class="sp-nav"><b>Rhea Sen</b><span>Work</span><span>About</span><span>Contact</span></div>
+        <div class="sp-main">
+          <div class="sp-t">A calmer checkout</div>
+          <div class="sp-d">Helping shoppers see the full price before the last step, so nothing surprises them.</div>
+          <div class="sp-proc"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="sp-pics"><i></i><i></i></div>
+        </div>
       </div>
     </div>
+    <p class="sp-tip">Click a comment to ask why</p>
   </div>
 </section>
+
+<script>
+{
+/* ---------- EDIT THE COMMENTS HERE ----------
+   who, what they say, what they answer when asked "Why?", colour, text colour,
+   desktop x/y, phone x/y, and the side they fly in from */
+const C=[
+ ['Faculty','Show more process.','You’ll figure it out.','#0f7d5e','#fff','1%','6%','0%','2%',-1],
+ ['Classmate','It’s too long. Cut it.','It’s just… a lot.','#fbe7a1','#0e2027','73%','2%','42%','15%',1],
+ ['Senior designer','Make the title bigger.','Trust me.','#cfe6fb','#0e2027','70%','36%','34%','35%',1],
+ ['Friend','Add more colour!','It looked boring.','#ffd3bd','#0e2027','3%','40%','0%','50%',-1],
+ ['Online post','Keep it minimal.','10 tips in the comments.','#0e2027','#fff','9%','71%','44%','62%',-1],
+ ['Mentor','Something feels off.','Can’t explain it.','#e0d3fa','#0e2027','66%','70%','6%','80%',1]];
+/* -------------------------------------------- */
+const root=document.getElementById('problem'),pin=root.querySelector('.sp-pin'),board=root.querySelector('.sp-board');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+board.insertAdjacentHTML('beforeend',C.map(([w,t,,c,k,x,y,mx,my,s],i)=>`<div class="sp-c" data-i="${i}" style="--c:${c};--k:${k};--x:${x};--y:${y};--mx:${mx};--my:${my};--fx:${s*70}vw;--fy:${i%2?-22:26}vh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2l18 8.2-7.6 2.6L10 21z" fill="${c}" stroke="${k==='#fff'?'#fff':'#0e2027'}" stroke-width="1.6" stroke-linejoin="round"/></svg><button type="button"><small>${w}</small><strong>${t}</strong></button><div aria-live="polite"></div></div>`).join(''));
+const els=[...board.querySelectorAll('.sp-c')];
+board.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  const c=b.parentNode,out=c.lastElementChild,i=+c.dataset.i;
+  els.forEach(x=>x!==c&&(x.lastElementChild.innerHTML=''));
+  if(out.innerHTML){out.innerHTML='';return}
+  out.innerHTML='<div class="sp-r me" style="width:max-content">Why?</div>';
+  setTimeout(()=>{if(out.innerHTML&&!out.children[1])out.insertAdjacentHTML('beforeend',`<div class="sp-r" style="width:max-content;margin-top:6px">${C[i][2]}</div>`)},calm?0:650)});
+let was=-1;
+function set(n){if(n===was)return;was=n;
+  for(let i=1;i<=6;i++)root.classList.toggle('c'+i,n>=i);
+  root.classList.toggle('done',n>=7);
+  els.forEach((e,i)=>{const on=n>i;e.classList.toggle('on',on);e.classList.toggle('new',n===i+1);e.inert=!on;if(!on)e.lastElementChild.innerHTML=''})}
+function tick(){if(calm)return set(7);
+  const span=root.offsetHeight-pin.offsetHeight,p=Math.max(0,Math.min(1,-root.getBoundingClientRect().top/span));
+  set(Math.min(7,Math.floor(p*8.6+.35)))}
+addEventListener('scroll',tick,{passive:true});addEventListener('resize',tick);tick();
+}
+</script>
+<!-- ============ SERA PROBLEM: END ============ -->
 
 <!-- Reserved: SERA fragmentation/merge animation. Kept intact, hidden here, for reuse in a future "Introducing SERA" section. -->
 <div class="frag-field" id="fragField" style="display:none;" aria-hidden="true">
@@ -1908,66 +1751,144 @@
       </div>
       <div class="rs-controls">
         <button class="rs-btn" type="button" id="rsPrev" aria-label="Previous platform"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <p class="rs-status" id="rsStatus" aria-live="off"><span class="rs-count">01 / 10</span></p>
+        <div class="rs-status">
+          <div class="rs-counter">
+            <span class="rs-count" id="rsCount" aria-live="off">01 / 10</span>
+            <span class="rs-line" aria-hidden="true"><span class="rs-line-fill" id="rsLineFill"></span></span>
+          </div>
+          <button class="rs-btn rs-toggle" type="button" id="rsToggle" aria-label="Pause slideshow"><svg class="rs-pause" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><svg class="rs-play" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 5l11 7-11 7z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+        </div>
         <button class="rs-btn" type="button" id="rsNext" aria-label="Next platform"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 02.6 WHO WE SPOKE TO -->
-<section id="spoke-to">
-  <div class="wrap">
-    <div class="section-head spoke-head">
-      <span class="eyebrow reveal-el">Interviews</span>
-      <h2 class="reveal-el">Three perspectives across the career journey</h2>
-      <p class="research-support reveal-el">To understand how people navigate career growth, my team and I spoke to people at three different stages of their careers.</p>
-    </div>
+<!-- 02.6 INTERVIEWS - pasted unchanged from sera-interviews.html -->
+<!-- ============ SERA INTERVIEWS: START (copy from here to END) ============
+     Everything is scoped to .si. Parents must not use overflow:hidden, or the pinning stops. -->
+<style>
+.si{--ink:#0e2027;--soft:#466059;--accent:#0f7d5e;position:relative;height:560vh;background:#f6faf8;color:var(--ink);font:400 17px/1.5 Inter,-apple-system,sans-serif;color-scheme:light}
+.si *{box-sizing:border-box;min-width:0}
+.si h2,.si h3,.si p,.si ul{margin:0;padding:0;font-family:inherit;text-wrap:balance}
+.si-pin{position:sticky;top:0;height:100vh;height:100svh;min-height:620px;overflow:hidden}
+.si-t{position:absolute;opacity:0;visibility:hidden;transform:translateY(34px);transition:opacity .4s,visibility .4s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.si-t.on{opacity:1;visibility:visible;transform:none}
+.si-top{left:0;right:0;top:104px;padding:0 max(5vw,20px);text-align:center}
+.si-top h2{font-size:clamp(34px,5.3vw,76px);line-height:1.03;font-weight:600;letter-spacing:-.045em}
+.si-top p{margin:16px auto 0;font-size:clamp(16px,1.4vw,19px);max-width:36em;color:var(--soft)}
+.si-one{left:47%;right:max(6vw,20px);top:92px;bottom:150px;display:flex;flex-direction:column;justify-content:center;gap:clamp(16px,2.6vh,26px)}
+.si-one h3{font-size:clamp(19px,1.7vw,24px);font-weight:600;color:var(--accent)}
+.si-one .q{font-size:clamp(28px,3.9vw,58px);line-height:1.08;font-weight:600;letter-spacing:-.04em}
+.si-one ul{list-style:none;display:flex;flex-wrap:wrap;gap:10px}
+.si-one li,.si-find li{padding:11px 20px;border-radius:24px;background:var(--c);font-weight:500;opacity:0;transform:scale(.6) translateY(20px);transition:opacity .3s,transform .55s cubic-bezier(.2,1.6,.4,1)}
+.on li{opacity:1!important;transform:none!important}
+.on li:nth-child(1){transition-delay:.25s}.on li:nth-child(2){transition-delay:.4s}.on li:nth-child(3){transition-delay:.55s}
+.si-one .heard{font-size:clamp(17px,1.5vw,21px);border-top:1px solid #0e202726;padding-top:16px}.si-one .heard b{display:block;font-size:14px;font-weight:500;color:var(--soft)}
+.si-find{left:0;right:0;bottom:132px;padding:0 max(5vw,20px)}
+.si-find ul{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:1080px;margin:auto}
+.si-find li{background:#dff5ec;border-radius:22px;padding:18px 22px;text-align:left;font-weight:400;font-size:16px;line-height:1.4}
+.si-find strong{display:block;font-weight:600;font-size:clamp(18px,1.6vw,22px);line-height:1.2;letter-spacing:-.02em;margin-bottom:6px}
 
-    <div class="spoke-cards">
-      <div class="spoke-card reveal-el">
-        <span class="idx">01</span>
-        <h3>Students</h3>
-        <p class="descriptor">Exploring what comes next</p>
-        <p class="desc">People who are still figuring out their direction, exploring career opportunities, and trying to understand which skills and paths are right for them.</p>
-        <div class="spoke-divider">
-          <span class="spoke-label">What I wanted to understand</span>
-          <p class="spoke-question">How do people make career decisions when they&rsquo;re still figuring out where they want to go?</p>
-        </div>
-      </div>
+.si-who{position:absolute;left:0;top:0;width:300px;height:300px;margin:-150px;z-index:2;transition:transform 1s cubic-bezier(.25,1.25,.35,1),opacity .4s;will-change:transform}
+.si-who svg{width:100%;height:100%;overflow:visible;display:block}
+.si-body{transform-origin:150px 235px;animation:si-breathe 3.4s ease-in-out infinite}
+.si-who:nth-of-type(2n) .si-body{animation-delay:-1.3s}
+@keyframes si-breathe{50%{transform:translateY(3px) rotate(-1.6deg)}}
+.si-eyes{transition:transform .18s}
+.si-eyes ellipse{transform-box:fill-box;transform-origin:center;animation:si-blink 4.6s infinite}
+.si-b .si-eyes ellipse{animation-delay:-1.7s}.si-c .si-eyes ellipse{animation-delay:-3.1s}
+@keyframes si-blink{0%,94%,100%{transform:none}97%{transform:scaleY(.08)}}
+.si-orb{position:absolute;left:0;top:0;width:300px;height:300px;margin:-150px;border-radius:50%;opacity:0;transition:transform 1.1s cubic-bezier(.2,1.3,.4,1),opacity .45s;background:radial-gradient(circle at 33% 26%,#fff 0,#fff0 44%),radial-gradient(circle,#fff9 0,#fff0 60%,#c5b0ea8c 96%),conic-gradient(#e2cff5,#c4ecf3,#f7f1da,#c8f0dd,#cfd6fa,#f3d3ea,#e2cff5)}
 
-      <div class="spoke-card reveal-el">
-        <span class="idx">02</span>
-        <h3>Early-career designers</h3>
-        <p class="descriptor">Building experience and finding direction</p>
-        <p class="desc">Designers who have entered the industry and are actively building their portfolios, preparing for opportunities, and figuring out how to grow.</p>
-        <div class="spoke-divider">
-          <span class="spoke-label">What I wanted to understand</span>
-          <p class="spoke-question">What makes it difficult to turn existing experience into meaningful career growth?</p>
-        </div>
-      </div>
+.si-path{position:absolute;left:50%;bottom:44px;width:min(720px,84vw);margin-left:calc(min(720px,84vw)/-2);display:flex;justify-content:space-between;transition:opacity .4s}
+.si-path::before,.si-path::after{content:"";position:absolute;left:0;top:6px;height:4px;border-radius:2px;width:100%;background:#0e20271f}
+.si-path::after{width:calc(var(--p,0)*100%);background:var(--accent);transition:width .6s}
+.si-path button{position:relative;z-index:1;width:110px;margin:-16px -55px -8px;padding:16px 0 8px!important;display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:none;padding:0;font:500 15px/1.2 Inter,sans-serif;color:var(--soft);cursor:pointer;white-space:nowrap}
+.si-path button::before{content:"";flex:none;width:16px;height:16px;border-radius:50%;background:#f6faf8;border:4px solid #c3d0cb;transition:.3s}
+.si-path .now{color:var(--ink)}.si-path .now::before,.si-path .past::before{border-color:var(--accent)}
+.si-path button:focus-visible{outline:3px solid var(--accent);outline-offset:8px}
 
-      <div class="spoke-card reveal-el">
-        <span class="idx">03</span>
-        <h3>Working designers</h3>
-        <p class="descriptor">Navigating what&rsquo;s next</p>
-        <p class="desc">Designers with professional experience who are considering their next move, whether that&rsquo;s changing roles, specialising, or pursuing new opportunities.</p>
-        <div class="spoke-divider">
-          <span class="spoke-label">What I wanted to understand</span>
-          <p class="spoke-question">How do experienced designers decide what their next step should be?</p>
-        </div>
-      </div>
-    </div>
+@media(max-width:760px){
+ .si-top{top:92px}.si-one{left:20px;right:20px;top:auto;bottom:158px;justify-content:flex-end;gap:14px}
+ .si-one li{padding:9px 15px;font-size:15px}
+ .si-find{bottom:112px}.si-find ul{grid-template-columns:1fr;gap:8px}.si-find li{padding:12px 16px;font-size:15px}.si-find strong{margin-bottom:2px;font-size:17px}
+ .si-path button{font-size:13px}.si-path{width:74vw;margin-left:-37vw}
+}
+@media(prefers-reduced-motion:reduce){.si *{animation:none!important;transition:none!important}}
+</style>
 
-    <div class="spoke-transition reveal-el">
-      <p>Across these conversations, I was looking for the patterns behind career uncertainty.</p>
-      <svg class="spoke-transition-arrow" viewBox="0 0 24 40" fill="none" aria-hidden="true">
-        <path d="M12 1 L12 33" stroke="var(--muted-dim)" stroke-width="1.2" stroke-linecap="round" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
-        <path d="M5 27 L12 35 L19 27" stroke="var(--muted-dim)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-      </svg>
-    </div>
+<section class="si" id="spoke-to" aria-label="Interviews">
+  <div class="si-pin">
+    <div class="si-t si-top" data-s="0"><h2>I spoke to designers at three stages</h2><p>Someone starting out, someone settling in, and someone deciding what’s next.</p></div>
+    <div class="si-t si-top" data-s="4"><h2>Different stages. The same three gaps.</h2><p>They kept coming up across the interviews and the ten platforms I reviewed.</p></div>
+    <div class="si-t si-find" data-s="4"><ul></ul></div>
+    <div class="si-t si-top" data-s="5"><h2>Advice wasn’t missing. Follow‑through was.</h2><p>So career support had to remember you, stay with you, and lead to something you can do next.</p></div>
+    <div class="si-orb" aria-hidden="true"></div>
+
+    <div class="si-who si-a" aria-hidden="true"><svg viewBox="0 0 300 300"><defs><clipPath id="siClipa"><path d="M-20-60h340v210h-30a140 140 0 0 1-280 0h-30z"/></clipPath></defs>
+      <circle cx="150" cy="150" r="140" fill="#12876a"/>
+      <g clip-path="url(#siClipa)"><path d="M36 310q2-74 78-80h72q76 6 78 80z" fill="#ffc94d"/>
+      <g class="si-body"><circle cx="150" cy="34" r="31" fill="#4a2621"/><path d="M80 196V122q0-62 70-62t70 62v74q-14 12-28 4H108q-14 8-28-4z" fill="#4a2621"/><path d="M128 190h44v46q-22 26-44 0z" fill="#dd9f78"/><path d="M98 116q0-34 34-34h36q34 0 34 34v46q0 54-52 54t-52-54z" fill="#f3bf98"/><circle cx="116" cy="172" r="11" fill="#ee8f7c" opacity=".55"/><circle cx="184" cy="172" r="11" fill="#ee8f7c" opacity=".55"/><path d="M116 122q8-8 18-5M166 113q10-4 19 5" stroke="#4a2621" stroke-width="6" fill="none" stroke-linecap="round"/><g class="si-eyes" fill="#0e2027"><ellipse cx="126" cy="146" rx="7.5" ry="7.5"/><ellipse cx="174" cy="146" rx="7.5" ry="7.5"/></g><path d="M150 150l-6 18h9" fill="none" stroke="#c98762" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="151" cy="190" rx="8" ry="9" fill="#8c2f35"/><path d="M94 142V110q0-38 56-38t56 38v32q-8-26-26-38-34 12-60-4-20 14-26 42z" fill="#4a2621"/><path d="M129 58q21 9 42 0" stroke="#ffc94d" stroke-width="9" fill="none" stroke-linecap="round"/></g><path d="M108 230q42 44 84 0l10 10q-52 62-104 0z" fill="#f0ae1f"/><path d="M132 262v30M168 262v30" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M76 244l-8 60M224 244l8 60" stroke="#e2604a" stroke-width="20"/></g></svg></div>
+    <div class="si-who si-b" aria-hidden="true"><svg viewBox="0 0 300 300"><defs><clipPath id="siClipb"><path d="M-20-60h340v210h-30a140 140 0 0 1-280 0h-30z"/></clipPath></defs>
+      <circle cx="150" cy="150" r="140" fill="#3f7fd6"/>
+      <g clip-path="url(#siClipb)"><path d="M30 310q2-76 84-82h72q82 6 84 82z" fill="#cfe3f3"/>
+      <g class="si-body"><circle cx="97" cy="152" r="14" fill="#a9683f"/><circle cx="203" cy="152" r="14" fill="#a9683f"/><path d="M128 190h44v46q-22 26-44 0z" fill="#9f6138"/><path d="M98 116q0-34 34-34h36q34 0 34 34v46q0 54-52 54t-52-54z" fill="#c4834f"/><path d="M98 158q14 22 30 16 22-10 44 0 16 6 30-16v6q0 52-52 52t-52-52z" fill="#7a4a35" opacity=".5"/><path d="M112 128l22-9M188 128l-22-9" stroke="#1d1a24" stroke-width="7" stroke-linecap="round"/><g class="si-eyes" fill="#0e2027"><ellipse cx="125" cy="146" rx="7.5" ry="7.5"/><ellipse cx="175" cy="146" rx="7.5" ry="7.5"/></g><path d="M152 146l6 22h-11" fill="none" stroke="#94552e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M132 192q9-8 18 0t18-2" fill="none" stroke="#3a1d1a" stroke-width="6" stroke-linecap="round"/><path d="M94 132q-14-48 12-70 12-16 34-20 24-6 44 4 34 14 28 52-2 20-6 34-10-10-10-32-40 8-66-10-26 10-26 42z" fill="#1d1a24"/></g><path d="M126 226l24 34-26 18-20-46zM174 226l-24 34 26 18 20-46z" fill="#fff" stroke="#a9c8e0" stroke-width="3" stroke-linejoin="round"/><path d="M104 232l44 58M196 232l-44 58" stroke="#12876a" stroke-width="9"/></g></svg></div>
+    <div class="si-who si-c" aria-hidden="true"><svg viewBox="0 0 300 300"><defs><clipPath id="siClipc"><path d="M-20-60h340v210h-30a140 140 0 0 1-280 0h-30z"/></clipPath></defs>
+      <circle cx="150" cy="150" r="140" fill="#a98be6"/>
+      <g clip-path="url(#siClipc)"><path d="M30 310q2-76 84-82h72q82 6 84 82z" fill="#e2604a"/>
+      <g class="si-body"><g fill="#2b1b22"><circle cx="150" cy="86" r="66"/><circle cx="96" cy="104" r="40"/><circle cx="204" cy="104" r="40"/><circle cx="84" cy="146" r="28"/><circle cx="216" cy="146" r="28"/></g><path d="M128 190h44v46q-22 26-44 0z" fill="#6d3f29"/><path d="M98 116q0-34 34-34h36q34 0 34 34v46q0 54-52 54t-52-54z" fill="#8a5437"/><circle cx="114" cy="178" r="10" fill="#c65b4b" opacity=".5"/><circle cx="186" cy="178" r="10" fill="#c65b4b" opacity=".5"/><path d="M112 120q12-7 24-2M164 118q12-5 24 2" stroke="#2b1b22" stroke-width="6" fill="none" stroke-linecap="round"/><g class="si-eyes" fill="#0e2027"><ellipse cx="124" cy="146" rx="7.5" ry="7.5"/><ellipse cx="176" cy="146" rx="7.5" ry="7.5"/></g><g fill="#ffffff1c" stroke="#ffc94d" stroke-width="6"><rect x="102" y="128" width="42" height="36" rx="9"/><rect x="156" y="128" width="42" height="36" rx="9"/><path d="M144 142h12" fill="none"/></g><path d="M150 160l-4 12h8" fill="none" stroke="#613521" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M132 188q18 18 36 0z" fill="#fff"/><path d="M92 130V76h116v54q-14-24-36-28-22 8-44 0-22 4-36 28z" fill="#2b1b22"/><circle cx="96" cy="186" r="9" fill="#ffc94d"/><circle cx="204" cy="186" r="9" fill="#ffc94d"/></g><path d="M122 218q28 16 56 0l4 30-32 56-32-56z" fill="#0e2027"/><path d="M114 228l36 78h-42l-26-62zM186 228l-36 78h42l26-62z" fill="#c94b37"/></g></svg></div>
+
+    <div class="si-path"></div>
   </div>
 </section>
+
+<script>
+{
+/* ---------- EDIT THE WORDS HERE ----------
+   heard: add a line only when a real person told you this. It appears by itself once filled in. */
+const PEOPLE=[
+ {tab:'Students',name:'Students',c:'#c4f0de',q:'How do you choose a path when you don’t know where you want to go?',points:['Still finding a direction','Exploring their options','Unsure which skills fit'],heard:''},
+ {tab:'Early career',name:'Early-career designers',c:'#cfe8f9',q:'What makes it hard to turn experience into growth?',points:['Already in the industry','Building a stronger portfolio','Working out how to grow'],heard:''},
+ {tab:'Working',name:'Working designers',c:'#e2d8f9',q:'How do you decide what your next step should be?',points:['Real experience behind them','Weighing up a next move','Change role, or specialise?'],heard:''}];
+const GAPS=[
+ ['Support disappears','After a session ends, there’s nothing to keep people moving.'],
+ ['Advice has no practice','People hear what to improve but have nowhere to try it.'],
+ ['Readiness is a guess','It’s hard to tell if you’re actually prepared.']];
+/* ----------------------------------------- */
+const root=document.getElementById('spoke-to'),pin=root.querySelector('.si-pin'),path=root.querySelector('.si-path'),orb=root.querySelector('.si-orb'),who=[...root.querySelectorAll('.si-who')];
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+path.insertAdjacentHTML('beforebegin',PEOPLE.map((p,i)=>`<div class="si-t si-one" data-s="${i+1}" style="--c:${p.c}"><h3>${esc(p.name)}</h3><p class="q">${esc(p.q)}</p><ul>${p.points.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${p.heard?`<p class="heard"><b>What I heard</b>${esc(p.heard)}</p>`:''}</div>`).join(''));
+root.querySelector('.si-find ul').innerHTML=GAPS.map(g=>`<li><strong>${esc(g[0])}</strong>${esc(g[1])}</li>`).join('');
+path.innerHTML=PEOPLE.map((p,i)=>`<button type="button" data-i="${i}">${esc(p.tab)}</button>`).join('');
+const texts=[...root.querySelectorAll('.si-t')],tabs=[...path.children];
+let step=-1;
+function layout(){
+  const W=pin.clientWidth,H=pin.clientHeight,sm=W<=760,pw=path.clientWidth,py=H-path.offsetTop;
+  const dot=i=>[(W-pw)/2+pw*i/2,path.offsetTop-(sm?26:36),sm?.17:.24];   // sitting on the path
+  who.forEach((e,i)=>{let x,y,s,o=1;
+    if(step===0){s=Math.min(W*(sm?.27:.19),H*.36)/300;x=W/2+(i-1)*(sm?W*.31:Math.min(W*.24,340));y=H*(sm?.6:.61)}
+    else if(step<=3){
+      if(i===step-1){if(sm){const t=root.querySelector(`[data-s="${step}"] h3`),a=t.getBoundingClientRect().top-pin.getBoundingClientRect().top;s=Math.min(.62,(a-120)/300);x=W/2;y=84+(a-84)/2-6}
+        else{s=Math.min(W*.31,H*.56)/300;x=W*.25;y=H*.48}}
+      else[x,y,s]=dot(i)}
+    else if(step===4){const t=root.querySelector('.si-find li').parentNode,b=t.getBoundingClientRect().top-pin.getBoundingClientRect().top,h=root.querySelector('.si-top[data-s="4"]'),a=h.offsetTop+h.offsetHeight;
+      s=Math.max(.2,Math.min(.72,W*(sm?.27:.2)/300,(b-a-24)/300));x=W/2+(i-1)*(sm?W*.29:Math.min(W*.27,365));y=(a+b)/2}
+    else{x=W/2;y=H*.68;s=.3;o=0}
+    e.style.transform=`translate(${x}px,${y}px) scale(${s})`;e.style.opacity=o});
+  const done=step===5;orb.style.transform=`translate(${W/2}px,${H*(sm?.72:.71)}px) scale(${done?Math.min(W*.6,H*.42)/300:.12})`;orb.style.opacity=done?1:0;
+  path.style.opacity=step>0&&step<4?1:0;path.style.visibility=step>0&&step<4?'visible':'hidden';path.style.setProperty('--p',Math.max(0,Math.min(2,step-1))/2);
+  tabs.forEach((t,i)=>{t.className=i===step-1?'now':i<step-1?'past':''})}
+function set(n){if(n===step)return;step=n;texts.forEach(t=>t.classList.toggle('on',+t.dataset.s===n));layout()}
+const span=()=>root.offsetHeight-pin.offsetHeight;
+function tick(){const p=Math.max(0,Math.min(.999,-root.getBoundingClientRect().top/span()));set(Math.floor(p*6))}
+path.addEventListener('click',e=>{const b=e.target.closest('button');if(b)scrollTo({top:root.getBoundingClientRect().top+scrollY+span()*((+b.dataset.i+1.5)/6),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+pin.addEventListener('pointermove',e=>who.forEach(w=>{const r=w.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height*.5,d=Math.hypot(dx,dy)||1,k=Math.min(1,d/120)*6;w.querySelector('.si-eyes').style.transform=`translate(${dx/d*k}px,${dy/d*k*.8}px)`}));
+addEventListener('scroll',tick,{passive:true});addEventListener('resize',()=>{tick();layout()});
+if(document.fonts)document.fonts.ready.then(layout);tick();
+}
+</script>
+<!-- ============ SERA INTERVIEWS: END ============ -->
 
 <!-- 04 INSIGHT -->
 <section id="insight">
@@ -2537,160 +2458,173 @@
     }, {root:VIEW_ROOT, rootMargin:'0px 0px -35% 0px'});   // by viewport position, so tall stacked sections on phones still trigger
     researchObserver.observe(research);
 
-    // Research slideshow - autoplays while in view (and not hovered); the
-    // first arrow press switches it to manual for good, so it only moves
-    // when the visitor asks it to.
+    // Research slideshow - autoplays while at least half visible. The progress
+    // line is the clock: it fills over INTERVAL, freezes whenever anything
+    // below pauses the show, and moves to the next slide when it is full.
     var deck = document.getElementById('researchSlides');
     if(deck){
+      var INTERVAL = 5000, HOLD = 8000, MOVE = 500, SHIFT = 28;
       var slides = Array.prototype.slice.call(deck.querySelectorAll('.rs-slide'));
       var viewport = deck.querySelector('.rs-viewport');
-      var status = document.getElementById('rsStatus');
-      var countEl = status.querySelector('.rs-count');
-      var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var current = 0, timer = null, manual = reduceMotion, inView = false, hovering = false;
-      var INTERVAL = 5000;
+      var countEl = document.getElementById('rsCount');
+      var toggle = document.getElementById('rsToggle');
+      var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var current = 0, target = 0, request = 0, holdTimer = null, waiting = false;
+      // Reduced motion starts paused; pressing play is then the visitor's choice.
+      var userPaused = reduceMotion.matches;
+      var faded = false, inView = false, hovering = false, keyFocus = false, touching = false, zoomed = false;
+
+      var clock = document.getElementById('rsLineFill').animate(
+        [{transform:'scaleX(0)'}, {transform:'scaleX(1)'}], {duration:INTERVAL, fill:'both'});
+      clock.pause();
+
       function pad(n){ return (n < 10 ? '0' : '') + n; }
-      function show(i){
-        current = (i + slides.length) % slides.length;
-        slides.forEach(function(sl, k){
-          var on = k === current;
-          sl.classList.toggle('is-active', on);
-          if(on) sl.removeAttribute('aria-hidden'); else sl.setAttribute('aria-hidden', 'true');
-        });
+      function wrap(i){ return (i + slides.length) % slides.length; }
+
+      // Load and decode a slide's image ahead of time, so it never appears blank.
+      var ready = [], loads = [];
+      function prepare(i){
+        if(!loads[i]){
+          var img = slides[i].querySelector('img');
+          img.loading = 'eager';
+          var decoded = img.decode ? img.decode().catch(function(){}) : Promise.resolve();
+          var giveUp = new Promise(function(done){ setTimeout(done, 4000); });   // never get stuck on a bad connection
+          loads[i] = Promise.race([decoded, giveUp]).then(function(){ ready[i] = true; });
+        }
+        return loads[i];
+      }
+      function prepareNeighbours(){ prepare(wrap(current + 1)); prepare(wrap(current - 1)); }
+
+      function render(i, dir){
+        var from = slides[current], to = slides[i];
+        if(from !== to){
+          var now = getComputedStyle(from), start = {opacity:now.opacity, transform:now.transform, visibility:'visible'};
+          slides.forEach(function(sl){
+            sl.getAnimations().forEach(function(a){ a.cancel(); });
+            var on = sl === to;
+            sl.classList.toggle('is-active', on);
+            if(on) sl.removeAttribute('aria-hidden'); else sl.setAttribute('aria-hidden', 'true');
+          });
+          if(!reduceMotion.matches){
+            var timing = {duration:MOVE, easing:'cubic-bezier(.4,0,.2,1)'};
+            from.animate([start, {opacity:0, transform:'translateX(' + (-dir * SHIFT) + 'px)', visibility:'visible'}], timing);
+            to.animate([{opacity:0, transform:'translateX(' + (dir * SHIFT) + 'px)'}, {opacity:1, transform:'none'}], timing);
+          }
+        }
+        current = i;
         countEl.textContent = pad(current + 1) + ' / ' + pad(slides.length);
+        clock.pause();
+        clock.currentTime = 0;
+        prepareNeighbours();
+        sync();
       }
-      function stop(){ clearInterval(timer); timer = null; }
+      function go(i, dir){
+        var mine = ++request;
+        target = wrap(i);
+        waiting = false;
+        if(ready[target]) return render(target, dir);
+        prepare(target).then(function(){ if(mine === request) render(target, dir); });
+      }
+
+      function canPlay(){
+        return !userPaused && faded && inView && !hovering && !keyFocus && !touching && !zoomed && !holdTimer && !document.hidden;
+      }
       function sync(){
-        if(!manual && inView && !hovering){ if(!timer) timer = setInterval(function(){ show(current + 1); }, INTERVAL); }
-        else stop();
+        if(waiting) return;
+        if(canPlay()){
+          countEl.setAttribute('aria-live', 'off');
+          if(clock.playState !== 'running') clock.play();
+        } else if(clock.playState !== 'paused') clock.pause();
       }
+      clock.onfinish = function(){
+        var mine = request, next = wrap(current + 1);
+        waiting = true;
+        prepare(next).then(function(){
+          if(mine !== request) return;   // an arrow or swipe got there first
+          waiting = false;
+          if(canPlay()) go(next, 1);
+          else { clock.pause(); clock.currentTime = INTERVAL - 1; }   // paused while loading: move on once resumed
+        });
+      };
+
+      // Arrows, arrow keys and swipes: move, rest for HOLD, then carry on from there.
       function step(dir){
-        manual = true; stop();
-        status.setAttribute('aria-live', 'polite');
-        show(current + dir);
+        clearTimeout(holdTimer);
+        holdTimer = setTimeout(function(){ holdTimer = null; sync(); }, HOLD);
+        countEl.setAttribute('aria-live', 'polite');
+        clock.pause();
+        clock.currentTime = 0;
+        go(target + dir, dir);
       }
       document.getElementById('rsPrev').addEventListener('click', function(){ step(-1); });
       document.getElementById('rsNext').addEventListener('click', function(){ step(1); });
+
+      function setPaused(p){
+        userPaused = p;
+        toggle.classList.toggle('is-paused', p);
+        toggle.setAttribute('aria-label', p ? 'Play slideshow' : 'Pause slideshow');
+        sync();
+      }
+      toggle.addEventListener('click', function(){
+        // Play means play now, even with focus still on this button or mid-rest.
+        if(userPaused){ keyFocus = false; clearTimeout(holdTimer); holdTimer = null; }
+        setPaused(!userPaused);
+      });
+      setPaused(userPaused);
+      if(reduceMotion.addEventListener) reduceMotion.addEventListener('change', function(){ if(reduceMotion.matches) setPaused(true); });
+
+      viewport.addEventListener('pointerenter', function(e){ if(e.pointerType === 'mouse'){ hovering = true; sync(); } });
+      viewport.addEventListener('pointerleave', function(e){ if(e.pointerType === 'mouse'){ hovering = false; sync(); } });
+
+      // Only keyboard focus pauses; focus left behind by a mouse click does not.
+      deck.addEventListener('focusin', function(e){ keyFocus = e.target.matches(':focus-visible'); sync(); });
+      deck.addEventListener('focusout', function(e){ if(!deck.contains(e.relatedTarget)){ keyFocus = false; sync(); } });
+      deck.addEventListener('pointerdown', function(){ keyFocus = false; sync(); });
       deck.addEventListener('keydown', function(e){
-        if(e.key === 'ArrowLeft'){ e.preventDefault(); step(-1); }
-        else if(e.key === 'ArrowRight'){ e.preventDefault(); step(1); }
+        if(e.altKey || e.ctrlKey || e.metaKey) return;
+        var dir = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+        if(dir || e.key === 'Enter' || e.key === ' '){ keyFocus = true; sync(); }
+        if(dir){ e.preventDefault(); step(dir); }
       });
-      viewport.addEventListener('mouseenter', function(){ hovering = true; sync(); });
-      viewport.addEventListener('mouseleave', function(){ hovering = false; sync(); });
-      var deckObserver = new IntersectionObserver(function(entries){
-        entries.forEach(function(e){ inView = e.isIntersecting; sync(); });
-      }, {threshold:0.4});
-      deckObserver.observe(deck);
-    }
-  })();
 
-  // Who We Spoke To - staggered reveal
-  (function(){
-    var section = document.getElementById('spoke-to');
-    if(!section) return;
-    var headEls = section.querySelectorAll('.spoke-head .reveal-el');
-    var cardEls = section.querySelectorAll('.spoke-card.reveal-el');
-    var revealed = false;
-    var staggerEls = Array.prototype.slice.call(headEls).concat(Array.prototype.slice.call(cardEls));
-    var headObserver = new IntersectionObserver(function(entries){
-      entries.forEach(function(e){
-        if(e.isIntersecting && !revealed){
-          revealed = true;
-          staggerEls.forEach(function(el, i){
-            setTimeout(function(){ el.classList.add('in'); }, i * 140);
-          });
-        }
+      // Swipe (touch only; vertical drags stay with the page scroll)
+      var startX = 0, startY = 0;
+      viewport.addEventListener('pointerdown', function(e){
+        if(e.pointerType !== 'touch' || !e.isPrimary) return;
+        touching = true; startX = e.clientX; startY = e.clientY; sync();
       });
-    }, {root:VIEW_ROOT, rootMargin:'0px 0px -35% 0px'});
-    headObserver.observe(section);
+      function endTouch(e){
+        if(!touching || !e.isPrimary) return;
+        touching = false;
+        var dx = e.clientX - startX, dy = e.clientY - startY;
+        if(e.type === 'pointerup' && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) step(dx < 0 ? 1 : -1);
+        else sync();
+      }
+      viewport.addEventListener('pointerup', endTouch);
+      viewport.addEventListener('pointercancel', endTouch);
 
-    var transition = section.querySelector('.spoke-transition');
-    if(transition){
-      var transitionObserver = new IntersectionObserver(function(entries){
-        entries.forEach(function(e){
-          if(e.isIntersecting){
-            transition.classList.add('in');
-            transitionObserver.disconnect();
-          }
-        });
-      }, {threshold:0.6});
-      transitionObserver.observe(transition);
+      // Wait for the section's fade-in, so slide 1 gets its full 5 seconds on show.
+      new MutationObserver(function(_, watcher){
+        if(!deck.classList.contains('in')) return;
+        watcher.disconnect();
+        setTimeout(function(){ faded = true; sync(); }, 800);
+      }).observe(deck, {attributes:true, attributeFilter:['class']});
+
+      document.addEventListener('visibilitychange', sync);
+      var zoomBox = document.getElementById('lightbox');   // hold still behind an enlarged screenshot
+      new MutationObserver(function(){ zoomed = zoomBox.classList.contains('open'); sync(); })
+        .observe(zoomBox, {attributes:true, attributeFilter:['class']});
+
+      var steps = [];
+      for(var t = 0; t <= 20; t++) steps.push(t / 20);
+      new IntersectionObserver(function(entries){
+        var e = entries[entries.length - 1];
+        // On very short screens half the carousel can't fit; filling most of the screen counts there.
+        inView = e.intersectionRatio >= 0.5 || (e.boundingClientRect.height > window.innerHeight * 2 && e.intersectionRect.height >= window.innerHeight * 0.75);
+        if(e.isIntersecting) prepareNeighbours();
+        sync();
+      }, {threshold:steps}).observe(deck);
     }
-  })();
-
-  // Problem section: heading reveals first; then, once the field itself is in
-  // view, the labels fall and settle (one after another) with the visual
-  // fragments sliding in around them. Plays once, then stays still.
-  // Labels reveal one explanation at a time on hover, focus or tap.
-  (function(){
-    var section = document.getElementById('problem');
-    if(!section) return;
-    var headEls = section.querySelectorAll('.section-head .reveal-el');
-    var field = document.getElementById('problemField');
-    var chips = field ? Array.prototype.slice.call(field.querySelectorAll('.pchip')) : [];
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    function onceVisible(el, threshold, fn){
-      if(!el) return;
-      if(!('IntersectionObserver' in window)){ fn(); return; }
-      var io = new IntersectionObserver(function(entries){
-        if(entries.some(function(e){ return e.isIntersecting; })){ io.disconnect(); fn(); }
-      }, {threshold:threshold});
-      io.observe(el);
-    }
-
-    onceVisible(section, 0.15, function(){
-      headEls.forEach(function(el, i){
-        setTimeout(function(){ el.classList.add('in'); }, reduce ? 0 : i * 150);
-      });
-    });
-    onceVisible(field, 0.3, function(){ field.classList.add('in'); });
-
-    // Explanations: only one open at a time; kept inside the viewport.
-    var open = null;
-    function place(chip){
-      var tip = chip.querySelector('.pchip-tip');
-      chip.classList.remove('tip-up');
-      tip.style.setProperty('--tx', '0px');
-      var r = tip.getBoundingClientRect();
-      var fr = field.getBoundingClientRect();
-      var maxX = document.documentElement.clientWidth - 16;
-      var shift = 0;
-      if(r.right > maxX) shift = maxX - r.right;
-      if(r.left + shift < 16) shift = 16 - r.left;
-      tip.style.setProperty('--tx', Math.round(shift) + 'px');
-      if(r.bottom > fr.bottom + 24) chip.classList.add('tip-up');
-    }
-    function show(chip){
-      if(open && open !== chip) hide(open);
-      open = chip;
-      place(chip);
-      chip.classList.add('is-open');
-    }
-    function hide(chip){
-      chip.classList.remove('is-open');
-      if(open === chip) open = null;
-    }
-
-    chips.forEach(function(chip){
-      var btn = chip.querySelector('.pchip-btn');
-      var pointer = 'mouse', wasOpen = false;
-      chip.addEventListener('pointerenter', function(e){ if(e.pointerType === 'mouse') show(chip); });
-      chip.addEventListener('pointerleave', function(e){ if(e.pointerType === 'mouse') hide(chip); });
-      btn.addEventListener('pointerdown', function(e){ pointer = e.pointerType; wasOpen = chip.classList.contains('is-open'); });
-      btn.addEventListener('focus', function(){ show(chip); });
-      btn.addEventListener('blur', function(){ hide(chip); });
-      btn.addEventListener('click', function(){
-        // Taps toggle; mouse/keyboard leave it open (hover/focus already opened it).
-        if(pointer !== 'mouse' && wasOpen){ hide(chip); btn.blur(); }
-        else show(chip);
-        pointer = 'mouse'; wasOpen = false;
-      });
-      btn.addEventListener('keydown', function(e){ if(e.key === 'Escape') hide(chip); });
-    });
-    document.addEventListener('pointerdown', function(e){
-      if(open && !open.contains(e.target)) hide(open);
-    });
   })();
 
   // Insights section: eyebrow, heading, statement, then the research wall
@@ -2798,71 +2732,22 @@
     }
   })();
 
-  // ---------- SERA opening: side alignment + scroll transition ----------
-  // As the visitor scrolls, the orb lifts and shrinks slightly, the greeting
-  // fades, the side info recedes, and the laptop in the next section rises in.
+  // ---------- Hero overview laptop: rises into place on scroll ----------
+  // Only runs if the commented-out #hero-overview section is restored.
   (function(){
-    var intro = document.querySelector('.sera-intro');
     var heroVisual = document.getElementById('heroVisual');
-    if(!intro) return;
-    var main = intro.querySelector('.sera-intro__main');
-    var orbCell = intro.querySelector('.sera-intro__orbcell');
-    var orbWrap = intro.querySelector('.sera-intro__orbwrap');
-    var say = intro.querySelector('.sera-intro__say');
-    var meta = intro.querySelector('.sera-intro__meta');
-    var about = intro.querySelector('.sera-intro__about');
-    var cue = intro.querySelector('.sera-intro__cue');
-    var desktop = window.matchMedia('(min-width:1100px)');
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-    // centre the details column on the orb's centre line (desktop only)
-    function align(){
-      if(!desktop.matches){ intro.classList.remove('is-aligned'); return; }
-      // layout offsets (not getBoundingClientRect) so scroll transforms don't skew it
-      var centre = main.offsetTop + orbCell.offsetTop + orbCell.offsetHeight / 2;
-      intro.style.setProperty('--orb-center', centre + 'px');
-      intro.style.setProperty('--meta-h', meta.offsetHeight + 'px');
-      intro.style.setProperty('--about-h', about.offsetHeight + 'px');
-      intro.classList.add('is-aligned');
-    }
-
+    if(!heroVisual || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var ticking = false;
     function update(){
       ticking = false;
-      if(reduce.matches) return;
-      var h = main.offsetHeight;
-      var p = Math.min(1, Math.max(0, window.scrollY / (h * 0.8)));
-      orbCell.style.transform = 'translate3d(0,' + (-70 * p).toFixed(1) + 'px,0) scale(' + (1 - 0.22 * p).toFixed(3) + ')';
-      // the orb recedes softly in the second half, handing focus to the next section
-      var ro = Math.min(1, Math.max(0, (p - 0.25) / 0.75));
-      orbCell.style.opacity = (1 - 0.6 * ro * ro * (3 - 2 * ro)).toFixed(3);
-      // the cue has done its job once scrolling starts (filter, so its fade-in animation stays intact)
-      var co = Math.max(0, 1 - p * 4);
-      cue.style.filter = co < 1 ? 'opacity(' + co.toFixed(3) + ')' : '';
-      cue.style.pointerEvents = co === 0 ? 'none' : '';
-      say.style.opacity = Math.max(0, 1 - p * 1.8).toFixed(3);
-      say.style.transform = 'translate3d(0,' + (-24 * p).toFixed(1) + 'px,0)';
-      if(desktop.matches){
-        var fade = Math.max(0, 1 - p * 2).toFixed(3);
-        meta.style.opacity = fade; meta.style.transform = 'translate3d(' + (28 * p).toFixed(1) + 'px,0,0)';
-        about.style.opacity = fade; about.style.transform = 'translate3d(' + (-28 * p).toFixed(1) + 'px,0,0)';
-      } else {
-        meta.style.opacity = about.style.opacity = '';
-        meta.style.transform = about.style.transform = '';
-      }
-      // next section: the laptop rises into place as it enters the viewport
-      if(heroVisual){
-        var r = heroVisual.getBoundingClientRect();
-        var q = Math.min(1, Math.max(0, (window.innerHeight - r.top) / (window.innerHeight * 0.75)));
-        heroVisual.style.transform = 'translateY(' + (60 * (1 - q)).toFixed(1) + 'px) scale(' + (0.94 + 0.06 * q).toFixed(3) + ')';
-      }
+      var r = heroVisual.getBoundingClientRect();
+      var q = Math.min(1, Math.max(0, (window.innerHeight - r.top) / (window.innerHeight * 0.75)));
+      heroVisual.style.transform = 'translateY(' + (60 * (1 - q)).toFixed(1) + 'px) scale(' + (0.94 + 0.06 * q).toFixed(3) + ')';
     }
     function onScroll(){ if(!ticking){ ticking = true; requestAnimationFrame(update); } }
-
-    align(); update();
+    update();
     window.addEventListener('scroll', onScroll, {passive:true});
-    window.addEventListener('resize', function(){ align(); update(); });
-    if(document.fonts && document.fonts.ready) document.fonts.ready.then(align);
+    window.addEventListener('resize', update);
   })();
 
   // ---------- Section navigation ----------
@@ -2897,7 +2782,7 @@
       if(link) currentLabel.textContent = link.textContent.trim();
       // stay out of the intro; on compact screens also step aside for the pinned
       // product stage and the closing screen (where the next-project button appears)
-      var hide = !activeId || activeId === 'hero' ||
+      var hide = !activeId || activeId === 'seraIntro' ||
         (compact.matches && (activeId === 'ending' || (activeId === 'product' && product && product.classList.contains('pr--pinned'))));
       nav.classList.toggle('is-shown', !hide);
       if(hide) close();
@@ -2950,10 +2835,6 @@
       '#ai-integration .worked-card', '#worked .worked-card', '#worked .pq', '#future .worked-card',
       '#ending .final-word', '#ending .final-statement', '#ending .footer-credit'
     ];
-    // phones/tablets: the intro's details sit below the first screen
-    if(!window.matchMedia('(min-width:1100px)').matches){
-      sel.unshift('.sera-intro__about > *', '.sera-intro__meta > div');
-    }
     var els = document.querySelectorAll(sel.join(','));
     var last = 0;
     function reveal(el){
@@ -3038,11 +2919,11 @@
 
     var CW = 315, CH = 290;                         // native card size on the home screen
     var HOME_W = 1440, CARD_X = [102, 433, 764, 1095], CARD_Y = 429; // card rects in the 1440×900 capture
-    var F0 = 3.3, FL = 3, END = F0 + 4 * FL, U = END + 1.1;
+    var F0 = 3.3, Z = 0.55, S0 = F0 + Z, FL = 2.4, W = 0.24, END = S0 + 4 * FL + Z, U = END + 1.1;
     var desk = window.matchMedia('(min-width:960px) and (min-height:620px)');
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     var pinned = false, unit = 1, g = null, ticking = false, lastFeat = -2;
-    var tS = null, lastNow = 0, TAU = 0.1;          // eased playhead for the intro (seconds to settle ≈ 3·TAU)
+    var tS = null, lastNow = 0, TAU = 0.13;          // eased playhead for the intro (seconds to settle ≈ 3·TAU)
     var fullImg = screenEl.querySelector('.pr-screen__img--full');
 
     function clamp(v){ return v < 0 ? 0 : v > 1 ? 1 : v; }
@@ -3054,16 +2935,17 @@
     // ----- geometry (pinned mode), recomputed on resize -----
     function layout(){
       var vw = stage.clientWidth, vh = stage.clientHeight;
-      unit = Math.max(320, vh * 0.56);
+      unit = Math.max(340, vh * 0.62);
+      root.classList.add('pr--measuring');
       track.style.height = Math.round(U * unit + vh) + 'px';
 
       var gut = Math.min(64, Math.max(24, vw * 0.05));
       var cont = Math.min(1180, vw - 2 * gut);
-      var winW = Math.floor(Math.min(cont - 348, (vh - 112 - 40 - 34) * 1.6));
+      var winW = Math.floor(Math.min(cont - 348, (vh - 148 - 40 - 34) * 1.6));
       root.style.setProperty('--pr-win-w', winW + 'px');
 
       // laptop: comfortable at first, then large enough for the screen to fill the view
-      root.style.setProperty('--pr-head-top', Math.max(124, vh * 0.14) + 'px');
+      root.style.setProperty('--pr-head-top', Math.max(156, vh * 0.14) + 'px');
       var headBottom = head.offsetTop + head.offsetHeight;
       var lapW = Math.min(820, vw * 0.6, (vh - headBottom - 60) / 0.7);
       root.style.setProperty('--pr-lap-w', lapW + 'px');
@@ -3111,6 +2993,7 @@
       dock.style.transform = 'translate(' + (ir.left - st.left) + 'px,' + dy + 'px)';
       g.dock = [];
       for(var d = 0; d < 4; d++) g.dock.push({x:ir.left - st.left + d * (dw + 8), y:dy, s:ds});
+      void root.offsetHeight; root.classList.remove('pr--measuring');
     }
 
     // laptop scale / screen-centre for time t
@@ -3137,14 +3020,14 @@
         pos = mix(pos, g.over[k], ease(seg(t, 2.15, 2.95)));
         o = smooth(seg(t, 1.0, 1.18));
       } else if(t < END){
-        var i = Math.min(3, Math.floor((t - F0) / FL)), s = F0 + i * FL;
-        var p0 = ease(seg(t, s, s + 0.5)), p4 = ease(seg(t, s + 2.55, s + 3));
-        if(k === i){
-          if(t < s + 0.5){ pos = mix(i === 0 ? g.over[k] : g.dock[k], g.winCard, p0); o = 1 - seg(p0, 0.3, 0.6); }
-          else if(t < s + 2.55){ pos = g.winCard; o = 0; }
-          else { pos = mix(g.winCard, g.dock[k], p4); o = seg(p4, 0.4, 0.7); }
-        } else {
-          pos = (i === 0 && k > 0 && t < s + 0.5) ? mix(g.over[k], g.dock[k], p0) : g.dock[k];
+        var s = S0 + k * FL;
+        var zin = ease(seg(t, F0, S0)), zout = ease(seg(t, END - Z, END));
+        if(k === 0 && t < S0){ pos = mix(g.over[0], g.winCard, zin); o = 1 - seg(zin, 0.3, 0.6); }
+        else if(k === 3 && t > END - Z){ pos = mix(g.winCard, g.dock[3], zout); o = seg(zout, 0.4, 0.7); }
+        else {
+          pos = mix(g.over[k], g.dock[k], zin);
+          var inn = k === 0 ? 1 : smooth(seg(t, s - W, s + W)), out = k === 3 ? 0 : smooth(seg(t, s + FL - W, s + FL + W));
+          o = 1 - inn * (1 - out);
         }
       } else {
         pos = mix(g.dock[k], g.over[k], ease(seg(t, END, END + 0.6)));
@@ -3161,7 +3044,7 @@
       ticking = false;
       if(!pinned || !g) return;
       var target = scrollT();
-      if(tS === null || (target >= F0 && tS >= F0)) tS = target;
+      if(tS === null || Math.abs(target - tS) > 4) tS = target;
       else {
         var dt = Math.min(0.1, Math.max(0, (now - lastNow) / 1000)) || 1 / 60;
         tS += (target - tS) * (1 - Math.exp(-dt / TAU));
@@ -3202,42 +3085,46 @@
       // walkthroughs
       var cur = -1;
       for(var i = 0; i < 4; i++){
-        var f = feats[i], s = F0 + i * FL, local = t - s;
-        var active = local >= 0 && local < FL;
+        var f = feats[i], s = S0 + i * FL, e = s + FL, first = i === 0, lastOne = i === 3;
+        var active = t >= (first ? F0 : s - W) && t < (lastOne ? END : e + W);
         var info = f.querySelector('.pr-feat__info'), win = f.querySelector('.pr-window');
         if(!active){
           info.style.opacity = '0'; win.style.opacity = '0'; win.style.clipPath = '';
           f.classList.remove('is-current'); setInert(f, true);
           continue;
         }
-        cur = i;
-        var p0 = ease(seg(t, s, s + 0.5)), p4 = ease(seg(t, s + 2.55, s + 3));
-        var io = seg(t, s + 0.25, s + 0.55) * (1 - seg(t, s + 2.55, s + 2.85));
+        if(t >= s || first) cur = i;
+        // text: the old one leaves before the new one arrives
+        var io = (first ? seg(t, F0 + 0.3, S0) : seg(t, s, s + W)) * (1 - (lastOne ? seg(t, END - Z, END - 0.25) : seg(t, e - W, e)));
         info.style.opacity = io.toFixed(3);
         info.style.transform = 'translateY(' + (12 * (1 - io)).toFixed(1) + 'px)';
-        // the window grows out of the card: clip it to the card's current rect
-        // (first follow the card, then widen from the card's rect to the full window)
-        var c2 = cardAt(i, t), W = g.win;
-        var grow = local < 2.55 ? seg(p0, 0.5, 1) : 1 - seg(p4, 0, 0.5);
-        var top = Math.max(0, c2.y - W.y) * (1 - grow), left = Math.max(0, c2.x - W.x) * (1 - grow);
-        var right = Math.max(0, W.x + W.w - (c2.x + CW * c2.s)) * (1 - grow), bottom = Math.max(0, W.y + W.h - (c2.y + CH * c2.s)) * (1 - grow);
-        var rad = 20 * c2.s * (1 - grow) + 14 * grow;
-        win.style.clipPath = grow < 1 ? 'inset(' + top.toFixed(1) + 'px ' + right.toFixed(1) + 'px ' + bottom.toFixed(1) + 'px ' + left.toFixed(1) + 'px round ' + rad.toFixed(1) + 'px)' : '';
-        win.style.opacity = (seg(p0, 0.05, 0.35) * (1 - seg(p4, 0.35, 0.65))).toFixed(3);
-        var state = local < 1.1 ? 0 : local < 1.7 ? 1 : 2;
+        var clip = '', op = 1;
+        if((first && t < S0) || (lastOne && t > END - Z)){
+          // the one zoom in from the card, and the one zoom back out
+          var opening = first && t < S0, p = opening ? ease(seg(t, F0, S0)) : ease(seg(t, END - Z, END));
+          var grow = opening ? seg(p, 0.5, 1) : 1 - seg(p, 0, 0.5), c2 = cardAt(i, t), B = g.win;
+          var top = Math.max(0, c2.y - B.y) * (1 - grow), left = Math.max(0, c2.x - B.x) * (1 - grow);
+          var right = Math.max(0, B.x + B.w - (c2.x + CW * c2.s)) * (1 - grow), bottom = Math.max(0, B.y + B.h - (c2.y + CH * c2.s)) * (1 - grow);
+          if(grow < 1) clip = 'inset(' + top.toFixed(1) + 'px ' + right.toFixed(1) + 'px ' + bottom.toFixed(1) + 'px ' + left.toFixed(1) + 'px round ' + (20 * c2.s * (1 - grow) + 14 * grow).toFixed(1) + 'px)';
+          op = opening ? seg(p, 0.05, 0.35) : 1 - seg(p, 0.35, 0.65);
+        } else if(!first && t < s + W){
+          clip = 'inset(' + (100 * (1 - smooth(seg(t, s - W, s + W)))).toFixed(2) + '% 0 0 0 round 14px)';
+        }
+        win.style.clipPath = clip;
+        win.style.opacity = op.toFixed(3);
+        var local = t - s, state = local < 0.8 ? 0 : local < 1.6 ? 1 : 2;
         if(f.dataset.state != state) f.dataset.state = state;
-        var usable = local > 0.4 && local < 2.6;
+        var usable = local > 0 && local < FL;
         f.classList.toggle('is-current', usable);
         setInert(f, !usable);
-        var slides = f.querySelector('.pr-slides');
-        setInert(slides, state !== 2);
+        setInert(f.querySelector('.pr-slides'), state !== 2);
       }
       if(cur !== lastFeat){
         lastFeat = cur;
         navBtns.forEach(function(b, n){ if(n === cur) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
       }
     }
-    function onScroll(){ if(!ticking){ ticking = true; requestAnimationFrame(tick); } }
+    function onScroll(){ if(!ticking){ ticking = true; lastNow = performance.now(); requestAnimationFrame(tick); } }
 
     function clearInline(){
       track.style.height = '';
@@ -3269,7 +3156,7 @@
       btn.addEventListener('click', function(){
         var i = +btn.dataset.go, f = feats[i];
         if(!pinned){ f.scrollIntoView({behavior:reduce.matches ? 'auto' : 'smooth', block:'start'}); f.querySelector('.pr-feat__title').focus({preventScroll:true}); return; }
-        var top = track.getBoundingClientRect().top + window.scrollY + (F0 + i * FL + 0.75) * unit;
+        var top = track.getBoundingClientRect().top + window.scrollY + (S0 + i * FL + 0.35) * unit;
         var far = Math.abs(top - window.scrollY) > window.innerHeight * 2.5;
         window.scrollTo({top:Math.round(top), behavior:far ? 'instant' : 'smooth'});
         if(far){ render(); f.querySelector('.pr-feat__title').focus({preventScroll:true}); }
@@ -3303,6 +3190,12 @@
       });
     });
 
+    new IntersectionObserver(function(es, io){
+      if(!es.some(function(e){ return e.isIntersecting; })) return;
+      io.disconnect();
+      root.querySelectorAll('img').forEach(function(im){ im.loading = 'eager'; if(im.decode) im.decode().catch(function(){}); });
+    }, {root:VIEW_ROOT, rootMargin:'200% 0px'}).observe(root);
+
     setMode();
     window.addEventListener('scroll', onScroll, {passive:true});
     window.addEventListener('resize', function(){ if(pinned){ layout(); render(); } });
@@ -3315,5 +3208,40 @@
 </script>
 
 <script src="site-nav.js?v=11"></script>
+<script id="ia-polish-js">
+(function(){
+  var root = document.getElementById('journey'), map = root && root.querySelector('.ia-map');
+  if(!map) return;
+  var nodes = [].slice.call(map.querySelectorAll('.ia-node')), steps = [].slice.call(map.querySelectorAll('.ia-steps'));
+
+  // hover: bring one workspace forward
+  function focus(k){
+    map.classList.toggle('is-focus', k >= 0);
+    nodes.concat(steps).forEach(function(el, i){ el.classList.toggle('is-hot', i % 4 === k); });
+  }
+  if(matchMedia('(hover:hover)').matches){
+    nodes.concat(steps).forEach(function(el, i){ el.addEventListener('mouseenter', function(){ focus(i % 4); }); });
+    map.addEventListener('mouseleave', function(){ focus(-1); });
+    map.addEventListener('mouseover', function(e){ if(!e.target.closest('.ia-node,.ia-steps')) focus(-1); });
+  }
+
+  // scroll: each part draws itself once, as it arrives
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches || !('IntersectionObserver' in window)) return;
+  var wide = matchMedia('(min-width:1180px)').matches;
+  nodes.concat(steps).forEach(function(el, i){ el.style.setProperty('--d', wide ? (i % 4) * 0.09 + 's' : '0s'); });
+  root.classList.add('ia-anim');
+  var opt = {rootMargin:'0px 0px -16% 0px'};
+  try{ opt.root = document; new IntersectionObserver(function(){}, opt); }catch(e){ delete opt.root; }
+  var io = new IntersectionObserver(function(list){
+    list.forEach(function(e){
+      if(!e.isIntersecting) return;
+      e.target.classList.add('ia-on'); io.unobserve(e.target);
+      if(e.target.classList.contains('ia-node')) setTimeout(function(){ e.target.classList.add('ia-done'); }, 1200);
+      if(e.target.tagName === 'LI') e.target.parentNode.classList.add('ia-on');
+    });
+  }, opt);
+  [map.querySelector('.ia-top'), map.querySelector('.ia-bus')].concat(nodes, [].slice.call(map.querySelectorAll('.ia-steps > li'))).forEach(function(el){ if(el) io.observe(el); });
+})();
+</script>
 </body>
 </html>
