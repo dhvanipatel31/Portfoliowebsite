@@ -9,8 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#f6faf8;
-    --bg-raised:#e9f4ee;
+    --bg:#ffffff;
+    --bg-raised:#f5f6f8;   /* small panels only; whole sections use --bg */
     --fg:#0e2027;
     --muted:#5c7570;
     --muted-dim:#8fa39c;
@@ -19,7 +19,7 @@
     --accent:#128a67;
     --accent-soft:rgba(18,138,103,0.12);
 
-    --sera-bg:#e9f6f0;
+    --sera-bg:#ffffff;
     --sera-panel:#ffffff;
     --sera-ink:#0f2029;
     --sera-muted:#5c716c;
@@ -92,7 +92,7 @@
      .is-shown and data-section from one IntersectionObserver). */
   .sera-nav{
     --nav-fg:var(--fg); --nav-muted:var(--muted); --nav-dim:var(--muted-dim); --nav-accent:var(--accent);
-    --nav-panel:rgba(246,250,248,0.9); --nav-line:var(--line);
+    --nav-panel:rgba(255,255,255,0.9); --nav-line:var(--line);
     position:fixed; z-index:40; left:clamp(12px, 1.6vw, 26px); top:50%;
     font-family:var(--sans);
     opacity:0; pointer-events:none; transform:translate(-6px,-50%);
@@ -148,7 +148,7 @@
     .sera-nav.is-shown, .sera-nav:has(:focus-visible){transform:none;}
     .sera-nav__toggle{
       display:inline-flex; align-items:center; gap:9px; min-height:44px; padding:0 14px 0 13px;
-      border-radius:100px; border:1px solid var(--line-strong); background:rgba(246,250,248,0.9);
+      border-radius:100px; border:1px solid var(--line-strong); background:rgba(255,255,255,0.9);
       -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
       box-shadow:0 8px 24px -14px rgba(14,32,39,0.35);
       color:var(--fg); font:500 13px/1 var(--sans); letter-spacing:.01em; cursor:pointer;
@@ -159,7 +159,7 @@
     .sera-nav__toggle:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
     .sera-nav__list, .sera-nav:hover .sera-nav__list, .sera-nav:has(:focus-visible) .sera-nav__list{
       position:absolute; left:0; bottom:calc(100% + 8px); min-width:220px; max-height:min(70vh, 480px); overflow:auto;
-      padding:6px; background:rgba(246,250,248,0.97); border-color:var(--line); border-radius:16px;
+      padding:6px; background:rgba(255,255,255,0.97); border-color:var(--line); border-radius:16px;
       box-shadow:0 18px 40px -20px rgba(14,32,39,0.35);
       opacity:0; visibility:hidden; transform:translateY(6px);
       transition:opacity .25s ease, transform .25s ease, visibility 0s linear .25s;
@@ -252,9 +252,8 @@
   }
 
   /* ---------- HOOK ---------- */
-  /* same mint as the end of the intro and the start of the problem section */
-  #hook{padding:clamp(60px,9vw,110px) 0; background:#e4f9f2;}
-  /* the intro's closing orb melts into that mint instead of ending in a straight cut */
+  #hook{padding:clamp(60px,9vw,110px) 0; background:var(--bg);}
+  /* the intro's closing orb melts into the white page instead of ending in a straight cut */
   #seraIntro canvas{
     -webkit-mask-image:linear-gradient(#000 calc(100% - 180px), transparent);
             mask-image:linear-gradient(#000 calc(100% - 180px), transparent);
@@ -282,7 +281,7 @@
   .section-head h2{font-size:clamp(28px,4.2vw,46px); line-height:1.15;}
 
   /* ---------- RESEARCH ---------- */
-  #research{padding:clamp(50px,8vw,90px) 0 clamp(50px,7vw,80px); background:linear-gradient(var(--bg), var(--bg-raised) 420px); border-bottom:1px solid var(--line);}
+  #research{padding:clamp(50px,8vw,90px) 0 clamp(50px,7vw,80px); background:var(--bg);}
   .research-head{margin-bottom:56px;}
   .research-support{max-width:520px; color:var(--muted); font-size:16px; line-height:1.6; margin-top:18px;}
 
@@ -468,14 +467,14 @@
   .insight-cards{display:grid; grid-template-columns:repeat(3, 1fr); gap:clamp(34px,3.6vw,44px) clamp(18px,2.4vw,30px);}
   .insight-card{
     position:relative; background:#fff; border-radius:16px; padding:7px;
-    box-shadow:0 22px 40px -24px rgba(14,32,39,0.32), 0 4px 10px -4px rgba(14,32,39,0.08);
+    box-shadow:0 0 0 1px rgba(14,32,39,.10), 0 22px 40px -24px rgba(14,32,39,0.32), 0 4px 10px -4px rgba(14,32,39,0.08);
     opacity:0; transition:opacity .7s ease, transform .55s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease;
     transform:translateY(calc(var(--iy, 0px) + 18px)) rotate(var(--irot, 0deg));
   }
   .insight-card.in{opacity:1; transform:translateY(var(--iy, 0px)) rotate(var(--irot, 0deg));}
   .insight-card:hover{
     transform:translateY(calc(var(--iy, 0px) - 6px)) rotate(calc(var(--irot, 0deg) * 0.3));
-    box-shadow:0 30px 50px -26px rgba(14,32,39,0.36), 0 6px 14px -4px rgba(14,32,39,0.1);
+    box-shadow:0 0 0 1px rgba(14,32,39,.10), 0 30px 50px -26px rgba(14,32,39,0.36), 0 6px 14px -4px rgba(14,32,39,0.1);
     z-index:2;
   }
   .insight-inner{
@@ -732,7 +731,7 @@
   }
   .pr--pinned .pr-head{position:absolute; left:50%; top:var(--pr-head-top,15vh); width:min(640px,90vw); transform:translateX(-50%); will-change:opacity,transform;}
   .pr--pinned .pr-nav{position:absolute; top:100px; left:50%; transform:translateX(-50%); margin:0; z-index:6; white-space:nowrap; flex-wrap:nowrap;
-    background:rgba(246,250,248,0.82); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-radius:100px; padding:4px;}
+    background:rgba(255,255,255,0.82); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-radius:100px; padding:4px;}
   .pr--pinned .pr-nav__btn, .pr--pinned .pr-nav__skip{border-color:transparent; padding:8px 13px;}
   .pr--pinned .pr-nav__btn[aria-current="true"]{border-color:var(--line);}
   .pr--pinned .pr-laptop{position:absolute; left:0; top:0; margin:0; width:var(--pr-lap-w,820px); transform-origin:0 0; will-change:transform,opacity;}
@@ -838,7 +837,7 @@
   .pain-quotes .pq p{font-family:var(--serif); font-weight:500; font-style:italic; font-size:16px; color:var(--fg);}
 
   /* ---------- INFORMATION ARCHITECTURE (journey map) ---------- */
-  #journey{--ia-gap:24px; --ia-flow:rgba(18,138,103,0.42); padding:clamp(80px,10vw,120px) 0 clamp(90px,11vw,130px); background:var(--bg-raised); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+  #journey{--ia-gap:24px; --ia-flow:rgba(18,138,103,0.42); padding:clamp(80px,10vw,120px) 0 clamp(90px,11vw,130px); background:var(--bg);}
   .ia-head{margin:0 auto 72px; text-align:center; max-width:720px;}
   .ia-head .eyebrow{justify-content:center;}
   .ia-head p{color:var(--muted); font-size:16.5px; line-height:1.65; margin:20px auto 0; max-width:620px;}
@@ -1004,11 +1003,12 @@
   .lightbox-close:hover{background:rgba(255,255,255,0.2); transform:scale(1.06);}
   /* Portfolio nav links (site-nav.css): this project's dark and light text colours */
   .site-nav, .site-back{ --site-nav-ink: var(--fg); --site-nav-light: #eef5f2; }
+  @media (max-width:809px){ .site-nav.site-nav--adaptive .site-nav__links{ background:#fff; } }
 </style>
 <link rel="stylesheet" href="site-nav.css?v=11">
 <style id="pr-smooth">
 .pr--measuring *{transition:none!important}
-.pr--pinned .pr-nav{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(246,250,248,.96)}
+.pr--pinned .pr-nav{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,255,255,.96)}
 .pr--pinned .pr-steps li{grid-template-rows:auto 0fr;gap:0;transition:grid-template-rows .5s cubic-bezier(.3,.7,.2,1),gap .5s,border-color .4s}
 .pr--pinned .pr-steps li .pr-steps__cap{display:block!important;min-height:0;overflow:hidden;opacity:0;animation:none!important;transition:opacity .35s}
 .pr--pinned .pr-feat[data-state="0"] .pr-steps li[data-k="0"],.pr--pinned .pr-feat[data-state="1"] .pr-steps li[data-k="1"],.pr--pinned .pr-feat[data-state="2"] .pr-steps li[data-k="2"]{grid-template-rows:auto 1fr;gap:4px}
@@ -1091,7 +1091,7 @@
 <!-- ============ SERA INTRO: START (copy from here to END) ============
      Everything is scoped to .sx, so it won't affect the rest of the page. -->
 <style>
-.sx{--ink:#0e2027;--soft:#466059;--accent:#0f7d5e;color-scheme:light;position:relative;display:grid;min-height:max(100vh,660px);min-height:max(100svh,660px);overflow:hidden;isolation:isolate;background:#e4f9f2;color:var(--ink);font:400 17px/1.5 Inter,-apple-system,sans-serif}
+.sx{--ink:#0e2027;--soft:#466059;--accent:#0f7d5e;color-scheme:light;position:relative;display:grid;min-height:max(100vh,660px);min-height:max(100svh,660px);overflow:hidden;isolation:isolate;background:#fff;color:var(--ink);font:400 17px/1.5 Inter,-apple-system,sans-serif}
 .sx *{box-sizing:border-box;min-width:0}
 .sx h1,.sx h2,.sx p{margin:0;text-wrap:balance;font-family:inherit}
 .sx button{font:inherit;color:inherit;cursor:pointer}
@@ -1141,7 +1141,7 @@
 .u-wave{display:flex;justify-content:center;align-items:center;gap:.6cqw;height:6cqw;margin:1cqw 0}.u-wave i{width:.5cqw;border-radius:1cqw;background:#4aa8dd;height:40%;animation:sx-wave .9s ease-in-out infinite alternate}
 @keyframes sx-wave{to{height:90%}}
 .sx-ping{position:absolute;z-index:3;left:50%;bottom:26px;translate:-50% 0;display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 24px 10px 12px;border:0;border-radius:28px;background:var(--ink);color:#fff!important;font-weight:500;white-space:nowrap;box-shadow:0 18px 40px -12px #0e202780}
-.sx-ping i{width:36px;height:36px;border-radius:50%;background:#e4f9f2;color:var(--ink);font-style:normal;font-weight:600;display:grid;place-items:center}
+.sx-ping i{width:36px;height:36px;border-radius:50%;background:#fff;color:var(--ink);font-style:normal;font-weight:600;display:grid;place-items:center}
 .sx-ping[hidden]{display:none}
 
 .sx .sx-doubt{align-items:flex-start;text-align:left;justify-content:center;width:100%;max-width:1240px;margin:auto;gap:clamp(22px,4vh,42px)}
@@ -1156,7 +1156,7 @@
 .sx-ask h2{font-size:clamp(28px,4.2vw,54px);line-height:1.08;font-weight:600;letter-spacing:-.035em;max-width:18em;outline:0}
 .sx-ask>p{color:var(--soft)}
 .sx-picks{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
-.sx-picks button,.sx-go{min-height:54px;padding:12px 26px;border:0;border-radius:27px;background:#fff;font-weight:500;transition:background .2s,color .2s}
+.sx-picks button,.sx-go{min-height:54px;padding:12px 26px;border:0;border-radius:27px;background:#fff;box-shadow:0 0 0 1px rgba(14,32,39,.10);font-weight:500;transition:background .2s,color .2s}
 .sx-picks button:hover,.sx-go{background:var(--ink);color:#fff!important}
 
 .sx-result{gap:18px}
@@ -1476,7 +1476,7 @@ size();requestAnimationFrame(frame);
 <!-- ============ SERA PROBLEM: START (copy from here to END) ============
      Everything is scoped to .sp. Parents must not use overflow:hidden, or the pinning stops. -->
 <style>
-.sp{--ink:#0e2027;--n:0;position:relative;height:520vh;background:linear-gradient(#e4f9f2,#f6faf8 85%);color:var(--ink);font:400 17px/1.5 Inter,-apple-system,sans-serif;color-scheme:light}
+.sp{--ink:#0e2027;--n:0;position:relative;height:520vh;background:#fff;color:var(--ink);font:400 17px/1.5 Inter,-apple-system,sans-serif;color-scheme:light}
 .sp *{box-sizing:border-box;min-width:0}
 .sp h2,.sp p{margin:0;font-family:inherit;text-wrap:balance}
 .sp-pin{position:sticky;top:0;height:100vh;height:100svh;min-height:600px;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:96px max(4vw,16px) 28px;gap:clamp(18px,3vh,34px)}
@@ -1519,7 +1519,7 @@ size();requestAnimationFrame(frame);
 .sp-c button:hover{transform:translateY(-3px)}.sp-c button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .sp-c small{display:block;font-size:13px;font-weight:500}
 .sp-c strong{display:block;font-size:clamp(17px,1.65vw,22px);line-height:1.2;font-weight:600;letter-spacing:-.02em}
-.sp-r{margin-left:22px;border-radius:18px;padding:8px 15px;font-size:15px;font-weight:500;background:#fff;color:var(--ink);box-shadow:0 10px 22px -10px #0e202759;animation:sp-pop .35s cubic-bezier(.2,1.6,.4,1)}
+.sp-r{margin-left:22px;border-radius:18px;padding:8px 15px;font-size:15px;font-weight:500;background:#fff;color:var(--ink);box-shadow:0 0 0 1px rgba(14,32,39,.10),0 10px 22px -10px #0e202759;animation:sp-pop .35s cubic-bezier(.2,1.6,.4,1)}
 .sp-r.me{background:var(--ink);color:#fff}
 @keyframes sp-pop{from{transform:scale(.6);opacity:0}}
 .sp-tip{font-weight:500;font-size:16px;opacity:0;transition:opacity .4s;position:relative;z-index:3}.sp.c1 .sp-tip{opacity:1}
@@ -1776,7 +1776,7 @@ addEventListener('scroll',tick,{passive:true});addEventListener('resize',tick);t
 <!-- ============ SERA INTERVIEWS: START (copy from here to END) ============
      Everything is scoped to .si. Parents must not use overflow:hidden, or the pinning stops. -->
 <style>
-.si{--ink:#0e2027;--soft:#466059;--accent:#0f7d5e;position:relative;height:560vh;background:#f6faf8;color:var(--ink);font:400 17px/1.5 Inter,-apple-system,sans-serif;color-scheme:light}
+.si{--ink:#0e2027;--soft:#466059;--accent:#0f7d5e;position:relative;height:560vh;background:#fff;color:var(--ink);font:400 17px/1.5 Inter,-apple-system,sans-serif;color-scheme:light}
 .si *{box-sizing:border-box;min-width:0}
 .si h2,.si h3,.si p,.si ul{margin:0;padding:0;font-family:inherit;text-wrap:balance}
 .si-pin{position:sticky;top:0;height:100vh;height:100svh;min-height:620px;overflow:hidden}
@@ -1795,7 +1795,7 @@ addEventListener('scroll',tick,{passive:true});addEventListener('resize',tick);t
 .si-one .heard{font-size:clamp(17px,1.5vw,21px);border-top:1px solid #0e202726;padding-top:16px}.si-one .heard b{display:block;font-size:14px;font-weight:500;color:var(--soft)}
 .si-find{left:0;right:0;bottom:132px;padding:0 max(5vw,20px)}
 .si-find ul{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:1080px;margin:auto}
-.si-find li{background:#dff5ec;border-radius:22px;padding:18px 22px;text-align:left;font-weight:400;font-size:16px;line-height:1.4}
+.si-find li{background:#f5f6f8;border-radius:22px;padding:18px 22px;text-align:left;font-weight:400;font-size:16px;line-height:1.4}
 .si-find strong{display:block;font-weight:600;font-size:clamp(18px,1.6vw,22px);line-height:1.2;letter-spacing:-.02em;margin-bottom:6px}
 
 .si-who{position:absolute;left:0;top:0;width:300px;height:300px;margin:-150px;z-index:2;transition:transform 1s cubic-bezier(.25,1.25,.35,1),opacity .4s;will-change:transform}
@@ -1813,7 +1813,7 @@ addEventListener('scroll',tick,{passive:true});addEventListener('resize',tick);t
 .si-path::before,.si-path::after{content:"";position:absolute;left:0;top:6px;height:4px;border-radius:2px;width:100%;background:#0e20271f}
 .si-path::after{width:calc(var(--p,0)*100%);background:var(--accent);transition:width .6s}
 .si-path button{position:relative;z-index:1;width:110px;margin:-16px -55px -8px;padding:16px 0 8px!important;display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:none;padding:0;font:500 15px/1.2 Inter,sans-serif;color:var(--soft);cursor:pointer;white-space:nowrap}
-.si-path button::before{content:"";flex:none;width:16px;height:16px;border-radius:50%;background:#f6faf8;border:4px solid #c3d0cb;transition:.3s}
+.si-path button::before{content:"";flex:none;width:16px;height:16px;border-radius:50%;background:#fff;border:4px solid #c3d0cb;transition:.3s}
 .si-path .now{color:var(--ink)}.si-path .now::before,.si-path .past::before{border-color:var(--accent)}
 .si-path button:focus-visible{outline:3px solid var(--accent);outline-offset:8px}
 
@@ -2332,7 +2332,7 @@ if(document.fonts)document.fonts.ready.then(layout);tick();
 <!-- ============ SERA DECISION: START (copy from here to END) ============
      Everything is scoped to .sg. Parents must not use overflow:hidden, or the pinning stops. -->
 <style>
-.sg{--ink:#0e2027;--soft:#56706a;--accent:#128a67;--ai:linear-gradient(100deg,#e6d8fb,#cdebf6 55%,#d3f3e4);--e:cubic-bezier(.2,.8,.2,1);position:relative;height:380vh;background:#f6faf8;color:var(--ink);font:400 17px/1.5 Inter,-apple-system,sans-serif;color-scheme:light}
+.sg{--ink:#0e2027;--soft:#56706a;--accent:#128a67;--ai:linear-gradient(100deg,#e6d8fb,#cdebf6 55%,#d3f3e4);--e:cubic-bezier(.2,.8,.2,1);position:relative;height:380vh;background:#fff;color:var(--ink);font:400 17px/1.5 Inter,-apple-system,sans-serif;color-scheme:light}
 .sg *,.sg *::before,.sg *::after{box-sizing:border-box;min-width:0}
 .sg h2,.sg p{margin:0;font-family:inherit;text-wrap:balance}
 .sg-pin{position:sticky;top:0;height:100vh;height:100svh;min-height:640px;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:clamp(18px,3.4vh,34px);padding:96px max(4vw,20px) 34px}
@@ -2382,7 +2382,7 @@ if(document.fonts)document.fonts.ready.then(layout);tick();
 .sg-verdict p{grid-area:1/1;font-size:clamp(19px,1.8vw,25px);line-height:1.25;font-weight:600;letter-spacing:-.022em}
 .sg-scale{position:relative;height:6px;border-radius:3px;background:#0e20271a}
 .sg-zone{position:absolute;left:36%;width:28%;top:0;bottom:0;border-radius:3px;background:var(--accent);transform:scaleX(0);transition:transform .7s .1s var(--e)}.sg.won .sg-zone{transform:none}
-.sg-knob{position:absolute;top:50%;left:0;width:26px;height:26px;margin:-13px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 5px #f6faf8;will-change:transform}
+.sg-knob{position:absolute;top:50%;left:0;width:26px;height:26px;margin:-13px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 5px #fff;will-change:transform}
 .sg-ends{display:grid;grid-template-columns:1fr auto 1fr;margin-top:18px;font-size:15px;color:var(--soft)}
 .sg-ends span{transition:color .3s}.sg-ends span:last-child{text-align:right}.sg[data-s="1"] .sg-ends span:nth-child(1),.sg[data-s="2"] .sg-ends span:nth-child(2),.sg[data-s="0"] .sg-ends span:nth-child(3){color:var(--ink);font-weight:500}
 
